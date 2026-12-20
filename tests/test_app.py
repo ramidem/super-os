@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import time
 from datetime import datetime
 
@@ -6,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from super_task.app import create_app
+from super_task.store import Store
 
 OWNER = {"Tailscale-User-Login": "owner@example.com"}
 
@@ -28,15 +30,16 @@ def clock():
 
 
 @pytest.fixture
-def data(tmp_path):
+def data(tmp_path, clock):
     rows = [
         row("JOB:a", due="12-25"),
         row("MAIL:me/abc", priority="P0"),
         row("bot", owner="Grook"),
         row("old", due="2026-12-14"),
     ]
-    doc = {"tasks": rows, "days": {}, "extra": {"kept": True}}
-    (tmp_path / "data.json").write_text(json.dumps(doc))
+    store = Store(tmp_path, clock)
+    for fields in rows:
+        store.add(fields)
     return tmp_path
 
 
@@ -77,7 +80,8 @@ def test_skip_hides_for_today_only_and_counts_once(client, clock):
 
 
 def test_create_is_idempotent_and_respects_cleared_ids(client, data):
-    (data / "cleared.json").write_text(json.dumps({"gone": {"date": "2026-12-01"}}))
+    with Store(data).edit("cleared") as cleared:
+        cleared["gone"] = {"date": "2026-12-01"}
     first = client.post("/api/tasks", json={"id": "n1", "title": "New", "completed": "2026-01-01"})
     assert first.status_code == 201 and first.json()["task"]["completed"] is None
     again = client.post("/api/tasks", json={"id": "n1", "title": "Changed"})
@@ -99,10 +103,14 @@ def test_patch_changes_only_what_was_sent(client):
     assert not changed.get("completed")
 
 
-def test_writes_keep_unknown_keys_and_back_up(client, data):
+def test_writes_keep_unknown_keys_and_back_up_the_day_before(client, data, clock):
+    client.patch("/api/tasks/old", json={"score": 7})
+    clock.now = datetime(2026, 12, 21, 9, 0)
     client.post("/api/tasks/old/done")
-    assert json.loads((data / "data.json").read_text())["extra"] == {"kept": True}
-    assert (data / "backups" / "data-2026-12-20.json").exists()
+    assert client.get("/api/tasks/old").json()["score"] == 7
+    copy = sqlite3.connect(data / "backups" / "super-task-2026-12-21.db")
+    saved = json.loads(copy.execute("SELECT row FROM task WHERE id = 'old'").fetchone()[0])
+    assert saved["score"] == 7 and saved["completed"] is None
 
 
 def test_owner_note_runs_hook_and_waits_for_reply(data, clock, tmp_path):

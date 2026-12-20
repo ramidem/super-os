@@ -1,9 +1,9 @@
-"""Task data on disk: `data.json` (rows and metrics) and `brief.json` (the daily note)."""
+"""Task data in one SQLite file: a row per task, and named documents for everything else."""
 
 import json
 import os
 import secrets
-import shutil
+import sqlite3
 import threading
 from contextlib import contextmanager
 from datetime import date, datetime
@@ -12,6 +12,10 @@ from pathlib import Path
 PRIORITIES = ("P0", "P1", "P2", "P3", "P4")
 SCOPES = ("today", "week", "month")
 BACKUPS_KEPT = 14
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS task (id TEXT PRIMARY KEY, row TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS doc (name TEXT PRIMARY KEY, body TEXT NOT NULL);
+"""
 
 
 class NotFound(Exception):
@@ -57,7 +61,11 @@ class Store:
     def __init__(self, root, clock=datetime.now):
         self.root = Path(root)
         self.clock = clock
-        self.lock = threading.RLock()
+        self.path = self.root / "super-task.db"
+        self.lock = threading.Lock()
+        self.root.mkdir(parents=True, exist_ok=True)
+        with self._db() as db:
+            db.executescript(SCHEMA)
 
     def today(self):
         return self.clock().date()
@@ -65,55 +73,74 @@ class Store:
     def stamp(self):
         return self.clock().isoformat(timespec="seconds")
 
-    def read(self, name):
+    @contextmanager
+    def _db(self, write=False):
+        db = sqlite3.connect(self.path, timeout=10, isolation_level=None)
         try:
-            return json.loads((self.root / name).read_text())
-        except FileNotFoundError:
-            return {}
+            if write:
+                self._backup(db)
+                db.execute("BEGIN IMMEDIATE")
+            yield db
+            if write:
+                db.execute("COMMIT")
+        finally:
+            db.close()  # an uncommitted transaction rolls back here
+
+    def _backup(self, db):
+        folder = self.root / "backups"
+        target = folder / f"super-task-{self.today().isoformat()}.db"
+        with self.lock:
+            if target.exists():
+                return
+            folder.mkdir(exist_ok=True)
+            temp = target.with_suffix(".tmp")
+            copy = sqlite3.connect(temp)
+            db.backup(copy)
+            copy.close()
+            os.replace(temp, target)
+            for old in sorted(folder.glob("super-task-*.db"))[:-BACKUPS_KEPT]:
+                old.unlink()
+
+    def tasks(self):
+        with self._db() as db:
+            return _tasks(db)
+
+    def get(self, task_id):
+        with self._db() as db:
+            return _task(db, task_id)
+
+    def docs(self):
+        with self._db() as db:
+            found = db.execute("SELECT name, body FROM doc")
+            return {name: json.loads(body) for name, body in found}
+
+    def doc(self, name):
+        with self._db() as db:
+            return _doc(db, name)
 
     @contextmanager
     def edit(self, name):
-        with self.lock:
-            doc = self.read(name)
-            before = json.dumps(doc)
-            yield doc
-            if json.dumps(doc) != before:
-                self._write(name, doc)
+        with self._db(write=True) as db:
+            body = _doc(db, name)
+            yield body
+            db.execute("REPLACE INTO doc VALUES (?, ?)", (name, _dump(body)))
 
-    def _write(self, name, doc):
-        path = self.root / name
-        self.root.mkdir(parents=True, exist_ok=True)
-        if path.exists():
-            self._backup(path)
-        temp = path.with_suffix(".tmp")
-        temp.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
-        os.replace(temp, path)
-
-    def _backup(self, path):
-        folder = self.root / "backups"
-        target = folder / f"{path.stem}-{self.today().isoformat()}.json"
-        if target.exists():
-            return
-        folder.mkdir(exist_ok=True)
-        shutil.copy2(path, target)
-        for old in sorted(folder.glob(f"{path.stem}-*.json"))[:-BACKUPS_KEPT]:
-            old.unlink()
-
-    def tasks(self):
-        return self.read("data.json").get("tasks", [])
-
-    def get(self, task_id):
-        return _find(self.tasks(), task_id)
+    @contextmanager
+    def edit_task(self, task_id):
+        with self._db(write=True) as db:
+            row = _task(db, task_id)
+            yield row
+            _save(db, task_id, row)
 
     def add(self, fields):
         """Returns (row, created). Posting a known or cleared id changes nothing."""
         task_id = fields.get("id") or f"TASK:{secrets.token_hex(5)}"
-        cleared = self.read("cleared.json").get(task_id)
-        with self.edit("data.json") as doc:
-            rows = doc.setdefault("tasks", [])
-            for row in rows:
-                if row.get("id") == task_id:
-                    return row, False
+        with self._db(write=True) as db:
+            try:
+                return _task(db, task_id), False
+            except NotFound:
+                pass
+            cleared = _doc(db, "cleared").get(task_id)
             if cleared:
                 return {"id": task_id, "cleared": cleared}, False
             row = {
@@ -134,13 +161,8 @@ class Store:
                 "completed": None,
                 "dropped": None,
             }
-            rows.append(row)
+            db.execute("INSERT INTO task VALUES (?, ?)", (task_id, _dump(row)))
             return row, True
-
-    @contextmanager
-    def edit_task(self, task_id):
-        with self.edit("data.json") as doc:
-            yield _find(doc.get("tasks", []), task_id)
 
     def act(self, task_id, action):
         today = self.today().isoformat()
@@ -166,11 +188,12 @@ class Store:
         return note
 
     def reply(self, note_id, text, by):
-        with self.edit("data.json") as doc:
-            for row in doc.get("tasks", []):
+        with self._db(write=True) as db:
+            for row in _tasks(db):
                 for note in row.get("instructions", []):
                     if note["id"] == note_id:
                         note["reply"] = {"at": self.stamp(), "by": by, "text": text}
+                        _save(db, row["id"], row)
                         return note
         raise NotFound(note_id)
 
@@ -183,7 +206,7 @@ class Store:
         ]
 
     def brief(self, on=None):
-        brief = self.read("brief.json")
+        brief = self.doc("brief")
         marks = brief.pop("marks", {})
         lists = brief.get("checklists", {})
         day = on or self.today()
@@ -197,11 +220,11 @@ class Store:
         return brief
 
     def put_brief(self, fields):
-        with self.edit("brief.json") as doc:
+        with self.edit("brief") as doc:
             doc.update(fields, updated=self.stamp())
 
     def mark(self, scope, item, done):
-        with self.edit("brief.json") as doc:
+        with self.edit("brief") as doc:
             if item not in doc.get("checklists", {}).get(scope, []):
                 raise NotFound(item)
             items = doc.setdefault("marks", {}).setdefault(period_key(scope, self.today()), [])
@@ -211,14 +234,31 @@ class Store:
                 items.remove(item)
 
     def day(self, day, counts):
-        with self.edit("data.json") as doc:
-            row = doc.setdefault("days", {}).setdefault(day, {})
+        with self.edit("days") as days:
+            row = days.setdefault(day, {})
             row.update(counts)
             return row
 
 
-def _find(rows, task_id):
-    for row in rows:
-        if row.get("id") == task_id:
-            return row
-    raise NotFound(task_id)
+def _dump(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _tasks(db):
+    return [json.loads(row) for (row,) in db.execute("SELECT row FROM task ORDER BY rowid")]
+
+
+def _task(db, task_id):
+    found = db.execute("SELECT row FROM task WHERE id = ?", (task_id,)).fetchone()
+    if not found:
+        raise NotFound(task_id)
+    return json.loads(found[0])
+
+
+def _save(db, task_id, row):
+    db.execute("UPDATE task SET row = ? WHERE id = ?", (_dump(row), task_id))
+
+
+def _doc(db, name):
+    found = db.execute("SELECT body FROM doc WHERE name = ?", (name,)).fetchone()
+    return json.loads(found[0]) if found else {}

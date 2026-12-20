@@ -12,9 +12,9 @@ uv run uvicorn --factory super_task.app:create_app --port 8787
 uv run pytest
 ```
 
-Data lives in `dailies/`, which git ignores: `data.json` (tasks, targets, daily counts) and
-`brief.json` (goal, yesterday, focus, checklists). The first write of a day is preceded by a copy
-in `dailies/backups/`. Fourteen copies are kept.
+All data stays in the app, in the SQLite file `dailies/super-task.db`, which git ignores: table
+`task` (one JSON row per task) and table `doc` (brief, targets, daily counts). The first write of a
+day is preceded by a copy in `dailies/backups/`. Fourteen copies are kept.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

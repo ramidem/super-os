@@ -136,11 +136,10 @@ def create_app(data_dir=None, owner=None, hook=None, clock=datetime.now):
 
     def context(request):
         today = store.today()
-        data = store.read("data.json")
         brief = store.brief()
         return {
-            "board": views.board(data.get("tasks", []), today, brief.get("focus") or ()),
-            "metrics": views.metrics(data, today),
+            "board": views.board(store.tasks(), today, brief.get("focus") or ()),
+            "metrics": views.metrics(store.docs(), today),
             "brief": brief,
             "today": today,
         }
@@ -201,9 +200,8 @@ def create_app(data_dir=None, owner=None, hook=None, clock=datetime.now):
 
     @app.get("/api/next")
     def next_task():
-        found = views.board(
-            store.tasks(), store.today(), store.read("brief.json").get("focus") or ()
-        )
+        picked = store.doc("brief").get("focus") or ()
+        found = views.board(store.tasks(), store.today(), picked)
         return {"task": next(iter(found["urgent"] + found["focus"]), None)}
 
     @app.get("/api/instructions")
@@ -255,7 +253,7 @@ def create_app(data_dir=None, owner=None, hook=None, clock=datetime.now):
 
     @app.get("/api/metrics")
     def get_metrics():
-        data = store.read("data.json")
+        data = store.docs()
         keys = ("plan", "targets", "days", "weeks", "months", "kpi")
         return {
             **views.metrics(data, store.today()),
