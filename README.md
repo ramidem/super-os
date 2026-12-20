@@ -2,7 +2,7 @@
 
 A task list for two users: a person on the web page, and scripts or bots on the JSON API.
 Python (FastAPI, Jinja2), htmx and Bootstrap. Both libraries are vendored in `super_task/static/`; `bootstrap.min.css` is the Bootswatch Lumen theme
-without its web font. The page follows the system's light or dark mode.
+without its web font, restyled in `app.css` to look like Apple Notes. The page follows the system's light or dark mode.
 
 ## Run
 

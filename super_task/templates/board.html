@@ -1,10 +1,12 @@
-{% macro post(action, id, label, style) %}
-<button class="btn btn-sm btn-{{ style }}" hx-post="/ui/{{ action }}/{{ id|urlencode }}" hx-disabled-elt="this">{{ label }}</button>
+{% macro icon(name) %}<svg class="icon icon-{{ name }}" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+{% macro post(action, id, label, style, glyph) %}
+<button class="btn btn-sm btn-{{ style }}" hx-post="/ui/{{ action }}/{{ id|urlencode }}" hx-disabled-elt="this">{{ icon(glyph) }}{{ label }}</button>
 {% endmacro %}
 
 {% macro task(t) %}
 <li class="list-group-item task" data-id="{{ t.id }}">
-  <button class="check" hx-post="/ui/done/{{ t.id|urlencode }}" hx-disabled-elt="this" title="Done" aria-label="Done: {{ t.title }}"></button>
+  <button class="check" hx-post="/ui/done/{{ t.id|urlencode }}" hx-disabled-elt="this" title="Done" aria-label="Done: {{ t.title }}">{{ icon('check') }}</button>
   <div class="body">
     <div class="title">{{ t.title }}</div>
     <details id="task-{{ t.id }}" data-keep>
@@ -13,8 +15,8 @@
         {% if t.due_date %}<span class="{{ 'text-danger' if t.overdue }}">{{ 'overdue ' if t.overdue else 'due ' }}{{ t.due_date.strftime('%b %-d') }}</span> · {% endif %}
         {% if t.bot %}{{ t.bot }} · {% endif %}
         {% if (t.moved or 0) >= 3 %}<span class="text-warning">moved ×{{ t.moved }}</span> · {% endif %}
-        {% if t.instructions %}📝 {{ 'waiting' if t.instructions|rejectattr('reply')|list else 'replied' }} · {% endif %}
-        Details
+        {% if t.instructions %}{{ icon('compose') }} {{ 'waiting' if t.instructions|rejectattr('reply')|list else 'replied' }} · {% endif %}
+        Details{{ icon('chevron') }}
       </summary>
       <div class="context small">
         {% for text in [t.details, t.why, t.note] if text and not text.startswith('[[') %}
@@ -27,93 +29,97 @@
         </div>
         {% for n in t.instructions or [] %}
         <div class="instruction">
-          <div>📝 {{ n.text }}</div>
+          <div>{{ n.text }}</div>
           {% if n.reply %}<div class="text-success">↳ {{ n.reply.text }}</div>{% endif %}
         </div>
         {% endfor %}
         <div class="actions">
-          {{ post('drop', t.id, 'Drop', 'outline-danger') }}
+          {{ post('drop', t.id, 'Drop', 'danger-tint', 'trash') }}
           <details class="note">
-            <summary class="btn btn-sm btn-outline-info">Note</summary>
+            <summary class="btn btn-sm btn-tint">{{ icon('compose') }}Note</summary>
             <form hx-post="/ui/note/{{ t.id|urlencode }}" hx-disabled-elt="find button">
               <textarea class="form-control form-control-sm" name="text" rows="2" maxlength="2000" required
                         placeholder="Instruction for this task"></textarea>
-              <button class="btn btn-sm btn-info mt-1">Save note</button>
+              <button class="btn btn-sm btn-accent mt-2">Save note</button>
             </form>
           </details>
         </div>
       </div>
     </details>
   </div>
-  <button class="btn btn-sm btn-link skip" hx-post="/ui/skip/{{ t.id|urlencode }}" hx-disabled-elt="this">Skip</button>
+  <button class="btn btn-tint skip" hx-post="/ui/skip/{{ t.id|urlencode }}" hx-disabled-elt="this" title="Skip">{{ icon('skip') }}<span class="visually-hidden">Skip</span></button>
 </li>
 {% endmacro %}
 
-{% macro closed(name, rows) %}
-{% if rows %}
-<details class="mb-2" id="closed-{{ name|lower }}" data-keep>
-  <summary>{{ name }} ({{ rows|length }})</summary>
-  <ul class="list-group mt-2">
-    {% for t in rows %}
-    <li class="list-group-item d-flex justify-content-between gap-2 align-items-start" data-id="{{ t.id }}">
-      <span>{{ t.title }}</span>{{ post('reopen', t.id, 'Undo', 'outline-primary') }}
-    </li>
-    {% endfor %}
-  </ul>
+{% macro folder(key, name, count, glyph='folder') %}
+<details class="folder" id="{{ key }}" data-keep>
+  <summary>{{ icon(glyph) }}<span class="name">{{ name }}</span><span class="count">{{ count }}</span>{{ icon('chevron') }}</summary>
+  <ul class="list-group">{{ caller() }}</ul>
 </details>
+{% endmacro %}
+
+{% macro closed(name, rows, glyph) %}
+{% if rows %}
+{% call folder('closed-' ~ name|lower, name, rows|length, glyph) %}
+  {% for t in rows %}
+  <li class="list-group-item task" data-id="{{ t.id }}">
+    <span class="body">{{ t.title }}</span>{{ post('reopen', t.id, 'Undo', 'tint', 'undo') }}
+  </li>
+  {% endfor %}
+{% endcall %}
 {% endif %}
 {% endmacro %}
 
 <div id="board" hx-target="this" hx-swap="outerHTML">
   <header class="mb-3">
-    <div class="small text-body-secondary">{{ today.strftime('%A, %b %-d %Y') }}{% if metrics.day %} · day {{ metrics.day }}{% endif %} · {{ board.open_count }} open · {{ board.done|length }} done today</div>
-    <h1 class="h5 my-1">{{ brief.goal or 'Super Task' }}</h1>
+    <div class="small text-body-secondary text-center mb-2">{{ today.strftime('%A, %b %-d %Y') }}{% if metrics.day %} · day {{ metrics.day }}{% endif %} · {{ board.open_count }} open · {{ board.done|length }} done today</div>
+    <h1>{{ brief.goal or 'Super Task' }}</h1>
     {% if brief.date and brief.date != today.isoformat() %}<div class="small text-warning">Brief is from {{ brief.date }}.</div>{% endif %}
   </header>
 
   {% if brief.yesterday %}
   <details class="card card-body mb-3" id="yesterday" data-keep>
-    <summary><strong>Yesterday:</strong> {{ brief.yesterday.verdict }}</summary>
+    <summary class="disclose"><span><strong>Yesterday:</strong> {{ brief.yesterday.verdict }}</span>{{ icon('chevron') }}</summary>
     <ul class="mt-2 mb-0">{% for line in brief.yesterday.lines %}<li>{{ line }}</li>{% endfor %}</ul>
   </details>
   {% endif %}
 
-  <form class="input-group mb-3" hx-post="/ui/add" hx-disabled-elt="find button">
+  <form class="composer mb-3" hx-post="/ui/add" hx-disabled-elt="find button">
     <input class="form-control" name="title" placeholder="Add a task" required aria-label="Add a task">
-    <button class="btn btn-primary">Add</button>
+    <button class="btn btn-accent" title="Add" aria-label="Add">{{ icon('plus') }}</button>
   </form>
 
   <div class="row g-2">
     <div class="col-lg-7">
       {% if board.urgent %}
-      <h2 class="h6 text-danger">Now (P0)</h2>
+      <h2 class="text-danger">Now (P0)</h2>
       <ul class="list-group mb-3">{% for t in board.urgent %}{{ task(t) }}{% endfor %}</ul>
       {% endif %}
 
-      <h2 class="h6">Focus</h2>
+      <h2>Focus</h2>
       {% if board.focus %}
       <ul class="list-group mb-3">{% for t in board.focus %}{{ task(t) }}{% endfor %}</ul>
       {% else %}
       <p class="text-body-secondary">Nothing left in focus.</p>
       {% endif %}
 
-      {% for name, rows in board.groups %}
-      <details class="mb-2" id="group-{{ loop.index }}-{{ name|replace(' ', '-') }}" data-keep>
-        <summary>{{ name }} ({{ rows|length }})</summary>
-        <ul class="list-group mt-2">{% for t in rows %}{{ task(t) }}{% endfor %}</ul>
-      </details>
-      {% endfor %}
-
-      {{ closed('Skipped', board.skipped) }}
-      {{ closed('Done', board.done) }}
-      {{ closed('Dropped', board.dropped) }}
+      <div class="card folders mb-3">
+        {% for name, rows in board.groups %}
+        {% call folder('group-' ~ loop.index ~ '-' ~ name|replace(' ', '-'), name, rows|length) %}
+          {% for t in rows %}{{ task(t) }}{% endfor %}
+        {% endcall %}
+        {% endfor %}
+        {{ closed('Skipped', board.skipped, 'skip') }}
+        {{ closed('Done', board.done, 'check') }}
+        {{ closed('Dropped', board.dropped, 'trash') }}
+      </div>
     </div>
 
     <div class="col-lg-5">
       {% for scope, label in [('today', 'Today'), ('week', 'This week'), ('month', 'This month')] %}
       {% if brief.checklists[scope] %}
       <section class="card card-body mb-3">
-        <h2 class="h6">{{ label }}</h2>
+        <h2>{{ label }}</h2>
         {% for entry in brief.checklists[scope] %}
         <label class="form-check">
           <input class="form-check-input" type="checkbox" {% if entry.done %}checked{% endif %}
@@ -127,7 +133,7 @@
       {% endfor %}
 
       <section class="card card-body mb-3">
-        <h2 class="h6">Numbers</h2>
+        <h2>Numbers</h2>
         <table class="table table-sm mb-2">
           <thead><tr><th></th><th class="text-end">Today</th><th class="text-end">This week</th></tr></thead>
           <tbody>
@@ -152,7 +158,7 @@
         {% if brief.positioning %}<div class="mt-2"><strong>Positioning:</strong> {{ brief.positioning }}</div>{% endif %}
         {% if brief.stop %}<div class="mt-2"><strong>Stop:</strong> {{ brief.stop }}</div>{% endif %}
         {% if brief.review %}
-        <details class="mt-2" id="review" data-keep><summary>Friday review</summary><ul class="mb-0">{% for line in brief.review %}<li>{{ line }}</li>{% endfor %}</ul></details>
+        <details class="mt-2" id="review" data-keep><summary class="disclose"><span>Friday review</span>{{ icon('chevron') }}</summary><ul class="mb-0">{% for line in brief.review %}<li>{{ line }}</li>{% endfor %}</ul></details>
         {% endif %}
       </section>
       {% endif %}
