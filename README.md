@@ -49,7 +49,7 @@ A write without a Tailscale login header counts as `api`.
 | `POST /api/tasks/{id}/note` | `{text}` |
 | `GET /api/instructions` | Notes with no reply. `by` is `owner` for the person's own |
 | `POST /api/instructions/{note_id}/reply` | `{text}` |
-| `GET /api/brief`, `PUT /api/brief` | `{date, goal, yesterday, focus: [ids], checklists: {today, week, month}, notes, positioning, stop, review}`. `PUT` replaces only the keys you send |
+| `GET /api/brief`, `PUT /api/brief` | `GET` takes `?on=YYYY-MM-DD` for that day's ticks. `{date, goal, yesterday, focus: [ids], checklists: {today, week, month}, notes, positioning, stop, review}`. `PUT` replaces only the keys you send |
 | `POST /api/checklists/{scope}` | `{item, done}` for `today`, `week` or `month`. Ticks reset with the period |
 | `GET /api/metrics` | Targets, daily counts and totals |
 | `PATCH /api/days/{YYYY-MM-DD}` | Set counts such as `applications`, `outreach`, `dsa_min` |

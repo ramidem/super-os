@@ -237,8 +237,8 @@ def create_app(data_dir=None, owner=None, hook=None, clock=datetime.now):
             return row
 
     @app.get("/api/brief")
-    def get_brief():
-        return store.brief()
+    def get_brief(on: date | None = None):
+        return store.brief(on)
 
     @app.put("/api/brief")
     def put_brief(brief: Brief):

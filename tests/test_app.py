@@ -161,6 +161,8 @@ def test_page_buttons_and_checklist(client, clock):
     assert client.get("/api/brief").json()["checklists"]["today"] == [{"item": "DSA", "done": True}]
     clock.now = datetime(2026, 12, 21, 9, 0)
     assert client.get("/api/brief").json()["checklists"]["today"][0]["done"] is False
+    past = client.get("/api/brief?on=2026-12-20").json()
+    assert past["checklists"]["today"][0]["done"] is True
 
 
 def test_day_counts_feed_the_numbers(client):

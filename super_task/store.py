@@ -182,14 +182,14 @@ class Store:
             if not note.get("reply")
         ]
 
-    def brief(self):
+    def brief(self, on=None):
         brief = self.read("brief.json")
         marks = brief.pop("marks", {})
         lists = brief.get("checklists", {})
-        today = self.today()
+        day = on or self.today()
         brief["checklists"] = {
             scope: [
-                {"item": item, "done": item in marks.get(period_key(scope, today), [])}
+                {"item": item, "done": item in marks.get(period_key(scope, day), [])}
                 for item in lists.get(scope, [])
             ]
             for scope in SCOPES
