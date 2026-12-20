@@ -21,6 +21,16 @@ def mine(row):
     return (row.get("owner") or "").lower() in PEOPLE
 
 
+def origin(source):
+    """A link or a readable place; bare message and bot ids are left out."""
+    source = source or ""
+    if source.startswith(("https://", "http://")):
+        return {"link": source}
+    if source.lower().startswith("mail"):
+        return {"origin": "from your email"}
+    return {"origin": source} if source.endswith(".md") and ":" not in source else {}
+
+
 def decorate(row, today):
     due = parse_due(row.get("due"), today)
     return {
@@ -29,6 +39,7 @@ def decorate(row, today):
         "due_date": due,
         "overdue": bool(due and due < today),
         "bot": None if mine(row) else row.get("owner"),
+        **origin(row.get("source")),
     }
 
 

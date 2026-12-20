@@ -4,34 +4,48 @@
 
 {% macro task(t) %}
 <li class="list-group-item task" data-id="{{ t.id }}">
-  <div class="d-flex flex-wrap gap-1 align-items-center">
-    {% if t.priority %}<span class="badge text-bg-{{ 'danger' if t.priority == 'P0' else 'secondary' }}">{{ t.priority }}</span>{% endif %}
-    {% if t.due_date %}<span class="badge text-bg-{{ 'warning' if t.overdue else 'dark' }}">{{ 'overdue ' if t.overdue else 'due ' }}{{ t.due_date.strftime('%b %-d') }}</span>{% endif %}
-    {% if t.bot %}<span class="badge text-bg-info">{{ t.bot }}</span>{% endif %}
-    {% if (t.moved or 0) >= 3 %}<span class="badge text-bg-warning">moved ×{{ t.moved }}</span>{% endif %}
-  </div>
-  <div class="title">{{ t.title }}</div>
-  {% if t.why %}<div class="small text-secondary">{{ t.why|string|urlize(target='_blank', rel='noopener noreferrer') }}</div>{% endif %}
-  {% if t.note %}<div class="small text-secondary">{{ t.note|string|urlize(target='_blank', rel='noopener noreferrer') }}</div>{% endif %}
-  {% for n in t.instructions or [] %}
-  <div class="small instruction">
-    <div>📝 {{ n.text }}{% if not n.reply %} <span class="text-warning">(waiting)</span>{% endif %}</div>
-    {% if n.reply %}<div class="text-success">↳ {{ n.reply.text }}</div>{% endif %}
-  </div>
-  {% endfor %}
-  <div class="actions">
-    {{ post('done', t.id, 'Done', 'success') }}
-    {{ post('skip', t.id, 'Skip', 'outline-light') }}
-    {{ post('drop', t.id, 'Drop', 'outline-danger') }}
-    <details class="note">
-      <summary class="btn btn-sm btn-outline-info">Note</summary>
-      <form hx-post="/ui/note/{{ t.id|urlencode }}" hx-disabled-elt="find button">
-        <textarea class="form-control form-control-sm" name="text" rows="2" maxlength="2000" required
-                  placeholder="Instruction for this task"></textarea>
-        <button class="btn btn-sm btn-info mt-1">Save note</button>
-      </form>
+  <button class="check" hx-post="/ui/done/{{ t.id|urlencode }}" hx-disabled-elt="this" title="Done" aria-label="Done: {{ t.title }}"></button>
+  <div class="body">
+    <div class="title">{{ t.title }}</div>
+    <details id="task-{{ t.id }}" data-keep>
+      <summary class="small text-body-secondary">
+        {% if t.priority and t.priority != 'P0' %}{{ t.priority }} · {% endif %}
+        {% if t.due_date %}<span class="{{ 'text-danger' if t.overdue }}">{{ 'overdue ' if t.overdue else 'due ' }}{{ t.due_date.strftime('%b %-d') }}</span> · {% endif %}
+        {% if t.bot %}{{ t.bot }} · {% endif %}
+        {% if (t.moved or 0) >= 3 %}<span class="text-warning">moved ×{{ t.moved }}</span> · {% endif %}
+        {% if t.instructions %}📝 {{ 'waiting' if t.instructions|rejectattr('reply')|list else 'replied' }} · {% endif %}
+        Details
+      </summary>
+      <div class="context small">
+        {% for text in [t.details, t.why, t.note] if text and not text.startswith('[[') %}
+        <div class="text">{{ text|string|urlize(target='_blank', rel='noopener noreferrer') }}</div>
+        {% endfor %}
+        <div class="text-body-secondary">
+          {% if t.link %}<a href="{{ t.link }}" target="_blank" rel="noopener noreferrer">Open source</a> · {% elif t.origin %}{{ t.origin }} · {% endif %}
+          {% if t.created %}added {{ t.created }}{% endif %}
+          {% if t.moved %} · skipped {{ t.moved }}×{% endif %}
+        </div>
+        {% for n in t.instructions or [] %}
+        <div class="instruction">
+          <div>📝 {{ n.text }}</div>
+          {% if n.reply %}<div class="text-success">↳ {{ n.reply.text }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="actions">
+          {{ post('drop', t.id, 'Drop', 'outline-danger') }}
+          <details class="note">
+            <summary class="btn btn-sm btn-outline-info">Note</summary>
+            <form hx-post="/ui/note/{{ t.id|urlencode }}" hx-disabled-elt="find button">
+              <textarea class="form-control form-control-sm" name="text" rows="2" maxlength="2000" required
+                        placeholder="Instruction for this task"></textarea>
+              <button class="btn btn-sm btn-info mt-1">Save note</button>
+            </form>
+          </details>
+        </div>
+      </div>
     </details>
   </div>
+  <button class="btn btn-sm btn-link skip" hx-post="/ui/skip/{{ t.id|urlencode }}" hx-disabled-elt="this">Skip</button>
 </li>
 {% endmacro %}
 
@@ -42,7 +56,7 @@
   <ul class="list-group mt-2">
     {% for t in rows %}
     <li class="list-group-item d-flex justify-content-between gap-2 align-items-start" data-id="{{ t.id }}">
-      <span>{{ t.title }}</span>{{ post('reopen', t.id, 'Undo', 'outline-secondary') }}
+      <span>{{ t.title }}</span>{{ post('reopen', t.id, 'Undo', 'outline-primary') }}
     </li>
     {% endfor %}
   </ul>
@@ -52,8 +66,8 @@
 
 <div id="board" hx-target="this" hx-swap="outerHTML">
   <header class="mb-3">
-    <div class="small text-secondary">{{ today.strftime('%A, %b %-d %Y') }}{% if metrics.day %} · day {{ metrics.day }}{% endif %} · {{ board.open_count }} open · {{ board.done|length }} done today</div>
-    <h1 class="h4 my-1">{{ brief.goal or 'Super Task' }}</h1>
+    <div class="small text-body-secondary">{{ today.strftime('%A, %b %-d %Y') }}{% if metrics.day %} · day {{ metrics.day }}{% endif %} · {{ board.open_count }} open · {{ board.done|length }} done today</div>
+    <h1 class="h5 my-1">{{ brief.goal or 'Super Task' }}</h1>
     {% if brief.date and brief.date != today.isoformat() %}<div class="small text-warning">Brief is from {{ brief.date }}.</div>{% endif %}
   </header>
 
@@ -69,7 +83,7 @@
     <button class="btn btn-primary">Add</button>
   </form>
 
-  <div class="row g-3">
+  <div class="row g-2">
     <div class="col-lg-7">
       {% if board.urgent %}
       <h2 class="h6 text-danger">Now (P0)</h2>
@@ -80,7 +94,7 @@
       {% if board.focus %}
       <ul class="list-group mb-3">{% for t in board.focus %}{{ task(t) }}{% endfor %}</ul>
       {% else %}
-      <p class="text-secondary">Nothing left in focus.</p>
+      <p class="text-body-secondary">Nothing left in focus.</p>
       {% endif %}
 
       {% for name, rows in board.groups %}
@@ -105,7 +119,7 @@
           <input class="form-check-input" type="checkbox" {% if entry.done %}checked{% endif %}
                  hx-post="/ui/check/{{ scope }}"
                  hx-vals='{{ {"item": entry.item, "done": not entry.done}|tojson }}'>
-          <span class="form-check-label {% if entry.done %}text-decoration-line-through text-secondary{% endif %}">{{ entry.item }}</span>
+          <span class="form-check-label {% if entry.done %}text-decoration-line-through text-body-secondary{% endif %}">{{ entry.item }}</span>
         </label>
         {% endfor %}
       </section>

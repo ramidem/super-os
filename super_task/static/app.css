@@ -1,11 +1,25 @@
+:root { font-size: 14px; }
 main { max-width: 68rem; }
-.task .title { font-weight: 600; overflow-wrap: anywhere; }
-.task .small { overflow-wrap: anywhere; }
-.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; align-items: flex-start; }
-.actions .btn { min-width: 4.5rem; min-height: 2.25rem; }
+.list-group { --bs-list-group-item-padding-y: .4rem; --bs-list-group-item-padding-x: .75rem; }
+.card { --bs-card-spacer-y: .6rem; --bs-card-spacer-x: .75rem; }
+.task { display: flex; gap: .6rem; align-items: flex-start; }
+.task .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.task .skip { padding: 0 .25rem; border: 0; }
+.check { flex: none; width: 1.35rem; height: 1.35rem; margin-top: .1rem; border: 2px solid var(--bs-success); border-radius: 50%; background: none; }
+.check:hover, .check:focus-visible { background: var(--bs-success); }
+.context { display: grid; gap: .3rem; margin-top: .3rem; }
+.context .text { white-space: pre-line; }
+.actions { display: flex; flex-wrap: wrap; gap: .35rem; align-items: flex-start; }
+.actions .btn { --bs-btn-padding-y: .15rem; --bs-btn-padding-x: .6rem; min-width: 4rem; }
 .note summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; }
 .note summary::-webkit-details-marker { display: none; }
 .note[open] { flex-basis: 100%; }
 .note form { margin-top: .5rem; }
-.instruction { border-left: 3px solid var(--bs-info); padding-left: .5rem; margin-top: .25rem; }
+.instruction { border-left: 3px solid var(--bs-info); padding-left: .5rem; }
 summary { cursor: pointer; }
+/* Phones: keep buttons tappable and stop iOS zooming into inputs. */
+@media (pointer: coarse) {
+  .actions .btn, .task .skip { min-height: 2.25rem; }
+  .check { width: 1.75rem; height: 1.75rem; }
+  .form-control { font-size: 16px; }
+}

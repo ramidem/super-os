@@ -35,6 +35,7 @@ class Fields(BaseModel):
     weight: int | None = Field(None, ge=0, le=3)
     source: str | None = None
     note: str | None = None
+    details: str | None = None
     section: str | None = None
     hiring: bool | None = None
 

@@ -145,7 +145,7 @@ def test_page_buttons_and_checklist(client, clock):
     client.put("/api/brief", json={"goal": "Ship <b>", "checklists": {"today": ["DSA"]}})
     page = client.get("/").text
     assert "Ship &lt;b&gt;" in page
-    for label in (">Done<", ">Skip<", ">Drop<", ">Note<"):
+    for label in ('aria-label="Done:', ">Skip<", ">Drop<", ">Note<"):
         assert label in page
     assert 'hx-post="/ui/done/MAIL%3Ame/abc"' in page
 
@@ -178,3 +178,19 @@ def test_brief_picks_lead_the_focus(client):
     assert client.get("/api/next").json()["task"]["id"] == "MAIL:me/abc"
     client.post("/api/tasks/MAIL:me/abc/done")
     assert client.get("/api/next").json()["task"]["id"] == "JOB:a"
+
+
+def test_context_sits_in_closed_details(tmp_path):
+    client = TestClient(create_app(tmp_path), base_url="http://localhost")
+    client.post(
+        "/api/tasks",
+        json={
+            "id": "a",
+            "title": "A",
+            "details": "Acme, remote",
+            "source": "https://example.com/job",
+        },
+    )
+    html = client.get("/ui/board").text
+    assert '<details id="task-a" data-keep>' in html
+    assert "Acme, remote" in html and 'href="https://example.com/job"' in html

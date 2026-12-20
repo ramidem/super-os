@@ -1,7 +1,8 @@
 # super-task
 
 A task list for two users: a person on the web page, and scripts or bots on the JSON API.
-Python (FastAPI, Jinja2), htmx and Bootstrap. Both libraries are vendored in `super_task/static/`.
+Python (FastAPI, Jinja2), htmx and Bootstrap. Both libraries are vendored in `super_task/static/`; `bootstrap.min.css` is the Bootswatch Lumen theme
+without its web font. The page follows the system's light or dark mode.
 
 ## Run
 
@@ -42,7 +43,7 @@ A write without a Tailscale login header counts as `api`.
 | --- | --- |
 | `GET /api/tasks?state=open` | List, sorted by priority, due date, weight. `open`, `done`, `dropped`, `all` |
 | `GET /api/next` | The one task to do now |
-| `POST /api/tasks` | Add `{id?, title, priority?, due?, owner?, why?, note?, source?, weight?}`. A known or cleared id changes nothing |
+| `POST /api/tasks` | Add `{id?, title, priority?, due?, owner?, why?, note?, details?, source?, weight?}`. A known or cleared id changes nothing |
 | `GET /api/tasks/{id}` | One task |
 | `PATCH /api/tasks/{id}` | Change the fields you send |
 | `POST /api/tasks/{id}/done` | Also `skip`, `drop`, `reopen` |
@@ -53,5 +54,8 @@ A write without a Tailscale login header counts as `api`.
 | `POST /api/checklists/{scope}` | `{item, done}` for `today`, `week` or `month`. Ticks reset with the period |
 | `GET /api/metrics` | Targets, daily counts and totals |
 | `PATCH /api/days/{YYYY-MM-DD}` | Set counts such as `applications`, `outreach`, `dsa_min` |
+
+`details` is free text with the context for a task. The page keeps it, `why`, `note` and the source
+under a closed Details line.
 
 `priority` is `P0` to `P4`. `due` is `YYYY-MM-DD`. `P0` tasks always show first on the page.
