@@ -21,8 +21,8 @@ body {
 main { max-width: 68rem; }
 /* Headline as an incoming chat bubble: the two pseudo-elements draw its tail. */
 .message { display: flex; align-items: flex-end; gap: .75rem; }
-.avatar { flex: none; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--wash); font-size: 1.25rem; }
-.bubble { position: relative; isolation: isolate; margin: 0; padding: .6rem .9rem; border-radius: 18px; background: var(--field); font-size: 1.2rem; font-weight: 500; line-height: 1.35; }
+.avatar { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--wash); font-size: 1.1rem; }
+.bubble { position: relative; isolation: isolate; margin: 0; padding: .6rem .9rem; border-radius: 18px; background: var(--field); font-size: 1rem; font-weight: 400; line-height: 1.4; }
 .bubble::before, .bubble::after { content: ""; position: absolute; z-index: -1; bottom: 0; height: 18px; }
 .bubble::before { left: -6px; width: 20px; background: var(--field); border-bottom-right-radius: 16px 14px; }
 .bubble::after { left: -10px; width: 10px; background: var(--bs-body-bg); border-bottom-right-radius: 10px; }
