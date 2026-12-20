@@ -1,0 +1,11 @@
+main { max-width: 68rem; }
+.task .title { font-weight: 600; overflow-wrap: anywhere; }
+.task .small { overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; align-items: flex-start; }
+.actions .btn { min-width: 4.5rem; min-height: 2.25rem; }
+.note summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; }
+.note summary::-webkit-details-marker { display: none; }
+.note[open] { flex-basis: 100%; }
+.note form { margin-top: .5rem; }
+.instruction { border-left: 3px solid var(--bs-info); padding-left: .5rem; margin-top: .25rem; }
+summary { cursor: pointer; }

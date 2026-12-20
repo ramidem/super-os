@@ -1,0 +1,57 @@
+# super-task
+
+A task list for two users: a person on the web page, and scripts or bots on the JSON API.
+Python (FastAPI, Jinja2), htmx and Bootstrap. Both libraries are vendored in `super_task/static/`.
+
+## Run
+
+```sh
+uv sync
+uv run uvicorn --factory super_task.app:create_app --port 8787
+uv run pytest
+```
+
+Data lives in `dailies/`, which git ignores: `data.json` (tasks, targets, daily counts) and
+`brief.json` (goal, yesterday, focus, checklists). The first write of a day is preceded by a copy
+in `dailies/backups/`. Fourteen copies are kept.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `SUPER_TASK_DATA` | `./dailies` | Data folder |
+| `SUPER_TASK_OWNER` | none | Tailscale login of the person. Other tailnet users become read only |
+| `SUPER_TASK_NOTE_HOOK` | none | Executable run when the owner saves a note. The note arrives on stdin |
+
+Serve it on the tailnet only, never with Funnel:
+
+```sh
+tailscale serve --bg --https=8787 http://127.0.0.1:8787
+```
+
+## Page buttons
+
+- **Done** and **Drop** close a task. **Skip** hides it until tomorrow and adds 1 to `moved`.
+- **Note** saves an instruction for that task. It waits until someone replies.
+- Closed and skipped tasks have **Undo**.
+
+## API
+
+Base URL `http://127.0.0.1:8787`. Task ids may contain `/`. Send them as they are.
+A write without a Tailscale login header counts as `api`.
+
+| Call | Does |
+| --- | --- |
+| `GET /api/tasks?state=open` | List, sorted by priority, due date, weight. `open`, `done`, `dropped`, `all` |
+| `GET /api/next` | The one task to do now |
+| `POST /api/tasks` | Add `{id?, title, priority?, due?, owner?, why?, note?, source?, weight?}`. A known or cleared id changes nothing |
+| `GET /api/tasks/{id}` | One task |
+| `PATCH /api/tasks/{id}` | Change the fields you send |
+| `POST /api/tasks/{id}/done` | Also `skip`, `drop`, `reopen` |
+| `POST /api/tasks/{id}/note` | `{text}` |
+| `GET /api/instructions` | Notes with no reply. `by` is `owner` for the person's own |
+| `POST /api/instructions/{note_id}/reply` | `{text}` |
+| `GET /api/brief`, `PUT /api/brief` | `{date, goal, yesterday, focus: [ids], checklists: {today, week, month}, notes, positioning, stop, review}`. `PUT` replaces only the keys you send |
+| `POST /api/checklists/{scope}` | `{item, done}` for `today`, `week` or `month`. Ticks reset with the period |
+| `GET /api/metrics` | Targets, daily counts and totals |
+| `PATCH /api/days/{YYYY-MM-DD}` | Set counts such as `applications`, `outreach`, `dsa_min` |
+
+`priority` is `P0` to `P4`. `due` is `YYYY-MM-DD`. `P0` tasks always show first on the page.
