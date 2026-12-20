@@ -73,7 +73,10 @@
 <div id="board" hx-target="this" hx-swap="outerHTML">
   <header class="mb-3">
     <div class="small text-body-secondary text-center mb-2">{{ today.strftime('%A, %b %-d %Y') }}{% if metrics.day %} · day {{ metrics.day }}{% endif %} · {{ board.open_count }} open · {{ board.done|length }} done today</div>
-    <h1>{{ brief.goal or 'Super Task' }}</h1>
+    <div class="message">
+      <span class="avatar" aria-hidden="true">🤖</span>
+      <h1 class="bubble">{{ brief.goal or 'Super Task' }}</h1>
+    </div>
     {% if brief.date and brief.date != today.isoformat() %}<div class="small text-warning">Brief is from {{ brief.date }}.</div>{% endif %}
   </header>
 
