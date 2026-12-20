@@ -1,3 +1,7 @@
+navigator.serviceWorker?.register("/sw.js");
+// iOS Safari ignores user-scalable=no, so cancel its pinch gesture too.
+document.addEventListener("gesturestart", (event) => event.preventDefault());
+
 const openIds = () => [...document.querySelectorAll("details[data-keep][open]")].map((d) => d.id);
 let kept = [];
 document.addEventListener("htmx:beforeSwap", () => (kept = openIds()));

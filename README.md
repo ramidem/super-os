@@ -28,6 +28,12 @@ Serve it on the tailnet only, never with Funnel:
 tailscale serve --bg --https=8787 http://127.0.0.1:8787
 ```
 
+## Phone app
+
+The page is a PWA: open the tailnet address, then use Add to Home Screen (iPhone) or Install
+(Chrome). It does not zoom or pan sideways. It needs the tailnet: offline it only says so, and no
+task data is cached.
+
 ## Page buttons
 
 - **Done** and **Drop** close a task. **Skip** hides it until tomorrow and adds 1 to `moved`.

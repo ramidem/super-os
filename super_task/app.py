@@ -10,7 +10,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, ConfigDict, Field
@@ -150,6 +150,10 @@ def create_app(data_dir=None, owner=None, hook=None, clock=datetime.now):
     @app.get("/", response_class=HTMLResponse)
     def page(request: Request):
         return render(request, "page.html")
+
+    @app.get("/sw.js")
+    def service_worker():  # served from the root so that its scope is the whole app
+        return FileResponse(HERE / "static" / "sw.js", media_type="text/javascript")
 
     @app.get("/ui/board", response_class=HTMLResponse)
     def ui_board(request: Request):

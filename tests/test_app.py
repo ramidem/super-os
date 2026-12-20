@@ -202,3 +202,14 @@ def test_context_sits_in_closed_details(tmp_path):
     html = client.get("/ui/board").text
     assert '<details id="task-a" data-keep>' in html
     assert "Acme, remote" in html and 'href="https://example.com/job"' in html
+
+
+def test_page_installs_as_an_app_that_does_not_zoom(client):
+    page = client.get("/").text
+    assert "user-scalable=no" in page and 'href="/static/manifest.json"' in page
+    manifest = client.get("/static/manifest.json").json()
+    assert manifest["display"] == "standalone"
+    for icon in manifest["icons"]:
+        assert client.get(icon["src"]).status_code == 200
+    worker = client.get("/sw.js")
+    assert worker.headers["content-type"].startswith("text/javascript")

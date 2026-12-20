@@ -1,4 +1,7 @@
 :root { font-size: 14px; }
+/* Scroll up and down only: no pinch or double-tap zoom, no sideways pan, no rubber band. */
+html { touch-action: pan-y; overscroll-behavior: none; }
+body { overflow-x: clip; }
 main { max-width: 68rem; }
 .list-group { --bs-list-group-item-padding-y: .4rem; --bs-list-group-item-padding-x: .75rem; }
 .card { --bs-card-spacer-y: .6rem; --bs-card-spacer-x: .75rem; }
