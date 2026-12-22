@@ -2,17 +2,36 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
+import {
+  ALL_MCP_KEY_SCOPES,
+  type McpKeyScope,
+} from '@super-os/contracts';
 import { loadEnv } from '../../config/env';
+import { McpKeysService } from '../mcp-keys/mcp-keys.service';
 
-function isAuthorized(req: IncomingMessage, expectedToken?: string): boolean {
-  if (!expectedToken) return true;
+export interface McpRequestContext {
+  id: string;
+  label: string;
+  scopes: McpKeyScope[];
+}
+
+export type McpAuthenticatedRequest = IncomingMessage & {
+  mcpKey?: McpRequestContext;
+};
+
+function extractBearerToken(req: IncomingMessage): string | null {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) return false;
-  const provided = header.slice(7).trim();
+  if (!header || !header.startsWith('Bearer ')) return null;
+  const token = header.slice(7).trim();
+  return token || null;
+}
+
+function matchesEnvToken(provided: string, expectedToken: string): boolean {
   const a = Buffer.from(provided);
   const b = Buffer.from(expectedToken);
   if (a.length !== b.length) return false;
@@ -21,19 +40,46 @@ function isAuthorized(req: IncomingMessage, expectedToken?: string): boolean {
 
 @Injectable()
 export class McpAuthGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
+  constructor(
+    @Optional() private readonly mcpKeysService?: McpKeysService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const env = loadEnv();
-    if (!env.mcpApiToken) {
-      if (env.requireAuth) {
+    const req = context.switchToHttp().getRequest<McpAuthenticatedRequest>();
+    const provided = extractBearerToken(req);
+
+    if (provided?.startsWith('sos_')) {
+      const key = this.mcpKeysService
+        ? await this.mcpKeysService.validateToken(provided)
+        : null;
+      if (!key) {
         throw new UnauthorizedException('Unauthorized.');
       }
+      req.mcpKey = {
+        id: key.id,
+        label: key.label,
+        scopes: key.scopes,
+      };
       return true;
     }
 
-    const req = context.switchToHttp().getRequest<IncomingMessage>();
-    if (!isAuthorized(req, env.mcpApiToken)) {
+    if (env.mcpApiToken) {
+      if (!provided || !matchesEnvToken(provided, env.mcpApiToken)) {
+        throw new UnauthorizedException('Unauthorized.');
+      }
+      req.mcpKey = {
+        id: 'env',
+        label: 'env-token',
+        scopes: [...ALL_MCP_KEY_SCOPES],
+      };
+      return true;
+    }
+
+    if (provided || env.requireAuth) {
       throw new UnauthorizedException('Unauthorized.');
     }
+
     return true;
   }
 }

@@ -1,10 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { McpKeyScope } from '@super-os/contracts';
 import { z } from 'zod';
 import type { AppEnv } from '../../config/env';
 import { APP_ENV } from '../../database/tokens';
 import { PortsService } from '../ports/ports.service';
 import { TasksService } from '../tasks/tasks.service';
+import type { McpRequestContext } from './mcp-auth.guard';
 
 function jsonResult(data: unknown) {
   return {
@@ -22,13 +24,40 @@ function errorResult(err: unknown) {
 
 @Injectable()
 export class McpService {
+  private readonly logger = new Logger(McpService.name);
+
   constructor(
     @Inject(APP_ENV) private readonly env: AppEnv,
     private readonly tasksService: TasksService,
     private readonly portsService: PortsService,
   ) {}
 
-  createServer(): McpServer {
+  private async runTool(
+    toolName: string,
+    requiredScope: McpKeyScope,
+    mcpKey: McpRequestContext | undefined,
+    fn: () => Promise<unknown>,
+  ) {
+    if (mcpKey && !mcpKey.scopes.includes(requiredScope)) {
+      this.logger.warn(
+        `agent=${mcpKey.label} tool=${toolName} denied=missing_scope:${requiredScope}`,
+      );
+      return errorResult(
+        new Error(
+          `Forbidden: missing scope "${requiredScope}" for "${toolName}".`,
+        ),
+      );
+    }
+
+    this.logger.log(`agent=${mcpKey?.label ?? 'local'} tool=${toolName}`);
+    try {
+      return jsonResult(await fn());
+    } catch (err) {
+      return errorResult(err);
+    }
+  }
+
+  createServer(mcpKey?: McpRequestContext): McpServer {
     const server = new McpServer({
       name: 'super-os-api',
       version: '0.1.0',
@@ -41,12 +70,12 @@ export class McpService {
         description: 'Return Super OS API status and active database driver.',
       },
       async () =>
-        jsonResult({
+        this.runTool('health_check', 'health:read', mcpKey, async () => ({
           status: 'ok',
           service: 'super-os-api',
           databaseDriver: this.env.databaseDriver,
           timestamp: new Date().toISOString(),
-        }),
+        })),
     );
 
     server.registerTool(
@@ -55,7 +84,10 @@ export class McpService {
         title: 'List Monitored Ports',
         description: 'List saved service names, URLs, and last ping status.',
       },
-      async () => jsonResult(await this.portsService.list()),
+      async () =>
+        this.runTool('ports_list', 'ports:read', mcpKey, () =>
+          this.portsService.list(),
+        ),
     );
 
     server.registerTool(
@@ -68,13 +100,10 @@ export class McpService {
           url: z.string().url(),
         },
       },
-      async (input) => {
-        try {
-          return jsonResult(await this.portsService.create(input));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async (input) =>
+        this.runTool('ports_add', 'ports:write', mcpKey, () =>
+          this.portsService.create(input),
+        ),
     );
 
     server.registerTool(
@@ -94,13 +123,10 @@ export class McpService {
           lastCheckedAt: z.string().min(1).nullable().optional(),
         },
       },
-      async ({ id, ...patch }) => {
-        try {
-          return jsonResult(await this.portsService.update(id, patch));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id, ...patch }) =>
+        this.runTool('ports_update', 'ports:write', mcpKey, () =>
+          this.portsService.update(id, patch),
+        ),
     );
 
     server.registerTool(
@@ -112,13 +138,10 @@ export class McpService {
           id: z.string().min(1),
         },
       },
-      async ({ id }) => {
-        try {
-          return jsonResult(await this.portsService.remove(id));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id }) =>
+        this.runTool('ports_delete', 'ports:write', mcpKey, () =>
+          this.portsService.remove(id),
+        ),
     );
 
     server.registerTool(
@@ -131,17 +154,10 @@ export class McpService {
           id: z.string().min(1).optional(),
         },
       },
-      async ({ id }) => {
-        try {
-          return jsonResult(
-            id
-              ? await this.portsService.pingOne(id)
-              : await this.portsService.pingAll(),
-          );
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id }) =>
+        this.runTool('ports_ping', 'ports:write', mcpKey, () =>
+          id ? this.portsService.pingOne(id) : this.portsService.pingAll(),
+        ),
     );
 
     server.registerTool(
@@ -153,7 +169,10 @@ export class McpService {
           folder: z.string().min(1).optional(),
         },
       },
-      async ({ folder }) => jsonResult(await this.tasksService.findAll(folder)),
+      async ({ folder }) =>
+        this.runTool('tasks_list', 'tasks:read', mcpKey, () =>
+          this.tasksService.findAll(folder),
+        ),
     );
 
     server.registerTool(
@@ -165,13 +184,10 @@ export class McpService {
           id: z.string().min(1),
         },
       },
-      async ({ id }) => {
-        try {
-          return jsonResult(await this.tasksService.findById(id));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id }) =>
+        this.runTool('tasks_get', 'tasks:read', mcpKey, () =>
+          this.tasksService.findById(id),
+        ),
     );
 
     server.registerTool(
@@ -186,7 +202,10 @@ export class McpService {
           notes: z.string().optional(),
         },
       },
-      async (input) => jsonResult(await this.tasksService.create(input)),
+      async (input) =>
+        this.runTool('tasks_create', 'tasks:write', mcpKey, () =>
+          this.tasksService.create(input),
+        ),
     );
 
     server.registerTool(
@@ -203,13 +222,10 @@ export class McpService {
           notes: z.string().optional(),
         },
       },
-      async ({ id, ...patch }) => {
-        try {
-          return jsonResult(await this.tasksService.update(id, patch));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id, ...patch }) =>
+        this.runTool('tasks_update', 'tasks:write', mcpKey, () =>
+          this.tasksService.update(id, patch),
+        ),
     );
 
     server.registerTool(
@@ -221,13 +237,10 @@ export class McpService {
           id: z.string().min(1),
         },
       },
-      async ({ id }) => {
-        try {
-          return jsonResult(await this.tasksService.remove(id));
-        } catch (err) {
-          return errorResult(err);
-        }
-      },
+      async ({ id }) =>
+        this.runTool('tasks_delete', 'tasks:write', mcpKey, () =>
+          this.tasksService.remove(id),
+        ),
     );
 
     return server;

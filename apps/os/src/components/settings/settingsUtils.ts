@@ -31,7 +31,6 @@ export const DEFAULT_APP_ACCENTS: Record<AppId, AccentColor> = {
 export const STORAGE_THEME = 'super-os-theme';
 export const STORAGE_ACCENTS = 'super-os-app-accents';
 export const STORAGE_API_URL = 'super-os-api-url';
-export const STORAGE_MCP_TOKEN = 'super-os-mcp-token';
 export const STORAGE_PORTS_REFRESH = 'super-os-ports-refresh-sec';
 
 export function appIdFromPathname(pathname: string | null): AppId {

@@ -1,10 +1,16 @@
 import { All, Controller, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { McpAuthGuard } from './mcp-auth.guard';
+import {
+  McpAuthGuard,
+  type McpRequestContext,
+} from './mcp-auth.guard';
 import { McpService } from './mcp.service';
 
-type JsonRpcRequest = IncomingMessage & { body?: unknown };
+type JsonRpcRequest = IncomingMessage & {
+  body?: unknown;
+  mcpKey?: McpRequestContext;
+};
 type JsonRpcResponse = ServerResponse & {
   headersSent: boolean;
   status: (code: number) => JsonRpcResponse;
@@ -21,7 +27,7 @@ export class McpController {
     @Req() req: JsonRpcRequest,
     @Res() res: JsonRpcResponse,
   ): Promise<void> {
-    const server = this.mcpService.createServer();
+    const server = this.mcpService.createServer(req.mcpKey);
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
     });

@@ -12,6 +12,7 @@ import {
   type SegmentedOption,
 } from '@super-os/ui';
 import { AppShellHeader } from '../layout/AppShellHeader';
+import { McpKeysSection } from './McpKeysSection';
 import {
   ACCENT_OPTIONS,
   useSettings,
@@ -50,11 +51,15 @@ export function SettingsPage() {
     setAppAccent,
     apiBaseUrl,
     setApiBaseUrl,
-    mcpApiToken,
-    setMcpApiToken,
     portsRefreshSec,
     setPortsRefreshSec,
   } = useSettings();
+
+  const resolvedApiBase = (
+    apiBaseUrl.trim() ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://localhost:4000/api'
+  ).replace(/\/$/, '');
 
   return (
     <main className="so-main">
@@ -159,7 +164,7 @@ export function SettingsPage() {
             aria-labelledby="settings-api-heading"
           >
             <h2 id="settings-api-heading" className="settings-heading">
-              API &amp; Keys (this browser)
+              API (this browser)
             </h2>
             <div className="settings-fields">
               <InputField
@@ -172,18 +177,11 @@ export function SettingsPage() {
                 onChange={(e) => setApiBaseUrl(e.target.value)}
                 hint="Leave empty to use NEXT_PUBLIC_API_URL."
               />
-              <InputField
-                label="MCP Bearer Token"
-                type="password"
-                autoComplete="off"
-                placeholder="Optional client token"
-                value={mcpApiToken}
-                onChange={(e) => setMcpApiToken(e.target.value)}
-                hint="Stored only in this browser. Server secrets stay in .env."
-              />
             </div>
           </section>
         </Card>
+
+        <McpKeysSection apiBase={resolvedApiBase} />
       </div>
     </main>
   );

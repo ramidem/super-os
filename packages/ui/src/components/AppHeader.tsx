@@ -215,16 +215,19 @@ export function AppHeader({
         ) : null}
       </div>
 
-      {center ? (
-        <div className="so-app-header-center">{center}</div>
-      ) : null}
+      {center || statusPill || trailing ? (
+        <div className="so-app-header-sub">
+          {center ? (
+            <div className="so-app-header-center">{center}</div>
+          ) : null}
 
-      {statusPill || trailing ? (
-        <div className="so-app-header-extras">
           {statusPill ? (
             <span className="so-app-status-pill">{statusPill}</span>
           ) : null}
-          {trailing}
+
+          {trailing ? (
+            <div className="so-app-header-trailing">{trailing}</div>
+          ) : null}
         </div>
       ) : null}
 
