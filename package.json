@@ -9,7 +9,9 @@
     "dev:design": "nx dev design",
     "typecheck": "nx run-many -t typecheck",
     "graph": "nx graph",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test": "node --test",
+    "leak-check": "node scripts/leak-check.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
@@ -19,6 +21,6 @@
     "typescript": "^5.8.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   }
 }

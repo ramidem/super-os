@@ -1,0 +1,1 @@
+node scripts/leak-check.ts "${LEAK_CHECK_BLOCKLIST:-/dev/null}" .
