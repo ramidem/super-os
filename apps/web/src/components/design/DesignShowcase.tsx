@@ -6,86 +6,28 @@ import {
   BarRow,
   Button,
   Card,
-  ChatBubble,
-  CheckIcon,
-  ChevronIcon,
-  FolderIcon,
   Pill,
-  PlusIcon,
   SegmentedNav,
 } from '@super-os/ui';
+import { AppShellHeader } from '../layout/AppShellHeader';
 import { ChartsShowcase } from './ChartsShowcase';
+import {
+  ACCENT_TOKENS,
+  INITIAL_TASKS,
+  SURFACE_TOKENS,
+  TABS,
+  type DemoTask,
+  type TabId,
+} from './designTokens';
 import { ExtendedComponentsShowcase } from './ExtendedComponentsShowcase';
-import { ThemeToggle } from './ThemeToggle';
-
-type TabId = 'overview' | 'colors' | 'components' | 'finance' | 'tasks';
-
-const TABS: { value: TabId; label: string }[] = [
-  { value: 'overview', label: 'Overview' },
-  { value: 'colors', label: 'Colors' },
-  { value: 'components', label: 'Components' },
-  { value: 'finance', label: 'Finance' },
-  { value: 'tasks', label: 'Tasks' },
-];
-
-const SURFACE_TOKENS = [
-  { name: 'Canvas', token: '--so-bg', light: '#f2f2f7', dark: '#000000' },
-  { name: 'Card', token: '--so-card', light: '#ffffff', dark: '#1c1c1e' },
-  { name: 'Field', token: '--so-field', light: '#e5e5ea', dark: '#2c2c2e' },
-  { name: 'Text Primary', token: '--so-text', light: '#1c1c1e', dark: '#f2f2f7' },
-  { name: 'Text Secondary', token: '--so-text-secondary', light: '#6c6c70', dark: '#98989f' },
-];
-
-const ACCENT_TOKENS = [
-  { name: 'Move (Critical)', token: '--so-move', note: 'Super Finance' },
-  { name: 'Exercise (Positive)', token: '--so-exercise', note: 'Super Finance' },
-  { name: 'Stand (Focus)', token: '--so-stand', note: 'Super Finance' },
-  { name: 'Notes Accent', token: '--so-accent', note: 'Super Task' },
-  { name: 'Warn (Soon)', token: '--so-warn', note: 'Super Finance' },
-  { name: 'Purple (Avalanche)', token: '--so-purple', note: 'Super Finance' },
-  { name: 'Danger', token: '--so-danger', note: 'Super Task' },
-];
-
-interface DemoTask {
-  id: string;
-  title: string;
-  folder: string;
-  priority: 'P0' | 'P1' | 'P2';
-  instruction?: string;
-  done: boolean;
-}
-
-const INITIAL_TASKS: DemoTask[] = [
-  {
-    id: 't1',
-    title: 'Connect Firebase project credentials',
-    folder: 'Engineering',
-    priority: 'P1',
-    instruction: 'Copy .env.example to .env and set DATABASE_DRIVER=firebase.',
-    done: false,
-  },
-  {
-    id: 't2',
-    title: 'Review unified light & OLED dark tokens',
-    folder: 'Design',
-    priority: 'P2',
-    done: true,
-  },
-  {
-    id: 't3',
-    title: 'Add remote origin for ramidem/super-os',
-    folder: 'Engineering',
-    priority: 'P0',
-    instruction: 'git remote add origin <repo-url> && git push -u origin main',
-    done: false,
-  },
-];
+import { FeedbackShowcase } from './FeedbackShowcase';
+import { IconsShowcase } from './IconsShowcase';
+import { TasksShowcaseSection } from './TasksShowcaseSection';
 
 export function DesignShowcase() {
   const [tab, setTab] = useState<TabId>('overview');
   const [ringPreset, setRingPreset] = useState<'balanced' | 'closing' | 'stretch'>('balanced');
   const [tasks, setTasks] = useState<DemoTask[]>(INITIAL_TASKS);
-  const [draft, setDraft] = useState('');
 
   const presets = {
     balanced: [
@@ -113,38 +55,29 @@ export function DesignShowcase() {
     );
   };
 
-  const addTask = (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = draft.trim();
-    if (!title) return;
+  const addTask = (title: string) => {
     setTasks((prev) => [
       { id: `t-${Date.now()}`, title, folder: 'Inbox', priority: 'P2', done: false },
       ...prev,
     ]);
-    setDraft('');
   };
-
-  const folders = Array.from(new Set(tasks.map((t) => t.folder)));
 
   const showFinance = tab === 'overview' || tab === 'finance';
   const showColors = tab === 'overview' || tab === 'colors';
   const showComponents = tab === 'overview' || tab === 'components';
+  const showFeedback = tab === 'overview' || tab === 'feedback';
   const showTasks = tab === 'overview' || tab === 'tasks';
 
   return (
     <main className="so-main">
-      <header className="design-header">
-        <div>
-          <h1 className="so-heading-lg">Super OS Design</h1>
-          <p className="so-secondary" style={{ margin: '0.25rem 0 0' }}>
-            Apple Fitness × Apple Notes system tokens synthesized from Super Finance and Super Task.
-          </p>
-        </div>
-        <div className="row-wrap">
-          <SegmentedNav options={TABS} value={tab} onChange={setTab} ariaLabel="Design sections" />
-          <ThemeToggle />
-        </div>
-      </header>
+      <AppShellHeader
+        currentId="design"
+        statusPill="14 icons · 4 charts"
+      />
+
+      <div className="row-wrap" style={{ marginBottom: '1.25rem' }}>
+        <SegmentedNav options={TABS} value={tab} onChange={setTab} ariaLabel="Design sections" />
+      </div>
 
       <div className="design-grid so-enter" key={tab}>
         {showFinance && (
@@ -311,101 +244,15 @@ export function DesignShowcase() {
             </div>
           </section>
           <ExtendedComponentsShowcase />
+          <IconsShowcase />
           <ChartsShowcase />
           </>
         )}
 
+        {showFeedback && <FeedbackShowcase />}
+
         {showTasks && (
-          <section>
-            <h2 className="so-heading-section">Notes, Folders &amp; Composer (Super Task DNA)</h2>
-            <div className="stack-sm">
-              <Card>
-                <ChatBubble avatar="✨">
-                  Unified API ready. Flip <code>DATABASE_DRIVER</code> between <code>firebase</code> and <code>memory</code> without touching services.
-                </ChatBubble>
-              </Card>
-
-              <Card variant="flush-compact">
-                {folders.map((folder) => {
-                  const items = tasks.filter((t) => t.folder === folder);
-                  return (
-                    <details className="so-folder" open key={folder}>
-                      <summary>
-                        <FolderIcon />
-                        <span style={{ flex: 1 }}>{folder}</span>
-                        <span className="so-secondary">{items.length}</span>
-                        <ChevronIcon />
-                      </summary>
-                      <div className="so-list">
-                        {items.map((task) => (
-                          <div className="so-list-item" key={task.id}>
-                            <div className="so-task">
-                              <button
-                                type="button"
-                                className="so-check"
-                                data-checked={task.done}
-                                onClick={() => toggleTask(task.id)}
-                                aria-label={`Mark ${task.title} as ${task.done ? 'open' : 'done'}`}
-                              >
-                                <CheckIcon />
-                              </button>
-                              <div className="so-task-body">
-                                <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-                                  <span
-                                    style={{
-                                      fontWeight: 500,
-                                      textDecoration: task.done ? 'line-through' : 'none',
-                                      color: task.done ? 'var(--so-text-secondary)' : 'var(--so-text)',
-                                    }}
-                                  >
-                                    {task.title}
-                                  </span>
-                                  <Pill
-                                    tone={
-                                      task.priority === 'P0'
-                                        ? 'move'
-                                        : task.priority === 'P1'
-                                          ? 'accent'
-                                          : 'muted'
-                                    }
-                                  >
-                                    {task.priority}
-                                  </Pill>
-                                </div>
-                                {task.instruction && (
-                                  <div className="so-instruction">{task.instruction}</div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </details>
-                  );
-                })}
-              </Card>
-
-              <Card variant="compact">
-                <form className="so-composer" onSubmit={addTask}>
-                  <input
-                    className="so-input so-input-notes"
-                    value={draft}
-                    onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Add a sample task to Inbox..."
-                    aria-label="Add sample task"
-                  />
-                  <Button
-                    type="submit"
-                    variant="accent"
-                    className="so-composer-send"
-                    aria-label="Add task"
-                  >
-                    <PlusIcon />
-                  </Button>
-                </form>
-              </Card>
-            </div>
-          </section>
+          <TasksShowcaseSection tasks={tasks} onToggle={toggleTask} onAdd={addTask} />
         )}
       </div>
     </main>

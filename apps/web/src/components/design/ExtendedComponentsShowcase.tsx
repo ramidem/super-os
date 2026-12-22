@@ -17,6 +17,7 @@ import {
   SelectField,
   Sheet,
   Skeleton,
+  SparklesIcon,
   StatTile,
   TextAreaField,
   Toggle,
@@ -194,7 +195,7 @@ export function ExtendedComponentsShowcase() {
       <section>
         <h2 className="so-heading-section">Empty State</h2>
         <EmptyState
-          icon="✨"
+          icon={<SparklesIcon size={24} />}
           title="All caught up"
           description="No open items in this folder. Add a task or open the sheet to create a quick note."
           action={

@@ -1,0 +1,279 @@
+@import "@super-os/ui/tokens.css";
+
+.design-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.design-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.design-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.design-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .design-grid-2,
+  .design-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: var(--so-card);
+}
+
+.swatch-chip {
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 12px;
+  border: 1px solid var(--so-line);
+}
+
+.swatch-meta {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.swatch-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.swatch-token {
+  font-size: 0.76rem;
+  color: var(--so-text-secondary);
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stack-sm {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ports-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.ports-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.ports-subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  color: var(--so-text-secondary);
+}
+
+.ports-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ports-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 520px) {
+  .ports-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ports-route-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.ports-route-name {
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.ports-route-url {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  color: var(--so-accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.ports-route-url:hover {
+  text-decoration: underline;
+}
+
+.ports-route-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--so-text-secondary);
+}
+
+.ports-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.ports-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ports-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hub-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.hub-app-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.settings-stack {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.settings-section {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.settings-heading {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--so-text-secondary);
+}
+
+.settings-app-colors {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.settings-app-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  background: var(--so-field);
+}
+
+.settings-app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.settings-app-icon {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color var(--so-duration-fast) var(--so-ease),
+    color var(--so-duration-fast) var(--so-ease);
+}
+
+.settings-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.settings-swatch {
+  appearance: none;
+  border: 2px solid transparent;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  cursor: pointer;
+  padding: 0;
+  transition: transform var(--so-duration-fast) var(--so-ease);
+}
+
+.settings-swatch:hover {
+  transform: scale(1.08);
+}
+
+.settings-swatch.is-selected {
+  border-color: var(--so-card);
+  box-shadow: 0 0 0 2px var(--so-text);
+}
+
+.settings-swatch:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 2px;
+}
+
+.settings-fields {
+  display: grid;
+  gap: 0.75rem;
+}
