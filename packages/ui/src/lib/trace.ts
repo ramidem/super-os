@@ -110,12 +110,23 @@ export async function tracedFetch(
     return res;
   } catch (err) {
     const durationMs = Date.now() - start;
-    logClientEvent('error', scope, `${method} ${path} network error`, {
-      requestId,
-      traceId,
-      durationMs,
-      error: err instanceof Error ? err.message : String(err),
-    });
+    const isAbort =
+      init.signal?.aborted ||
+      (err instanceof Error && err.name === 'AbortError');
+    if (isAbort) {
+      logClientEvent('debug', scope, `${method} ${path} aborted`, {
+        requestId,
+        traceId,
+        durationMs,
+      });
+    } else {
+      logClientEvent('error', scope, `${method} ${path} network error`, {
+        requestId,
+        traceId,
+        durationMs,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
     throw err;
   }
 }
