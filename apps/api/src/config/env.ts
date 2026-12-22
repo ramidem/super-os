@@ -1,8 +1,10 @@
-import type { DatabaseDriver } from '@super-os/contracts';
+import {
+  isLogLevel,
+  type DatabaseDriver,
+  type LogLevel,
+} from '@super-os/contracts';
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-
-const LOG_LEVELS = new Set<LogLevel>(['debug', 'info', 'warn', 'error']);
+export type { LogLevel };
 
 export interface AppEnv {
   nodeEnv: string;
@@ -38,8 +40,8 @@ export function loadEnv(): AppEnv {
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 4000;
   const nodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
   const rawLogLevel = (process.env.LOG_LEVEL ?? '').trim().toLowerCase();
-  const logLevel: LogLevel = LOG_LEVELS.has(rawLogLevel as LogLevel)
-    ? (rawLogLevel as LogLevel)
+  const logLevel: LogLevel = isLogLevel(rawLogLevel)
+    ? rawLogLevel
     : nodeEnv === 'production'
       ? 'info'
       : 'debug';

@@ -1,4 +1,4 @@
-import { getAuthHeaders } from '@super-os/ui';
+import { getAuthHeaders, tracedFetch } from '@super-os/ui';
 import type {
   CreateMcpKeyInput,
   CreateMcpKeyResponse,
@@ -18,10 +18,7 @@ async function readErrorMessage(res: Response): Promise<string> {
 
 export async function listMcpKeys(apiBase: string): Promise<McpKeyEntity[]> {
   const headers = await getAuthHeaders();
-  const res = await fetch(`${apiBase}/mcp-keys`, {
-    credentials: 'include',
-    headers,
-  });
+  const res = await tracedFetch(`${apiBase}/mcp-keys`, { headers }, 'mcp-keys');
   if (!res.ok) {
     throw new Error(await readErrorMessage(res));
   }
@@ -33,12 +30,15 @@ export async function createMcpKey(
   input: CreateMcpKeyInput,
 ): Promise<CreateMcpKeyResponse> {
   const headers = await getAuthHeaders();
-  const res = await fetch(`${apiBase}/mcp-keys`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'content-type': 'application/json', ...headers },
-    body: JSON.stringify(input),
-  });
+  const res = await tracedFetch(
+    `${apiBase}/mcp-keys`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(input),
+    },
+    'mcp-keys',
+  );
   if (!res.ok) {
     throw new Error(await readErrorMessage(res));
   }
@@ -50,11 +50,14 @@ export async function revokeMcpKey(
   id: string,
 ): Promise<McpKeyEntity> {
   const headers = await getAuthHeaders();
-  const res = await fetch(`${apiBase}/mcp-keys/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-    credentials: 'include',
-    headers,
-  });
+  const res = await tracedFetch(
+    `${apiBase}/mcp-keys/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+      headers,
+    },
+    'mcp-keys',
+  );
   if (!res.ok) {
     throw new Error(await readErrorMessage(res));
   }

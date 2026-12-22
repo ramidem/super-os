@@ -239,3 +239,21 @@ export interface CreateMcpKeyResponse {
   key: McpKeyEntity;
   token: string;
 }
+
+export {
+  LOG_CLOUD_SEVERITY,
+  LOG_LEVEL_RANK,
+  LOG_LEVELS,
+  createRequestId,
+  createTraceHeaders,
+  formatLogPrefix,
+  isLogLevel,
+  redactString,
+  redactValue,
+  shouldLogLevel,
+} from './logging';
+export type {
+  LogLevel,
+  StructuredLogEntry,
+  TraceHeaders,
+} from './logging';

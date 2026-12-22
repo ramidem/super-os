@@ -1,6 +1,6 @@
+import { redactString, redactValue } from '@super-os/contracts';
 import { AppLoggerService } from './app-logger.service';
 import { runWithRequestContext } from './request-context';
-import { redactString, redactValue } from './redact';
 
 describe('AppLoggerService', () => {
   const originalEnv = process.env;

@@ -85,12 +85,13 @@ export function parseTraceHeaders(headers: IncomingHttpHeaders): {
 
 export function createRequestContext(req: IncomingMessage): RequestContext {
   const { requestId, traceId, spanId } = parseTraceHeaders(req.headers);
+  const rawUrl = (req as IncomingMessage & { originalUrl?: string }).originalUrl ?? req.url;
   return {
     requestId,
     traceId,
     spanId,
     method: (req.method ?? 'GET').toUpperCase(),
-    path: stripQuery(req.url),
+    path: stripQuery(rawUrl),
   };
 }
 

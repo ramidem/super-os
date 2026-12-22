@@ -23,6 +23,7 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { FolderIcon } from './Icons';
 import { Skeleton } from './Skeleton';
+import { logClientEvent, tracedFetch } from '../lib/trace';
 
 function GoogleLogo({ size = 18 }: { size?: number }) {
   return (
@@ -74,10 +75,11 @@ async function fetchSharedSession(): Promise<{
   email: string | null;
 }> {
   try {
-    const res = await fetch(`${DEFAULT_API_BASE}/auth/session`, {
-      credentials: 'include',
-      cache: 'no-store',
-    });
+    const res = await tracedFetch(
+      `${DEFAULT_API_BASE}/auth/session`,
+      { cache: 'no-store' },
+      'auth',
+    );
     if (!res.ok) return { authenticated: false, email: null };
     return (await res.json()) as {
       authenticated: boolean;
@@ -89,20 +91,24 @@ async function fetchSharedSession(): Promise<{
 }
 
 async function createSharedSession(idToken: string): Promise<void> {
-  await fetch(`${DEFAULT_API_BASE}/auth/session`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ idToken }),
-  });
+  await tracedFetch(
+    `${DEFAULT_API_BASE}/auth/session`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idToken }),
+    },
+    'auth',
+  );
 }
 
 async function clearSharedSession(): Promise<void> {
   try {
-    await fetch(`${DEFAULT_API_BASE}/auth/session`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
+    await tracedFetch(
+      `${DEFAULT_API_BASE}/auth/session`,
+      { method: 'DELETE' },
+      'auth',
+    );
   } catch {
     // ignore network error on sign-out
   }
@@ -187,7 +193,9 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       await createSharedSession(token);
       setSessionEmail(cred.user.email?.toLowerCase() ?? null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed.');
+      const msg = err instanceof Error ? err.message : 'Sign-in failed.';
+      logClientEvent('error', 'auth', 'Google sign-in failed', { error: msg });
+      setError(msg);
     }
   }, []);
 

@@ -1,44 +1,25 @@
-import { Injectable, type LoggerService } from '@nestjs/common';
-import { loadEnv, type LogLevel } from '../config/env';
+import { Inject, Injectable, Optional, type LoggerService } from '@nestjs/common';
+import {
+  LOG_CLOUD_SEVERITY,
+  formatLogPrefix,
+  redactString,
+  redactValue,
+  shouldLogLevel,
+  type LogLevel,
+  type StructuredLogEntry,
+} from '@super-os/contracts';
+import { loadEnv } from '../config/env';
 import { getRequestContext } from './request-context';
-import { redactString, redactValue } from './redact';
 
-const LEVEL_RANK: Record<LogLevel, number> = {
-  debug: 10,
-  info: 20,
-  warn: 30,
-  error: 40,
-};
-
-const CLOUD_SEVERITY: Record<LogLevel, string> = {
-  debug: 'DEBUG',
-  info: 'INFO',
-  warn: 'WARNING',
-  error: 'ERROR',
-};
-
-export interface StructuredLogEntry {
-  severity: string;
-  timestamp: string;
-  message: string;
-  context?: string;
-  traceId?: string;
-  spanId?: string;
-  requestId?: string;
-  method?: string;
-  path?: string;
-  stack?: string;
-  meta?: Record<string, unknown>;
-  'logging.googleapis.com/trace'?: string;
-}
+export type { StructuredLogEntry };
+export const LOG_WRITER = Symbol('LOG_WRITER');
+export type LogWriter = (line: string, level: LogLevel) => void;
 
 @Injectable()
 export class AppLoggerService implements LoggerService {
-  private readonly write: (line: string, level: LogLevel) => void;
+  private readonly write: LogWriter;
 
-  constructor(
-    writer?: (line: string, level: LogLevel) => void,
-  ) {
+  constructor(@Optional() @Inject(LOG_WRITER) writer?: LogWriter) {
     this.write =
       writer ??
       ((line, level) => {
@@ -84,7 +65,7 @@ export class AppLoggerService implements LoggerService {
     optionalParams: unknown[],
   ): void {
     const env = loadEnv();
-    if (LEVEL_RANK[level] < LEVEL_RANK[env.logLevel]) {
+    if (!shouldLogLevel(level, env.logLevel)) {
       return;
     }
 
@@ -115,7 +96,7 @@ export class AppLoggerService implements LoggerService {
 
     if (env.nodeEnv === 'production') {
       const entry: StructuredLogEntry = {
-        severity: CLOUD_SEVERITY[level],
+        severity: LOG_CLOUD_SEVERITY[level],
         timestamp: new Date().toISOString(),
         message: text,
         ...(context ? { context } : {}),
@@ -141,9 +122,10 @@ export class AppLoggerService implements LoggerService {
     }
 
     const parts = [
-      `[${CLOUD_SEVERITY[level]}]`,
-      context ? `[${context}]` : '',
-      reqCtx ? `[${reqCtx.requestId.slice(0, 8)}]` : '',
+      formatLogPrefix(level, {
+        scope: context,
+        requestId: reqCtx?.requestId,
+      }),
       text,
       meta ? JSON.stringify(meta) : '',
       stack ? `\n${stack}` : '',

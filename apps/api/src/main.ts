@@ -1,4 +1,8 @@
 import 'reflect-metadata';
+import { initOtel, shutdownOtel } from './logging/otel';
+
+initOtel();
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { loadEnv } from './config/env';
@@ -13,6 +17,12 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
   app.enableCors({ origin: env.corsOrigins, credentials: true });
   app.enableShutdownHooks();
+
+  const handleShutdown = () => {
+    void shutdownOtel();
+  };
+  process.once('SIGTERM', handleShutdown);
+  process.once('SIGINT', handleShutdown);
 
   await app.listen(env.port);
   logger.log(

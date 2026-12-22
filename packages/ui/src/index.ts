@@ -7,6 +7,27 @@ export type { AlertProps, AlertTone } from './components/Alert';
 export { AuthGate, getAuthHeaders, useAuth } from './components/AuthGate';
 export type { AuthContextValue } from './components/AuthGate';
 
+export {
+  createClientLogger,
+  createRequestId,
+  createTraceHeaders,
+  logClientEvent,
+  tracedFetch,
+} from './lib/trace';
+export type { ClientLogLevel, ClientLogger } from './lib/trace';
+
+export { QueryProvider } from './components/QueryProvider';
+export { ApiError, apiFetchJson } from './lib/query';
+export {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+export type {
+  UseMutationOptions,
+  UseQueryOptions,
+} from '@tanstack/react-query';
+
 export { Avatar } from './components/Avatar';
 export type { AvatarProps, AvatarTone } from './components/Avatar';
 
