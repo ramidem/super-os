@@ -1,7 +1,9 @@
 import { Global, Module, type DynamicModule } from '@nestjs/common';
 import { loadEnv, type AppEnv } from '../config/env';
 import { FirebaseService } from './firebase/firebase.service';
-import { APP_ENV, TASK_REPOSITORY } from './tokens';
+import { APP_ENV, PORT_REPOSITORY, TASK_REPOSITORY } from './tokens';
+import { FirestorePortRepository } from '../modules/ports/firestore-port.repository';
+import { MemoryPortRepository } from '../modules/ports/memory-port.repository';
 import { FirestoreTaskRepository } from '../modules/tasks/firestore-task.repository';
 import { MemoryTaskRepository } from '../modules/tasks/memory-task.repository';
 
@@ -29,14 +31,28 @@ export class DatabaseModule {
             inject: [FirebaseService],
           };
 
+    const portRepoProvider =
+      env.databaseDriver === 'memory'
+        ? {
+            provide: PORT_REPOSITORY,
+            useClass: MemoryPortRepository,
+          }
+        : {
+            provide: PORT_REPOSITORY,
+            useFactory: (firebase: FirebaseService) =>
+              new FirestorePortRepository(firebase),
+            inject: [FirebaseService],
+          };
+
     return {
       module: DatabaseModule,
       providers: [
         { provide: APP_ENV, useValue: env },
         FirebaseService,
         taskRepoProvider,
+        portRepoProvider,
       ],
-      exports: [APP_ENV, FirebaseService, TASK_REPOSITORY],
+      exports: [APP_ENV, FirebaseService, TASK_REPOSITORY, PORT_REPOSITORY],
     };
   }
 }

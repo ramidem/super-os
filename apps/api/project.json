@@ -16,11 +16,17 @@
         "command": "tsc -p apps/api/tsconfig.app.json --noEmit"
       }
     },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm --filter @super-os/api test"
+      }
+    },
     "serve": {
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": {
-        "command": "node apps/api/dist/main.js"
+        "command": "node --env-file-if-exists=.env apps/api/dist/main.js"
       }
     }
   }
