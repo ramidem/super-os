@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Folder,
   Info,
+  LayoutGrid,
   Moon,
   MoreHorizontal,
   Pencil,
@@ -40,6 +41,10 @@ export function ChevronUpIcon({ size = 16 }: { size?: number }) {
 
 export function FolderIcon({ size = 16 }: { size?: number }) {
   return <Folder className="so-folder-icon" size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function LayoutGridIcon({ size = 16 }: { size?: number }) {
+  return <LayoutGrid size={size} strokeWidth={2} aria-hidden="true" />;
 }
 
 export function PlusIcon({ size = 18 }: { size?: number }) {

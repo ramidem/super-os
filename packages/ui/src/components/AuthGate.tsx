@@ -21,7 +21,7 @@ import {
 import { Alert } from './Alert';
 import { Button } from './Button';
 import { Card } from './Card';
-import { FolderIcon } from './Icons';
+import { LayoutGridIcon } from './Icons';
 import { Skeleton } from './Skeleton';
 import { logClientEvent, tracedFetch } from '../lib/trace';
 
@@ -231,7 +231,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <main className="so-auth-screen" aria-busy="true">
           <Card className="so-auth-card">
             <div className="so-auth-logo" aria-hidden="true">
-              <FolderIcon size={26} />
+              <LayoutGridIcon size={26} />
             </div>
             <Skeleton width="68%" height="1.35rem" />
             <Skeleton width="84%" height="0.95rem" />
@@ -244,7 +244,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <main className="so-auth-screen">
           <Card className="so-auth-card">
             <div className="so-auth-logo" aria-hidden="true">
-              <FolderIcon size={26} />
+              <LayoutGridIcon size={26} />
             </div>
             <div className="so-auth-copy">
               <h1 className="so-auth-title">Sign in to Super OS</h1>
@@ -276,7 +276,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <main className="so-auth-screen">
           <Card className="so-auth-card">
             <div className="so-auth-logo" aria-hidden="true">
-              <FolderIcon size={26} />
+              <LayoutGridIcon size={26} />
             </div>
             <div style={{ width: '100%', textAlign: 'left' }}>
               <Alert tone="danger" title="Access restricted">

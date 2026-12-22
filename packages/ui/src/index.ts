@@ -75,6 +75,7 @@ export {
   CloseIcon,
   DangerIcon,
   FolderIcon,
+  LayoutGridIcon,
   InfoIcon,
   MoonIcon,
   MoreIcon,
