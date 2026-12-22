@@ -2,7 +2,7 @@
 
 ## Logging & Tracing
 
-- [ ] **Step 1 — Request context & trace propagation:** Add `apps/api/src/logging/request-context.ts` using `AsyncLocalStorage` (`requestId`, `traceId`, `spanId`, `method`, `path`). Parse W3C `traceparent`, `x-cloud-trace-context`, or `x-request-id` (fallback UUID) and echo `x-request-id` on responses.
+- [x] **Step 1 — Request context & trace propagation:** Add `apps/api/src/logging/request-context.ts` using `AsyncLocalStorage` (`requestId`, `traceId`, `spanId`, `method`, `path`). Parse W3C `traceparent`, `x-cloud-trace-context`, or `x-request-id` (fallback UUID) and echo `x-request-id` on responses.
 - [ ] **Step 2 — Structured logger with redaction:** Add `AppLoggerService` implementing NestJS `LoggerService` with `LOG_LEVEL` config (`debug` dev, `info` prod), single-line JSON in prod (`severity`, `timestamp`, `traceId`, `requestId`, Cloud Logging trace field), pretty output in dev, and recursive redaction of auth headers, cookies, tokens, and `sos_*` keys.
 - [ ] **Step 3 — Request access logging & exception filter:** Add `RequestTracingMiddleware` (one canonical log line per request with `statusCode` and `durationMs`; `/api/health` 200 at `debug`) and `AllExceptionsFilter` (4xx `WARNING`, 5xx `ERROR` with stack, clean JSON error returning `requestId` without leaking stacks in prod).
 - [ ] **Step 4 — Wire into API & add unit tests:** Hook `AppLoggerService` in `main.ts` (replace `console.log`), register middleware + `APP_FILTER` in `app.module.ts`, add `LOG_LEVEL` to `env.ts`, and cover redaction, trace header parsing, context propagation, and health-check filtering with Jest tests.
