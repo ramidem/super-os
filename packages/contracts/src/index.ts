@@ -32,6 +32,36 @@ export interface UpdateTaskInput {
   notes?: string;
 }
 
+export type PortStatus = 'up' | 'down' | 'unknown';
+
+export interface PortEntity extends BaseEntity {
+  name: string;
+  url: string;
+  lastStatus: PortStatus;
+  lastStatusCode?: number | null;
+  lastLatencyMs?: number | null;
+  lastCheckedAt?: string | null;
+}
+
+export interface CreatePortInput {
+  name: string;
+  url: string;
+}
+
+export interface UpdatePortInput {
+  name?: string;
+  url?: string;
+  lastStatus?: PortStatus;
+  lastStatusCode?: number | null;
+  lastLatencyMs?: number | null;
+  lastCheckedAt?: string | null;
+}
+
+export interface PortsResponse {
+  ports: PortEntity[];
+  checkedAt: string;
+}
+
 export interface HealthResponse {
   status: 'ok';
   service: string;
