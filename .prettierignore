@@ -1,0 +1,8 @@
+node_modules
+dist
+.next
+.nx
+.agents
+pnpm-lock.yaml
+skills-lock.json
+next-env.d.ts

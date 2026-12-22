@@ -6,21 +6,41 @@
   "scripts": {
     "build": "nx run-many -t build",
     "dev:api": "nx serve api",
-    "dev:design": "nx dev design",
+    "dev:web": "nx dev web",
     "typecheck": "nx run-many -t typecheck",
     "graph": "nx graph",
     "prepare": "husky",
     "test": "node --test",
-    "leak-check": "node scripts/leak-check.ts"
+    "leak-check": "node scripts/leak-check.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "nx": "^20.8.0",
-    "typescript": "^5.8.2"
+    "prettier": "^3.10.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }

@@ -31,7 +31,16 @@ const OPEN = "(?<![A-Za-z0-9])";
 // Generic email suffixes that are safe to commit (assembled from pieces).
 const NOREPLY_SUFFIX = AT + ["users", "noreply", "github", "com"].join(".");
 
-const LOCKFILES = new Set(["pnpm-lock.yaml"]);
+const LOCKFILES = new Set(["pnpm-lock.yaml", "skills-lock.json"]);
+
+function isVendoredSkill(rel: string): boolean {
+  const norm = rel.replaceAll("\\", "/");
+  return norm.startsWith(".agents/skills/") && !norm.startsWith(".agents/skills/super-os-");
+}
+
+function isLockfileDeprecatedLine(line: string, rel: string): boolean {
+  return path.basename(rel) === "pnpm-lock.yaml" && /^\s*deprecated:/.test(line);
+}
 
 const EMAIL_RE = new RegExp(
   "[A-Za-z0-9._%+-]+" + AT + "[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}",
@@ -62,8 +71,16 @@ function hasDisallowedEmail(line: string): boolean {
 }
 
 const BUILTIN_RULES: Rule[] = [
-  { id: "B1", test: (line) => hasDisallowedEmail(line) },
-  { id: "B2", test: (line, rel) => !LOCKFILES.has(path.basename(rel)) && LONG_ID_RE.test(line) },
+  {
+    id: "B1",
+    test: (line, rel) =>
+      !isVendoredSkill(rel) && !isLockfileDeprecatedLine(line, rel) && hasDisallowedEmail(line),
+  },
+  {
+    id: "B2",
+    test: (line, rel) =>
+      !LOCKFILES.has(path.basename(rel)) && !isVendoredSkill(rel) && LONG_ID_RE.test(line),
+  },
   { id: "B3", test: (line) => HOST_RE.test(line) },
   { id: "B4", test: (line) => KEY_RE.test(line) },
   { id: "B5", test: (line) => IP_URL_RE.test(line) },

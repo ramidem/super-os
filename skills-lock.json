@@ -1,0 +1,110 @@
+{
+  "skills": {
+    "link-workspace-packages": {
+      "commit": "3c5153f38788cc76296a5c674de6b2885198a566",
+      "computedHash": "40a2d9d7e659a1849bd1375fff6837ed154250240c7afd5908cc6a5dfaa1e5f5",
+      "skillPath": "skills/link-workspace-packages/SKILL.md",
+      "source": "nrwl/nx-ai-agents-config",
+      "sourceType": "github"
+    },
+    "nestjs": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "7e8020077ee6b03a9e95b51084a480c1b6ba63b0a6b6f609d2c9773761c76cee",
+      "skillPath": "plugins/nestjs/skills/nestjs/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-auth": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "868f0cd3611dd8d6073e3b3e59fab1ad2c11cecab50c7eb864ea4c0ab383ce1f",
+      "skillPath": "plugins/nestjs/skills/nestjs-auth/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-data": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "56d73232e867fa67a60d668fb923569d9f9d6faaee4b060e1bcc6b1a90ce66df",
+      "skillPath": "plugins/nestjs/skills/nestjs-data/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-feature": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "8831f1049023a69412b23ed5680525f56855ceb911085d9790042e2dbd8e7e78",
+      "skillPath": "plugins/nestjs/skills/nestjs-feature/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-production": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "434ae7d6f3545cca3a8f5d6579e789d6a0b9c8000d5e43439cf08306103c6db6",
+      "skillPath": "plugins/nestjs/skills/nestjs-production/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-testing": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "8fe4c16f00372cb49e98296db2eb029b473065a83492062e781004f9eccc17d5",
+      "skillPath": "plugins/nestjs/skills/nestjs-testing/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "next-bundle-optimizer": {
+      "commit": "0c4f257d5b5e752c3d1d64e2be25c0006d4b6956",
+      "computedHash": "2533bd0b0834f4e7ea1c31999d82c19b6ed6fb5ae50eead35e0348b55555e7a8",
+      "skillPath": "skills/next-bundle-optimizer/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "next-dev-loop": {
+      "commit": "0c4f257d5b5e752c3d1d64e2be25c0006d4b6956",
+      "computedHash": "7295a064e578716744de10dd24bff2b9a289354bb7c0fa525330201d44696b6c",
+      "skillPath": "skills/next-dev-loop/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "next-performance": {
+      "commit": "0c4f257d5b5e752c3d1d64e2be25c0006d4b6956",
+      "computedHash": "2fb210201ecac38fa78da58ddeab7df296212f9522426ab4f69a010521c33123",
+      "skillPath": "skills/next-performance/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "nx-generate": {
+      "commit": "3c5153f38788cc76296a5c674de6b2885198a566",
+      "computedHash": "7be569456abfdbbefd01fa3aafea7cfe1ed1bbf659ada20b9c122cdfdce22672",
+      "skillPath": "skills/nx-generate/SKILL.md",
+      "source": "nrwl/nx-ai-agents-config",
+      "sourceType": "github"
+    },
+    "nx-plugins": {
+      "commit": "3c5153f38788cc76296a5c674de6b2885198a566",
+      "computedHash": "e8a105aac5c56158f829562cd8bd0b0d26ecc3835c6e2d48b3afd2b2a4a9d346",
+      "skillPath": "skills/nx-plugins/SKILL.md",
+      "source": "nrwl/nx-ai-agents-config",
+      "sourceType": "github"
+    },
+    "nx-run-tasks": {
+      "commit": "3c5153f38788cc76296a5c674de6b2885198a566",
+      "computedHash": "60b9ce79b342b2b95a56294abe89407884eb18fce0a04c9bb199564201403297",
+      "skillPath": "skills/nx-run-tasks/SKILL.md",
+      "source": "nrwl/nx-ai-agents-config",
+      "sourceType": "github"
+    },
+    "nx-workspace": {
+      "commit": "3c5153f38788cc76296a5c674de6b2885198a566",
+      "computedHash": "f3353821bc40fef50e72ae05cce3efcf1f187b52d515239e728a2f29c04175e3",
+      "skillPath": "skills/nx-workspace/SKILL.md",
+      "source": "nrwl/nx-ai-agents-config",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
