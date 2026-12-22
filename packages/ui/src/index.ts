@@ -63,6 +63,8 @@ export type {
 
 export { AppHeader } from './components/AppHeader';
 export type { AppHeaderItem, AppHeaderProps } from './components/AppHeader';
+export { createSuperOsHeaderItems } from './components/headerItems';
+export type { SuperOsHeaderItemsOptions } from './components/headerItems';
 
 export {
   AccentIcon,

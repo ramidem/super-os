@@ -16,10 +16,13 @@ import {
 } from '@super-os/ui';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
+import { AddTaskSheet } from './AddTaskSheet';
+import { DailyBriefHeader } from './DailyBriefHeader';
 import {
   EMPTY_STATE_COPY,
   filterTasksByTab,
   getArchiveStatusMeta,
+  getTaskSummaryCounts,
   TASKS_TABS,
   type TasksTab,
 } from './taskFilters';
@@ -34,8 +37,8 @@ export function TasksBoard() {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const [tab, setTab] = useState<TasksTab>('now');
-  const [title, setTitle] = useState('');
-  const { tasks, focusItems, loading, error, addTask, actTask } =
+  const [addOpen, setAddOpen] = useState(false);
+  const { tasks, brief, focusItems, loading, error, addTask, actTask } =
     useTasks(apiBase);
 
   const visibleTasks = useMemo(
@@ -43,21 +46,7 @@ export function TasksBoard() {
     [tasks, tab, focusItems],
   );
 
-  const handleAdd = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const trimmed = title.trim();
-    if (!trimmed) return;
-    try {
-      await addTask({ title: trimmed });
-      setTitle('');
-    } catch (err) {
-      toast({
-        tone: 'danger',
-        title: 'Add failed',
-        description: err instanceof Error ? err.message : 'Could not add task',
-      });
-    }
-  };
+  const summary = useMemo(() => getTaskSummaryCounts(tasks), [tasks]);
 
   const handleAct = async (id: string, action: TaskAction) => {
     try {
@@ -81,22 +70,24 @@ export function TasksBoard() {
       <AppShellHeader
         currentId="tasks"
         statusPill={`${visibleTasks.length} ${activeLabel}`}
+        trailing={
+          <Button
+            variant="accent"
+            onClick={() => setAddOpen(true)}
+            aria-label="Add task"
+            title="Add task"
+          >
+            <PlusIcon size={15} />
+            Add
+          </Button>
+        }
       />
 
-      <form className="tasks-form" onSubmit={(e) => void handleAdd(e)}>
-        <input
-          className="so-input"
-          type="text"
-          placeholder="Add a task..."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          aria-label="New task title"
-        />
-        <Button variant="accent" type="submit" disabled={!title.trim()}>
-          <PlusIcon size={15} />
-          Add
-        </Button>
-      </form>
+      <DailyBriefHeader
+        brief={brief}
+        openCount={summary.open}
+        doneTodayCount={summary.doneToday}
+      />
 
       <div className="tasks-tabs">
         <SegmentedNav
@@ -188,6 +179,12 @@ export function TasksBoard() {
           })}
         </div>
       )}
+
+      <AddTaskSheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onAdd={addTask}
+      />
     </main>
   );
 }

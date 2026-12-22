@@ -37,11 +37,27 @@ export const EMPTY_STATE_COPY: Record<
   },
 };
 
-function toLocalIsoDate(date: Date): string {
+export function toLocalIsoDate(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+export function getTaskSummaryCounts(
+  tasks: TaskEntity[],
+  now: Date = new Date(),
+): { open: number; doneToday: number } {
+  const todayIso = toLocalIsoDate(now);
+  let open = 0;
+  let doneToday = 0;
+  for (const task of tasks) {
+    if (task.status === 'open') open += 1;
+    else if (task.status === 'done' && task.completed?.startsWith(todayIso)) {
+      doneToday += 1;
+    }
+  }
+  return { open, doneToday };
 }
 
 function getWeekBounds(today: Date): { start: string; end: string } {

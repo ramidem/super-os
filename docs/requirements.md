@@ -10,7 +10,6 @@
 
 ## Super Task Parity (`apps/tasks` & `apps/api`)
 
-- [ ] **Daily brief header:** Show `goal` bubble, brief date/stale warning, `open` / `done today` summary, and collapsible `Yesterday` verdict + lines (`GET /api/brief`).
 - [ ] **Checklists:** Render `Today`, `This week`, and `This month` interactive checkboxes (`POST /api/checklists/{scope}`).
 - [ ] **Task Details disclosure:** Add collapsible Details showing `details`, `why`, `note`, source link/origin, created date, overdue highlighting, and `moved ×N` stuck warning.
 - [ ] **Task notes & bot instructions:** Add task note input (`POST /api/tasks/{id}/note`), waiting/replied badge, and instruction thread replies (`GET /api/instructions`, `POST /api/instructions/{noteId}/reply`).

@@ -19,19 +19,18 @@ export function fetchMetrics(
   );
 }
 
-export async function fetchBriefFocus(
+export async function fetchBrief(
   apiBase: string,
   signal?: AbortSignal,
-): Promise<string[]> {
+): Promise<BriefResponse | null> {
   try {
-    const data = await apiFetchJson<BriefResponse>(
+    return await apiFetchJson<BriefResponse>(
       `${apiBase}/brief`,
       { signal, cache: 'no-store' },
       'tasks',
     );
-    return Array.isArray(data.focus) ? data.focus : [];
   } catch {
-    return [];
+    return null;
   }
 }
 

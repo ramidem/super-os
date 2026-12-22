@@ -5,29 +5,29 @@ import { useMutation, useQuery, useQueryClient } from '@super-os/ui';
 import {
   actOnTask,
   createTask,
-  fetchBriefFocus,
+  fetchBrief,
   fetchTasks,
 } from '../../lib/api/tasks';
 
 export function useTasks(apiBase: string) {
   const queryClient = useQueryClient();
   const tasksKey = ['tasks', apiBase, 'all'] as const;
-  const focusKey = ['brief-focus', apiBase] as const;
+  const briefKey = ['brief', apiBase] as const;
 
   const tasksQuery = useQuery({
     queryKey: tasksKey,
     queryFn: ({ signal }) => fetchTasks(apiBase, 'all', signal),
   });
 
-  const focusQuery = useQuery({
-    queryKey: focusKey,
-    queryFn: ({ signal }) => fetchBriefFocus(apiBase, signal),
+  const briefQuery = useQuery({
+    queryKey: briefKey,
+    queryFn: ({ signal }) => fetchBrief(apiBase, signal),
   });
 
   const invalidate = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: tasksKey }),
-      queryClient.invalidateQueries({ queryKey: focusKey }),
+      queryClient.invalidateQueries({ queryKey: briefKey }),
     ]);
 
   const addMutation = useMutation({
@@ -47,9 +47,12 @@ export function useTasks(apiBase: string) {
       : 'Unable to reach API'
     : null;
 
+  const brief = briefQuery.data ?? null;
+
   return {
     tasks: tasksQuery.data ?? [],
-    focusItems: focusQuery.data ?? [],
+    brief,
+    focusItems: Array.isArray(brief?.focus) ? brief.focus : [],
     loading: tasksQuery.isLoading,
     error,
     addTask: addMutation.mutateAsync,

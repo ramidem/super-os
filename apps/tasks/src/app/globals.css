@@ -5,15 +5,22 @@
   gap: 0.75rem;
 }
 
-.tasks-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+.tasks-sheet-form {
+  display: grid;
+  gap: 0.85rem;
 }
 
-.tasks-form > input {
-  flex: 1 1 14rem;
+.tasks-sheet-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.65rem;
+}
+
+.tasks-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
 }
 
 .tasks-row-top {
@@ -32,8 +39,117 @@
 }
 
 .tasks-tabs {
+  display: flex;
+  justify-content: safe center;
   margin-bottom: 1rem;
   overflow-x: auto;
+}
+
+.brief-card {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.brief-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.brief-meta,
+.brief-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.brief-date {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--so-text-secondary);
+}
+
+.brief-goal {
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.75rem;
+  background: var(--so-wash);
+  color: var(--so-text);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.brief-yesterday {
+  font-size: 0.88rem;
+  color: var(--so-text-secondary);
+}
+
+.brief-yesterday > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  color: var(--so-text);
+}
+
+.brief-yesterday > summary::-webkit-details-marker {
+  display: none;
+}
+
+.brief-yesterday > summary::before {
+  content: '';
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  flex-shrink: 0;
+  border-inline-end: 1.75px solid currentColor;
+  border-block-end: 1.75px solid currentColor;
+  rotate: -45deg;
+  opacity: 0.7;
+}
+
+.brief-yesterday[open] > summary::before {
+  rotate: 45deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brief-yesterday > summary::before {
+    transition: rotate 0.2s ease;
+  }
+}
+
+.brief-yesterday::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.brief-yesterday:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brief-yesterday::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.brief-yesterday-label {
+  font-weight: 600;
+}
+
+.brief-yesterday-list {
+  margin: 0.45rem 0 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.25rem;
+  line-height: 1.4;
 }
 
 .tasks-row-badges {
