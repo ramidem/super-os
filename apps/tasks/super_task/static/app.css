@@ -1,0 +1,115 @@
+/* Apple Notes look on top of Lumen: system font, grouped rounded cards, yellow accent. */
+:root, [data-bs-theme=light] {
+  --accent: #ffcc00; --tint: #9a6b00; --wash: rgba(255, 204, 0, .2); --card: #fff; --field: #e4e4e9;
+  --line: rgba(60, 60, 67, .16);
+  --bs-body-bg: #f2f2f7; --bs-body-color: #1c1c1e; --bs-secondary-color: #6c6c70;
+  --bs-link-color-rgb: 154, 107, 0; --bs-link-hover-color-rgb: 122, 85, 0;
+}
+[data-bs-theme=dark] {
+  --accent: #ffd60a; --tint: #ffd60a; --wash: rgba(255, 214, 10, .16); --card: #1c1c1e; --field: #1c1c1e;
+  --line: rgba(84, 84, 88, .6);
+  --bs-body-bg: #000; --bs-body-color: #f2f2f7; --bs-secondary-color: #98989f;
+  --bs-link-color-rgb: 255, 214, 10; --bs-link-hover-color-rgb: 255, 226, 90;
+}
+:root { font-size: 14px; }
+/* Scroll up and down only: no pinch or double-tap zoom, no sideways pan, no rubber band. */
+html { touch-action: pan-y; overscroll-behavior: none; }
+body {
+  overflow-x: clip; caret-color: var(--tint);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+}
+main { max-width: 68rem; }
+/* Headline as an incoming chat bubble: the two pseudo-elements draw its tail. */
+.message { display: flex; align-items: flex-end; gap: .75rem; }
+.avatar { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--wash); font-size: 1.1rem; }
+.bubble { position: relative; isolation: isolate; margin: 0; padding: .6rem .9rem; border-radius: 18px; background: var(--field); font-size: 1rem; font-weight: 400; line-height: 1.4; }
+.bubble::before, .bubble::after { content: ""; position: absolute; z-index: -1; bottom: 0; height: 18px; }
+.bubble::before { left: -6px; width: 20px; background: var(--field); border-bottom-right-radius: 16px 14px; }
+.bubble::after { left: -10px; width: 10px; background: var(--bs-body-bg); border-bottom-right-radius: 10px; }
+h2 { font-size: 1.15rem; font-weight: 700; margin: 0 .25rem .5rem; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+
+.icon { flex: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-chevron { width: .9rem; height: .9rem; color: var(--bs-secondary-color); transition: transform .15s; }
+details[open] > summary > .icon-chevron { transform: rotate(90deg); }
+
+.card, .list-group {
+  --bs-card-bg: var(--card); --bs-list-group-bg: var(--card);
+  --bs-card-border-width: 0; --bs-list-group-border-width: 0;
+  --bs-card-border-radius: 14px; --bs-list-group-border-radius: 14px;
+  --bs-card-spacer-y: .8rem; --bs-card-spacer-x: .9rem;
+  --bs-list-group-item-padding-y: .6rem; --bs-list-group-item-padding-x: .8rem;
+}
+.disclose { display: flex; align-items: center; gap: .7rem; }
+.disclose > span { flex: 1; }
+/* Hairline between rows, starting where the text does. */
+.list-group-item + .list-group-item::before {
+  content: ""; position: absolute; top: 0; right: 0; left: 3rem; border-top: 1px solid var(--line);
+}
+.table { --bs-table-bg: transparent; --bs-table-border-color: var(--line); }
+
+.folders { overflow: clip; }
+.folder + .folder { border-top: 1px solid var(--line); }
+.folder > summary { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; }
+.folder > summary > .icon:first-child { width: 1.35rem; height: 1.35rem; color: var(--tint); }
+.folder .name { flex: 1; }
+.folder .count { color: var(--bs-secondary-color); }
+.folder .list-group { border-top: 1px solid var(--line); border-radius: 0; }
+
+.task { display: flex; gap: .7rem; align-items: flex-start; }
+.task .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.check {
+  flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; padding: 0;
+  border: 1.5px solid var(--bs-secondary-color); border-radius: 50%; background: none; color: transparent;
+}
+.check:hover, .check:focus-visible, .check:active { border-color: var(--accent); background: var(--accent); color: #fff; }
+.check .icon { width: .95rem; height: .95rem; stroke-width: 3; }
+.task summary { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.task summary .icon { width: .85rem; height: .85rem; }
+.context { display: grid; gap: .3rem; margin-top: .4rem; }
+.context .text { white-space: pre-line; }
+.instruction { border-left: 3px solid var(--accent); padding-left: .5rem; }
+.form-check-input[type=checkbox] { border-radius: 50%; }
+.form-check-input:not(:checked) { background-color: transparent; border: 1.5px solid var(--bs-secondary-color); }
+.form-check-input:checked { background-color: var(--accent); border-color: var(--accent); }
+.form-check-input:focus { border-color: var(--tint); box-shadow: 0 0 0 .2rem var(--wash); }
+
+/* Lumen raises its buttons with a thick bottom border and capitals; these are flat pills. */
+.btn, .btn:not(.disabled):hover, .btn:not(.disabled):active {
+  display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+  margin-top: 0; border-width: 0; border-radius: 999px; text-transform: none; font-weight: 600;
+}
+.btn:hover { filter: brightness(.95); }
+.btn:focus-visible, .check:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+.btn-accent, .btn-tint, .btn-danger-tint {
+  --bs-btn-hover-bg: var(--bs-btn-bg); --bs-btn-active-bg: var(--bs-btn-bg); --bs-btn-disabled-bg: var(--bs-btn-bg);
+  --bs-btn-hover-color: var(--bs-btn-color); --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-disabled-color: var(--bs-btn-color);
+}
+.btn-accent { --bs-btn-bg: var(--accent); --bs-btn-color: #1c1c1e; }
+.btn-tint { --bs-btn-bg: var(--wash); --bs-btn-color: var(--tint); }
+.btn-danger-tint { --bs-btn-bg: rgba(255, 59, 48, .14); --bs-btn-color: var(--bs-danger); }
+.skip { flex: none; width: 2rem; height: 2rem; padding: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: flex-start; }
+.note[open] { flex-basis: 100%; }
+.note form { margin-top: .5rem; }
+
+.form-control {
+  border: 0; border-radius: 12px; background: var(--field); box-shadow: none;
+}
+.form-control:focus { background: var(--field); box-shadow: 0 0 0 2px var(--accent); }
+.note .form-control { background: var(--bs-body-bg); }
+[data-bs-theme=dark] .note .form-control { background: #2c2c2e; }
+.composer { display: flex; gap: .5rem; align-items: center; }
+.composer .form-control { border-radius: 999px; padding: .55rem 1rem; }
+.composer .btn { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; }
+.alert { border: 0; border-radius: 14px; }
+
+/* Phones: keep buttons tappable and stop iOS zooming into inputs. */
+@media (pointer: coarse) {
+  .actions .btn { min-height: 2.25rem; }
+  .skip { width: 2.25rem; height: 2.25rem; }
+  .check { width: 1.75rem; height: 1.75rem; }
+  .form-control { font-size: 16px; }
+}

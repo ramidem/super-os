@@ -1,0 +1,16 @@
+[project]
+name = "super-task"
+version = "0.1.0"
+description = "A small task app: htmx + Bootstrap on FastAPI, with a JSON API."
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn", "jinja2", "python-multipart"]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "ruff"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
