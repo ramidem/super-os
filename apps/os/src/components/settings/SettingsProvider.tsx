@@ -17,7 +17,6 @@ import {
   DEFAULT_APP_ACCENTS,
   STORAGE_ACCENTS,
   STORAGE_API_URL,
-  STORAGE_MCP_TOKEN,
   STORAGE_PORTS_REFRESH,
   STORAGE_THEME,
   appIdFromPathname,
@@ -37,13 +36,11 @@ interface SettingsContextValue {
   effectiveTheme: 'light' | 'dark';
   appAccents: Record<AppId, AccentColor>;
   apiBaseUrl: string;
-  mcpApiToken: string;
   portsRefreshSec: number;
   setThemeMode: (mode: ThemeMode) => void;
   toggleTheme: () => void;
   setAppAccent: (appId: AppId, color: AccentColor) => void;
   setApiBaseUrl: (url: string) => void;
-  setMcpApiToken: (token: string) => void;
   setPortsRefreshSec: (sec: number) => void;
 }
 
@@ -62,6 +59,7 @@ function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
     .then((authHeaders) =>
       fetch(`${apiBase}/settings`, {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'content-type': 'application/json', ...authHeaders },
         body: JSON.stringify(patch),
       }),
@@ -81,7 +79,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     DEFAULT_APP_ACCENTS,
   );
   const [apiBaseUrl, setApiBaseUrlState] = useState('');
-  const [mcpApiToken, setMcpApiTokenState] = useState('');
   const [portsRefreshSec, setPortsRefreshSecState] = useState(600);
 
   useEffect(() => {
@@ -129,9 +126,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         const storedApiUrl = localStorage.getItem(STORAGE_API_URL);
         if (typeof storedApiUrl === 'string') setApiBaseUrlState(storedApiUrl);
 
-        const storedToken = localStorage.getItem(STORAGE_MCP_TOKEN);
-        if (typeof storedToken === 'string') setMcpApiTokenState(storedToken);
-
         const storedRefresh = localStorage.getItem(STORAGE_PORTS_REFRESH);
         if (storedRefresh !== null) {
           const num = Number(storedRefresh);
@@ -157,6 +151,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
         fetch(`${resolveApiBase(storedApi)}/settings`, {
           signal: controller.signal,
           cache: 'no-store',
+          credentials: 'include',
           headers: authHeaders,
         }),
       )
@@ -262,20 +257,6 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setMcpApiToken = useCallback((token: string) => {
-    const trimmed = token.trim();
-    setMcpApiTokenState(trimmed);
-    try {
-      if (trimmed) {
-        localStorage.setItem(STORAGE_MCP_TOKEN, trimmed);
-      } else {
-        localStorage.removeItem(STORAGE_MCP_TOKEN);
-      }
-    } catch {
-      // Ignore storage errors.
-    }
-  }, []);
-
   const setPortsRefreshSec = useCallback((sec: number) => {
     setPortsRefreshSecState(sec);
     try {
@@ -293,13 +274,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       effectiveTheme,
       appAccents,
       apiBaseUrl,
-      mcpApiToken,
       portsRefreshSec,
       setThemeMode,
       toggleTheme,
       setAppAccent,
       setApiBaseUrl,
-      setMcpApiToken,
       setPortsRefreshSec,
     }),
     [
@@ -308,13 +287,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       effectiveTheme,
       appAccents,
       apiBaseUrl,
-      mcpApiToken,
       portsRefreshSec,
       setThemeMode,
       toggleTheme,
       setAppAccent,
       setApiBaseUrl,
-      setMcpApiToken,
       setPortsRefreshSec,
     ],
   );

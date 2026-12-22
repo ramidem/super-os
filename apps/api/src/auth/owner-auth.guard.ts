@@ -17,16 +17,39 @@ import { getAuth } from 'firebase-admin/auth';
 import type { IncomingMessage } from 'node:http';
 import { loadEnv, type AppEnv } from '../config/env';
 
+export const SESSION_COOKIE_NAME = 'super_os_session';
+
 export interface DecodedOwnerToken {
   email?: string;
   email_verified?: boolean;
 }
 
 export type IdTokenVerifier = (idToken: string) => Promise<DecodedOwnerToken>;
+export type SessionCookieVerifier = (
+  cookie: string,
+) => Promise<DecodedOwnerToken>;
 
 export const ID_TOKEN_VERIFIER = Symbol('ID_TOKEN_VERIFIER');
 
-function getOrInitFirebaseApp(env: AppEnv): App {
+export function readCookie(
+  req: IncomingMessage,
+  name: string,
+): string | undefined {
+  const header = req.headers.cookie;
+  if (!header) return undefined;
+  const parts = header.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return undefined;
+}
+
+export function getOrInitFirebaseApp(env: AppEnv): App {
   const existing = getApps()[0];
   if (existing) return existing;
 
@@ -72,21 +95,30 @@ export class OwnerAuthGuard implements CanActivate {
 
     const req = context.switchToHttp().getRequest<IncomingMessage>();
     const header = req.headers.authorization;
-    if (!header || !header.startsWith('Bearer ')) {
-      throw new UnauthorizedException('Unauthorized.');
-    }
+    const bearerToken =
+      header && header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const sessionCookie = !bearerToken
+      ? readCookie(req, SESSION_COOKIE_NAME)
+      : undefined;
 
-    const token = header.slice(7).trim();
-    if (!token) {
+    if (!bearerToken && !sessionCookie) {
       throw new UnauthorizedException('Unauthorized.');
     }
 
     let decoded: DecodedOwnerToken;
     try {
-      const verifier: IdTokenVerifier =
-        this.verifyToken ??
-        ((idToken) => getAuth(getOrInitFirebaseApp(env)).verifyIdToken(idToken));
-      decoded = await verifier(token);
+      if (bearerToken) {
+        const verifier: IdTokenVerifier =
+          this.verifyToken ??
+          ((idToken) =>
+            getAuth(getOrInitFirebaseApp(env)).verifyIdToken(idToken));
+        decoded = await verifier(bearerToken);
+      } else {
+        decoded = await getAuth(getOrInitFirebaseApp(env)).verifySessionCookie(
+          sessionCookie!,
+          true,
+        );
+      }
     } catch {
       throw new UnauthorizedException('Unauthorized.');
     }

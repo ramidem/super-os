@@ -15,6 +15,7 @@ export async function fetchMetrics(
   const res = await fetch(`${apiBase}/metrics`, {
     signal,
     cache: 'no-store',
+    credentials: 'include',
     headers: await getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
@@ -29,6 +30,7 @@ export async function fetchBriefFocus(
     const res = await fetch(`${apiBase}/brief`, {
       signal,
       cache: 'no-store',
+      credentials: 'include',
       headers: await getAuthHeaders(),
     });
     if (!res.ok) return [];
@@ -47,6 +49,7 @@ export async function fetchTasks(
   const res = await fetch(`${apiBase}/tasks?state=${state}`, {
     signal,
     cache: 'no-store',
+    credentials: 'include',
     headers: await getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
@@ -59,6 +62,7 @@ export async function createTask(
 ): Promise<TaskEntity> {
   const res = await fetch(`${apiBase}/tasks`, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'content-type': 'application/json', ...(await getAuthHeaders()) },
     body: JSON.stringify(input),
   });
@@ -73,7 +77,11 @@ export async function actOnTask(
 ): Promise<TaskEntity> {
   const res = await fetch(
     `${apiBase}/tasks/${encodeURIComponent(id)}/${action}`,
-    { method: 'POST', headers: await getAuthHeaders() },
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: await getAuthHeaders(),
+    },
   );
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   return (await res.json()) as TaskEntity;

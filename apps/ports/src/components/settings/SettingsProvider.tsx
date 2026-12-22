@@ -34,6 +34,7 @@ function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
     .then((authHeaders) =>
       fetch(`${apiBase}/settings`, {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'content-type': 'application/json', ...authHeaders },
         body: JSON.stringify(patch),
       }),
@@ -107,6 +108,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           fetch(`${apiBase}/settings`, {
             signal: controller.signal,
             cache: 'no-store',
+            credentials: 'include',
             headers: authHeaders,
           }),
         )

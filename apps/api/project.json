@@ -26,7 +26,7 @@
       "executor": "nx:run-commands",
       "dependsOn": ["build"],
       "options": {
-        "command": "node --env-file-if-exists=.env apps/api/dist/main.js"
+        "command": "node --env-file-if-exists=apps/api/.env apps/api/dist/main.js"
       }
     }
   }
