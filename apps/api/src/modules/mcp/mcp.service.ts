@@ -90,8 +90,8 @@ export class McpService {
           expectedStatus: z.number().int().min(100).max(599).nullable().optional(),
           lastStatus: z.enum(['up', 'down', 'unknown']).optional(),
           lastStatusCode: z.number().int().nullable().optional(),
-          lastLatencyMs: z.number().nullable().optional(),
-          lastCheckedAt: z.string().nullable().optional(),
+          lastLatencyMs: z.number().min(0).nullable().optional(),
+          lastCheckedAt: z.string().min(1).nullable().optional(),
         },
       },
       async ({ id, ...patch }) => {
