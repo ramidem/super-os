@@ -19,15 +19,14 @@ export function SegmentedNav<T extends string = string>({
   ariaLabel = 'View switcher',
 }: SegmentedNavProps<T>) {
   return (
-    <nav className="so-nav-pills" role="tablist" aria-label={ariaLabel}>
+    <nav className="so-nav-pills" aria-label={ariaLabel}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
           <button
             key={opt.value}
             type="button"
-            role="tab"
-            aria-selected={active}
+            aria-pressed={active}
             data-active={active}
             onClick={() => onChange(opt.value)}
           >
