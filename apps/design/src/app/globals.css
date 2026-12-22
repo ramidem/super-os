@@ -1,0 +1,79 @@
+@import "@super-os/ui/tokens.css";
+
+.design-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.design-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.design-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.design-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 720px) {
+  .design-grid-2,
+  .design-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 14px;
+  background: var(--so-card);
+}
+
+.swatch-chip {
+  flex: none;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 12px;
+  border: 1px solid var(--so-line);
+}
+
+.swatch-meta {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.swatch-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.swatch-token {
+  font-size: 0.76rem;
+  color: var(--so-text-secondary);
+}
+
+.row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stack-sm {
+  display: grid;
+  gap: 0.6rem;
+}
