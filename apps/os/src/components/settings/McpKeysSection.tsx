@@ -5,8 +5,9 @@ import {
   ALL_MCP_KEY_SCOPES,
   type McpKeyScope,
 } from '@super-os/contracts';
-import { Alert, Badge, Button, Card, InputField } from '@super-os/ui';
+import { Alert, Button, Card, InputField } from '@super-os/ui';
 import { useMcpKeys } from './useMcpKeys';
+import { McpKeyList } from './McpKeyList';
 
 const SCOPE_DESCRIPTIONS: Record<McpKeyScope, string> = {
   'health:read': 'Read API status and active database driver (health_check).',
@@ -17,13 +18,6 @@ const SCOPE_DESCRIPTIONS: Record<McpKeyScope, string> = {
   'tasks:write':
     'Create, update, or delete tasks (tasks_create, tasks_update, tasks_delete).',
 };
-
-function formatTimestamp(iso: string | null): string {
-  if (!iso) return 'Never';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString();
-}
 
 export function McpKeysSection({ apiBase }: { apiBase: string }) {
   const { keys, loading, error, creating, revokingId, createKey, revokeKey } =
@@ -161,57 +155,12 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
           </div>
         </form>
 
-        {loading ? (
-          <p className="settings-muted">Loading keys...</p>
-        ) : keys.length === 0 ? (
-          <p className="settings-muted">No per-agent keys created yet.</p>
-        ) : (
-          <div className="settings-key-list">
-            {keys.map((item) => {
-              const revoked = Boolean(item.revokedAt);
-              return (
-                <div
-                  key={item.id}
-                  className={`settings-key-row${revoked ? ' is-revoked' : ''}`}
-                >
-                  <div className="settings-key-main">
-                    <div className="settings-key-title">
-                      <strong>{item.label}</strong>
-                      <code className="settings-key-prefix">{item.prefix}</code>
-                      <Badge tone={revoked ? 'move' : 'exercise'}>
-                        {revoked ? 'Revoked' : 'Active'}
-                      </Badge>
-                    </div>
-                    <div className="settings-key-meta">
-                      <span>Last used: {formatTimestamp(item.lastUsedAt)}</span>
-                      {revoked && (
-                        <span>
-                          Revoked: {formatTimestamp(item.revokedAt)}
-                        </span>
-                      )}
-                    </div>
-                    <div className="settings-key-scopes">
-                      {item.scopes.map((scope) => (
-                        <Badge key={scope} tone="muted">
-                          {scope}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                  {!revoked && (
-                    <Button
-                      variant="danger"
-                      disabled={revokingId === item.id}
-                      onClick={() => void handleRevoke(item.id)}
-                    >
-                      {revokingId === item.id ? 'Revoking...' : 'Revoke'}
-                    </Button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <McpKeyList
+          keys={keys}
+          loading={loading}
+          revokingId={revokingId}
+          onRevoke={(id) => void handleRevoke(id)}
+        />
       </section>
     </Card>
   );

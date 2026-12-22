@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type BadgeTone = 'muted' | 'accent' | 'move' | 'exercise' | 'stand';
+export type BadgeTone = 'muted' | 'accent' | 'move' | 'exercise' | 'stand' | 'danger';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;

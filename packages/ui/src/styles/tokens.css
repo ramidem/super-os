@@ -443,7 +443,7 @@ body {
 .so-btn-exercise { background: var(--so-exercise); color: var(--so-on-exercise); }
 .so-btn-move { background: var(--so-move-wash); color: var(--so-move); }
 .so-btn-stand { background: var(--so-stand-wash); color: var(--so-stand); }
-.so-btn-danger { background: var(--so-danger-wash); color: var(--so-danger); }
+.so-btn-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
 .so-btn-soft { background: var(--so-field); color: var(--so-text); }
 
 /* Segmented Pill Nav */
@@ -852,6 +852,7 @@ details[open] > summary > .so-chevron {
 .so-badge-move { background: var(--so-move); color: #ffffff; }
 .so-badge-exercise { background: var(--so-exercise); color: var(--so-on-exercise); }
 .so-badge-stand { background: var(--so-stand); color: #000000; }
+.so-badge-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
 
 /* Avatar */
 .so-avatar-circle {
