@@ -1,7 +1,12 @@
+import { getAuthHeaders } from '@super-os/ui';
 import type { PortEntity, PortsResponse } from '@super-os/contracts';
 
 export async function fetchPorts(apiBase: string, signal?: AbortSignal): Promise<PortsResponse> {
-  const res = await fetch(`${apiBase}/ports`, { cache: 'no-store', signal });
+  const res = await fetch(`${apiBase}/ports`, {
+    cache: 'no-store',
+    signal,
+    headers: await getAuthHeaders(),
+  });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   return (await res.json()) as PortsResponse;
 }
@@ -16,7 +21,7 @@ export async function savePortRequest(
     : `${apiBase}/ports`;
   const res = await fetch(endpoint, {
     method: editingId ? 'PATCH' : 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(await getAuthHeaders()) },
     body: JSON.stringify(payload),
   });
   if (!res.ok) {
@@ -32,7 +37,10 @@ export async function savePortRequest(
 }
 
 export async function pingAllPorts(apiBase: string): Promise<PortsResponse> {
-  const res = await fetch(`${apiBase}/ports/ping`, { method: 'POST' });
+  const res = await fetch(`${apiBase}/ports/ping`, {
+    method: 'POST',
+    headers: await getAuthHeaders(),
+  });
   if (!res.ok) throw new Error(`Ping failed (${res.status})`);
   return (await res.json()) as PortsResponse;
 }
@@ -40,6 +48,7 @@ export async function pingAllPorts(apiBase: string): Promise<PortsResponse> {
 export async function pingOnePort(apiBase: string, id: string): Promise<PortEntity> {
   const res = await fetch(`${apiBase}/ports/${encodeURIComponent(id)}/ping`, {
     method: 'POST',
+    headers: await getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`Ping failed (${res.status})`);
   return (await res.json()) as PortEntity;
@@ -48,6 +57,7 @@ export async function pingOnePort(apiBase: string, id: string): Promise<PortEnti
 export async function deletePortRequest(apiBase: string, id: string): Promise<void> {
   const res = await fetch(`${apiBase}/ports/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    headers: await getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`Delete failed (${res.status})`);
 }

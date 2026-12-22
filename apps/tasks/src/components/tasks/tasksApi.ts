@@ -1,3 +1,4 @@
+import { getAuthHeaders } from '@super-os/ui';
 import type {
   BriefResponse,
   CreateTaskInput,
@@ -11,7 +12,11 @@ export async function fetchMetrics(
   apiBase: string,
   signal?: AbortSignal,
 ): Promise<MetricsResponse> {
-  const res = await fetch(`${apiBase}/metrics`, { signal, cache: 'no-store' });
+  const res = await fetch(`${apiBase}/metrics`, {
+    signal,
+    cache: 'no-store',
+    headers: await getAuthHeaders(),
+  });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   return (await res.json()) as MetricsResponse;
 }
@@ -21,7 +26,11 @@ export async function fetchBriefFocus(
   signal?: AbortSignal,
 ): Promise<string[]> {
   try {
-    const res = await fetch(`${apiBase}/brief`, { signal, cache: 'no-store' });
+    const res = await fetch(`${apiBase}/brief`, {
+      signal,
+      cache: 'no-store',
+      headers: await getAuthHeaders(),
+    });
     if (!res.ok) return [];
     const data = (await res.json()) as BriefResponse;
     return Array.isArray(data.focus) ? data.focus : [];
@@ -38,6 +47,7 @@ export async function fetchTasks(
   const res = await fetch(`${apiBase}/tasks?state=${state}`, {
     signal,
     cache: 'no-store',
+    headers: await getAuthHeaders(),
   });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   return (await res.json()) as TaskEntity[];
@@ -49,7 +59,7 @@ export async function createTask(
 ): Promise<TaskEntity> {
   const res = await fetch(`${apiBase}/tasks`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(await getAuthHeaders()) },
     body: JSON.stringify(input),
   });
   if (!res.ok) throw new Error(`API returned ${res.status}`);
@@ -63,7 +73,7 @@ export async function actOnTask(
 ): Promise<TaskEntity> {
   const res = await fetch(
     `${apiBase}/tasks/${encodeURIComponent(id)}/${action}`,
-    { method: 'POST' },
+    { method: 'POST', headers: await getAuthHeaders() },
   );
   if (!res.ok) throw new Error(`API returned ${res.status}`);
   return (await res.json()) as TaskEntity;

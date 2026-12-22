@@ -4,6 +4,9 @@ export type { ActivityRingsProps, RingMetric } from './components/ActivityRings'
 export { Alert } from './components/Alert';
 export type { AlertProps, AlertTone } from './components/Alert';
 
+export { AuthGate, getAuthHeaders, useAuth } from './components/AuthGate';
+export type { AuthContextValue } from './components/AuthGate';
+
 export { Avatar } from './components/Avatar';
 export type { AvatarProps, AvatarTone } from './components/Avatar';
 

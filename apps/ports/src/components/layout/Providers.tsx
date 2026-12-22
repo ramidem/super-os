@@ -1,12 +1,14 @@
 'use client';
 
-import { ToastProvider } from '@super-os/ui';
+import { AuthGate, ToastProvider } from '@super-os/ui';
 import { SettingsProvider } from '../settings/SettingsProvider';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ToastProvider>
-      <SettingsProvider>{children}</SettingsProvider>
+      <AuthGate>
+        <SettingsProvider>{children}</SettingsProvider>
+      </AuthGate>
     </ToastProvider>
   );
 }
