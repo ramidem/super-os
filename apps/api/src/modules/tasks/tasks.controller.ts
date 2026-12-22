@@ -8,7 +8,12 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import type { CreateTaskInput, UpdateTaskInput } from '@super-os/contracts';
+import type {
+  CreateTaskInput,
+  TaskNoteInput,
+  TaskStateFilter,
+  UpdateTaskInput,
+} from '@super-os/contracts';
 import { TasksService } from './tasks.service';
 
 @Controller('tasks')
@@ -16,8 +21,16 @@ export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  findAll(@Query('folder') folder?: string) {
-    return this.tasksService.findAll(folder);
+  findAll(
+    @Query('folder') folder?: string,
+    @Query('state') state?: TaskStateFilter,
+  ) {
+    return this.tasksService.findAll(folder, state);
+  }
+
+  @Get('next')
+  findNext() {
+    return this.tasksService.findNext();
   }
 
   @Get(':id')
@@ -33,6 +46,31 @@ export class TasksController {
   @Patch(':id')
   update(@Param('id') id: string, @Body() input: UpdateTaskInput) {
     return this.tasksService.update(id, input);
+  }
+
+  @Post(':id/done')
+  done(@Param('id') id: string) {
+    return this.tasksService.act(id, 'done');
+  }
+
+  @Post(':id/drop')
+  drop(@Param('id') id: string) {
+    return this.tasksService.act(id, 'drop');
+  }
+
+  @Post(':id/skip')
+  skip(@Param('id') id: string) {
+    return this.tasksService.act(id, 'skip');
+  }
+
+  @Post(':id/reopen')
+  reopen(@Param('id') id: string) {
+    return this.tasksService.act(id, 'reopen');
+  }
+
+  @Post(':id/note')
+  addNote(@Param('id') id: string, @Body() input: TaskNoteInput) {
+    return this.tasksService.addNote(id, input);
   }
 
   @Delete(':id')

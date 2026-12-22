@@ -21,7 +21,7 @@ describe('loadEnv', () => {
     const env = loadEnv();
     expect(env.databaseDriver).toBe('firebase');
     expect(env.port).toBe(4000);
-    expect(env.corsOrigins).toEqual(['http://localhost:3000', 'http://localhost:3001']);
+    expect(env.corsOrigins).toEqual(['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002']);
     expect(env.mcpApiToken).toBeUndefined();
     expect(env.blockPrivatePings).toBe(false);
   });
