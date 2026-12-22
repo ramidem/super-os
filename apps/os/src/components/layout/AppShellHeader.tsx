@@ -5,7 +5,7 @@ import {
   ActivityIcon,
   CheckIcon,
   AppHeader,
-  FolderIcon,
+  LayoutGridIcon,
   SettingsIcon,
   SparklesIcon,
   type AppHeaderItem,
@@ -23,7 +23,7 @@ const HOME_ITEM: AppHeaderItem = {
   label: 'Super OS',
   href: '/',
   description: 'Overview & apps',
-  icon: <FolderIcon size={17} />,
+  icon: <LayoutGridIcon size={17} />,
 };
 
 const APP_ITEMS: AppHeaderItem[] = [

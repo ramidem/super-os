@@ -4,7 +4,7 @@ import {
   ActivityIcon,
   Card,
   CheckIcon,
-  FolderIcon,
+  LayoutGridIcon,
   InputField,
   SegmentedNav,
   SelectField,
@@ -27,7 +27,7 @@ const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
 ];
 
 const APP_META: Array<{ id: AppId; label: string; icon: React.ReactNode }> = [
-  { id: 'os', label: 'Super OS', icon: <FolderIcon size={16} /> },
+  { id: 'os', label: 'Super OS', icon: <LayoutGridIcon size={16} /> },
   { id: 'ports', label: 'Super Ports', icon: <ActivityIcon size={16} /> },
   { id: 'tasks', label: 'Super Tasks', icon: <CheckIcon size={16} /> },
   { id: 'design', label: 'Super Design', icon: <SparklesIcon size={16} /> },

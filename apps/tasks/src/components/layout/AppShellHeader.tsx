@@ -6,7 +6,7 @@ import {
   ActivityIcon,
   AppHeader,
   CheckIcon,
-  FolderIcon,
+  LayoutGridIcon,
   SettingsIcon,
   SparklesIcon,
   type AppHeaderItem,
@@ -22,7 +22,7 @@ const DROPDOWN_APPS: AppHeaderItem[] = [
     label: 'Super OS',
     href: OS_URL,
     description: 'Overview & apps',
-    icon: <FolderIcon size={17} />,
+    icon: <LayoutGridIcon size={17} />,
   },
   {
     id: 'ports',
