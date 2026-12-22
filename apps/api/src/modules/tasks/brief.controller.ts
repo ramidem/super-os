@@ -1,12 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
 import type {
   ChecklistMarkInput,
   ChecklistScope,
   DayCountsInput,
   PutBriefInput,
 } from '@super-os/contracts';
+import { OwnerAuthGuard } from '../../auth/owner-auth.guard';
 import { TasksService } from './tasks.service';
 
+@UseGuards(OwnerAuthGuard)
 @Controller()
 export class BriefController {
   constructor(private readonly tasksService: TasksService) {}

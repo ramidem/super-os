@@ -14,6 +14,8 @@ describe('McpAuthGuard', () => {
 
   beforeEach(() => {
     process.env = { ...originalEnv };
+    delete process.env.NODE_ENV;
+    delete process.env.REQUIRE_AUTH;
     delete process.env.MCP_API_TOKEN;
   });
 
@@ -21,9 +23,17 @@ describe('McpAuthGuard', () => {
     process.env = originalEnv;
   });
 
-  it('allows requests when MCP_API_TOKEN is unset', () => {
+  it('allows requests when MCP_API_TOKEN is unset in local dev', () => {
     const guard = new McpAuthGuard();
     expect(guard.canActivate(mockContext({}))).toBe(true);
+  });
+
+  it('rejects requests when MCP_API_TOKEN is unset and requireAuth is enabled', () => {
+    process.env.REQUIRE_AUTH = 'true';
+    const guard = new McpAuthGuard();
+    expect(() => guard.canActivate(mockContext({}))).toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('rejects missing or wrong Bearer token when MCP_API_TOKEN is set', () => {

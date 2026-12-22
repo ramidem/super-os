@@ -21,11 +21,17 @@ function isAuthorized(req: IncomingMessage, expectedToken?: string): boolean {
 
 @Injectable()
 export class McpAuthGuard implements CanActivate {
-  private readonly apiToken = loadEnv().mcpApiToken;
-
   canActivate(context: ExecutionContext): boolean {
+    const env = loadEnv();
+    if (!env.mcpApiToken) {
+      if (env.requireAuth) {
+        throw new UnauthorizedException('Unauthorized.');
+      }
+      return true;
+    }
+
     const req = context.switchToHttp().getRequest<IncomingMessage>();
-    if (!isAuthorized(req, this.apiToken)) {
+    if (!isAuthorized(req, env.mcpApiToken)) {
       throw new UnauthorizedException('Unauthorized.');
     }
     return true;

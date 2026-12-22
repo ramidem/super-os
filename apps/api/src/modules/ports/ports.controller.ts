@@ -6,6 +6,7 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import type {
   CreatePortInput,
@@ -13,8 +14,10 @@ import type {
   PortsResponse,
   UpdatePortInput,
 } from '@super-os/contracts';
+import { OwnerAuthGuard } from '../../auth/owner-auth.guard';
 import { PortsService } from './ports.service';
 
+@UseGuards(OwnerAuthGuard)
 @Controller('ports')
 export class PortsController {
   constructor(private readonly portsService: PortsService) {}

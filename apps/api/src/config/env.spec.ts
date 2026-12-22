@@ -5,6 +5,9 @@ describe('loadEnv', () => {
 
   beforeEach(() => {
     process.env = { ...originalEnv };
+    delete process.env.NODE_ENV;
+    delete process.env.REQUIRE_AUTH;
+    delete process.env.OWNER_EMAIL;
     delete process.env.DATABASE_DRIVER;
     delete process.env.CORS_ORIGIN;
     delete process.env.PORT;
@@ -23,6 +26,8 @@ describe('loadEnv', () => {
     expect(env.port).toBe(4000);
     expect(env.corsOrigins).toEqual(['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002']);
     expect(env.mcpApiToken).toBeUndefined();
+    expect(env.requireAuth).toBe(false);
+    expect(env.ownerEmail).toBeUndefined();
     expect(env.blockPrivatePings).toBe(false);
   });
 
@@ -51,5 +56,13 @@ describe('loadEnv', () => {
     expect(loadEnv().port).toBe(4000);
     process.env.PORT = '-1';
     expect(loadEnv().port).toBe(4000);
+  });
+
+  it('enables requireAuth by default in production and normalizes OWNER_EMAIL', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.OWNER_EMAIL = '  Owner@Localhost  ';
+    const env = loadEnv();
+    expect(env.requireAuth).toBe(true);
+    expect(env.ownerEmail).toBe('owner@localhost');
   });
 });

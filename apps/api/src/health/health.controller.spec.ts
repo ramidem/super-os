@@ -3,9 +3,11 @@ import { HealthController } from './health.controller';
 describe('HealthController', () => {
   it('returns ok status with configured databaseDriver', () => {
     const controller = new HealthController({
+      nodeEnv: 'test',
       port: 4000,
       corsOrigins: ['http://localhost:3000'],
       databaseDriver: 'memory',
+      requireAuth: false,
       blockPrivatePings: false,
       firebase: {},
     });

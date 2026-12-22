@@ -1,9 +1,12 @@
 import type { DatabaseDriver } from '@super-os/contracts';
 
 export interface AppEnv {
+  nodeEnv: string;
   port: number;
   corsOrigins: string[];
   databaseDriver: DatabaseDriver;
+  requireAuth: boolean;
+  ownerEmail?: string;
   mcpApiToken?: string;
   blockPrivatePings: boolean;
   firebase: {
@@ -28,14 +31,23 @@ export function loadEnv(): AppEnv {
 
   const parsedPort = Number(process.env.PORT ?? 4000);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 4000;
+  const nodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
+  const requireAuth =
+    (process.env.REQUIRE_AUTH ?? (nodeEnv === 'production' ? 'true' : 'false'))
+      .trim()
+      .toLowerCase() === 'true';
+  const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase() || undefined;
   const mcpApiToken = process.env.MCP_API_TOKEN?.trim() || undefined;
   const blockPrivatePings =
     (process.env.BLOCK_PRIVATE_PINGS ?? 'false').toLowerCase() === 'true';
 
   return {
+    nodeEnv,
     port,
     corsOrigins,
     databaseDriver,
+    requireAuth,
+    ownerEmail,
     mcpApiToken,
     blockPrivatePings,
     firebase: {

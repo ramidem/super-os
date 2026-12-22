@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import type {
   CreateTaskInput,
@@ -14,8 +15,10 @@ import type {
   TaskStateFilter,
   UpdateTaskInput,
 } from '@super-os/contracts';
+import { OwnerAuthGuard } from '../../auth/owner-auth.guard';
 import { TasksService } from './tasks.service';
 
+@UseGuards(OwnerAuthGuard)
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
