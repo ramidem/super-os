@@ -63,185 +63,198 @@ export class McpService {
       version: '0.1.0',
     });
 
-    server.registerTool(
-      'health_check',
-      {
-        title: 'Health Check',
-        description: 'Return Super OS API status and active database driver.',
-      },
-      async () =>
-        this.runTool('health_check', 'health:read', mcpKey, async () => ({
-          status: 'ok',
-          service: 'super-os-api',
-          databaseDriver: this.env.databaseDriver,
-          timestamp: new Date().toISOString(),
-        })),
-    );
+    const hasScope = (scope: McpKeyScope) =>
+      !mcpKey || mcpKey.scopes.includes(scope);
 
-    server.registerTool(
-      'ports_list',
-      {
-        title: 'List Monitored Ports',
-        description: 'List saved service names, URLs, and last ping status.',
-      },
-      async () =>
-        this.runTool('ports_list', 'ports:read', mcpKey, () =>
-          this.portsService.list(),
-        ),
-    );
-
-    server.registerTool(
-      'ports_add',
-      {
-        title: 'Add Monitored Port',
-        description: 'Add a service name and http(s) URL to monitor.',
-        inputSchema: {
-          name: z.string().min(1),
-          url: z.string().url(),
+    if (hasScope('health:read')) {
+      server.registerTool(
+        'health_check',
+        {
+          title: 'Health Check',
+          description: 'Return Super OS API status and active database driver.',
         },
-      },
-      async (input) =>
-        this.runTool('ports_add', 'ports:write', mcpKey, () =>
-          this.portsService.create(input),
-        ),
-    );
+        async () =>
+          this.runTool('health_check', 'health:read', mcpKey, async () => ({
+            status: 'ok',
+            service: 'super-os-api',
+            databaseDriver: this.env.databaseDriver,
+            timestamp: new Date().toISOString(),
+          })),
+      );
+    }
 
-    server.registerTool(
-      'ports_update',
-      {
-        title: 'Update Monitored Port',
-        description:
-          'Update a monitored service by id (name, URL, or status reported by n8n).',
-        inputSchema: {
-          id: z.string().min(1),
-          name: z.string().min(1).optional(),
-          url: z.string().url().optional(),
-          expectedStatus: z.number().int().min(100).max(599).nullable().optional(),
-          lastStatus: z.enum(['up', 'down', 'unknown']).optional(),
-          lastStatusCode: z.number().int().nullable().optional(),
-          lastLatencyMs: z.number().min(0).nullable().optional(),
-          lastCheckedAt: z.string().min(1).nullable().optional(),
+    if (hasScope('ports:read')) {
+      server.registerTool(
+        'ports_list',
+        {
+          title: 'List Monitored Ports',
+          description: 'List saved service names, URLs, and last ping status.',
         },
-      },
-      async ({ id, ...patch }) =>
-        this.runTool('ports_update', 'ports:write', mcpKey, () =>
-          this.portsService.update(id, patch),
-        ),
-    );
+        async () =>
+          this.runTool('ports_list', 'ports:read', mcpKey, () =>
+            this.portsService.list(),
+          ),
+      );
+    }
 
-    server.registerTool(
-      'ports_delete',
-      {
-        title: 'Delete Monitored Port',
-        description: 'Remove a monitored service by id.',
-        inputSchema: {
-          id: z.string().min(1),
+    if (hasScope('ports:write')) {
+      server.registerTool(
+        'ports_add',
+        {
+          title: 'Add Monitored Port',
+          description: 'Add a service name and http(s) URL to monitor.',
+          inputSchema: {
+            name: z.string().min(1),
+            url: z.string().url(),
+          },
         },
-      },
-      async ({ id }) =>
-        this.runTool('ports_delete', 'ports:write', mcpKey, () =>
-          this.portsService.remove(id),
-        ),
-    );
+        async (input) =>
+          this.runTool('ports_add', 'ports:write', mcpKey, () =>
+            this.portsService.create(input),
+          ),
+      );
 
-    server.registerTool(
-      'ports_ping',
-      {
-        title: 'Ping Monitored Ports',
-        description:
-          'Ping one saved service by id, or ping all saved services when id is omitted.',
-        inputSchema: {
-          id: z.string().min(1).optional(),
+      server.registerTool(
+        'ports_update',
+        {
+          title: 'Update Monitored Port',
+          description:
+            'Update a monitored service by id (name, URL, or status reported by n8n).',
+          inputSchema: {
+            id: z.string().min(1),
+            name: z.string().min(1).optional(),
+            url: z.string().url().optional(),
+            expectedStatus: z.number().int().min(100).max(599).nullable().optional(),
+            lastStatus: z.enum(['up', 'down', 'unknown']).optional(),
+            lastStatusCode: z.number().int().nullable().optional(),
+            lastLatencyMs: z.number().min(0).nullable().optional(),
+            lastCheckedAt: z.string().min(1).nullable().optional(),
+          },
         },
-      },
-      async ({ id }) =>
-        this.runTool('ports_ping', 'ports:write', mcpKey, () =>
-          id ? this.portsService.pingOne(id) : this.portsService.pingAll(),
-        ),
-    );
+        async ({ id, ...patch }) =>
+          this.runTool('ports_update', 'ports:write', mcpKey, () =>
+            this.portsService.update(id, patch),
+          ),
+      );
 
-    server.registerTool(
-      'tasks_list',
-      {
-        title: 'List Tasks',
-        description: 'List tasks, optionally filtered by folder.',
-        inputSchema: {
-          folder: z.string().min(1).optional(),
+      server.registerTool(
+        'ports_delete',
+        {
+          title: 'Delete Monitored Port',
+          description: 'Remove a monitored service by id.',
+          inputSchema: {
+            id: z.string().min(1),
+          },
         },
-      },
-      async ({ folder }) =>
-        this.runTool('tasks_list', 'tasks:read', mcpKey, () =>
-          this.tasksService.findAll(folder),
-        ),
-    );
+        async ({ id }) =>
+          this.runTool('ports_delete', 'ports:write', mcpKey, () =>
+            this.portsService.remove(id),
+          ),
+      );
 
-    server.registerTool(
-      'tasks_get',
-      {
-        title: 'Get Task',
-        description: 'Fetch a single task by id.',
-        inputSchema: {
-          id: z.string().min(1),
+      server.registerTool(
+        'ports_ping',
+        {
+          title: 'Ping Monitored Ports',
+          description:
+            'Ping one saved service by id, or ping all saved services when id is omitted.',
+          inputSchema: {
+            id: z.string().min(1).optional(),
+          },
         },
-      },
-      async ({ id }) =>
-        this.runTool('tasks_get', 'tasks:read', mcpKey, () =>
-          this.tasksService.findById(id),
-        ),
-    );
+        async ({ id }) =>
+          this.runTool('ports_ping', 'ports:write', mcpKey, () =>
+            id ? this.portsService.pingOne(id) : this.portsService.pingAll(),
+          ),
+      );
+    }
 
-    server.registerTool(
-      'tasks_create',
-      {
-        title: 'Create Task',
-        description: 'Create a new task.',
-        inputSchema: {
-          title: z.string().min(1),
-          folder: z.string().min(1),
-          priority: z.enum(['P0', 'P1', 'P2', 'P3']).optional(),
-          notes: z.string().optional(),
+    if (hasScope('tasks:read')) {
+      server.registerTool(
+        'tasks_list',
+        {
+          title: 'List Tasks',
+          description: 'List tasks, optionally filtered by folder.',
+          inputSchema: {
+            folder: z.string().min(1).optional(),
+          },
         },
-      },
-      async (input) =>
-        this.runTool('tasks_create', 'tasks:write', mcpKey, () =>
-          this.tasksService.create(input),
-        ),
-    );
+        async ({ folder }) =>
+          this.runTool('tasks_list', 'tasks:read', mcpKey, () =>
+            this.tasksService.findAll(folder),
+          ),
+      );
 
-    server.registerTool(
-      'tasks_update',
-      {
-        title: 'Update Task',
-        description: 'Update an existing task by id.',
-        inputSchema: {
-          id: z.string().min(1),
-          title: z.string().min(1).optional(),
-          folder: z.string().min(1).optional(),
-          priority: z.enum(['P0', 'P1', 'P2', 'P3']).optional(),
-          status: z.enum(['open', 'done', 'dropped']).optional(),
-          notes: z.string().optional(),
+      server.registerTool(
+        'tasks_get',
+        {
+          title: 'Get Task',
+          description: 'Fetch a single task by id.',
+          inputSchema: {
+            id: z.string().min(1),
+          },
         },
-      },
-      async ({ id, ...patch }) =>
-        this.runTool('tasks_update', 'tasks:write', mcpKey, () =>
-          this.tasksService.update(id, patch),
-        ),
-    );
+        async ({ id }) =>
+          this.runTool('tasks_get', 'tasks:read', mcpKey, () =>
+            this.tasksService.findById(id),
+          ),
+      );
+    }
 
-    server.registerTool(
-      'tasks_delete',
-      {
-        title: 'Delete Task',
-        description: 'Delete a task by id.',
-        inputSchema: {
-          id: z.string().min(1),
+    if (hasScope('tasks:write')) {
+      server.registerTool(
+        'tasks_create',
+        {
+          title: 'Create Task',
+          description: 'Create a new task.',
+          inputSchema: {
+            title: z.string().min(1),
+            folder: z.string().min(1),
+            priority: z.enum(['P0', 'P1', 'P2', 'P3']).optional(),
+            notes: z.string().optional(),
+          },
         },
-      },
-      async ({ id }) =>
-        this.runTool('tasks_delete', 'tasks:write', mcpKey, () =>
-          this.tasksService.remove(id),
-        ),
-    );
+        async (input) =>
+          this.runTool('tasks_create', 'tasks:write', mcpKey, () =>
+            this.tasksService.create(input),
+          ),
+      );
+
+      server.registerTool(
+        'tasks_update',
+        {
+          title: 'Update Task',
+          description: 'Update an existing task by id.',
+          inputSchema: {
+            id: z.string().min(1),
+            title: z.string().min(1).optional(),
+            folder: z.string().min(1).optional(),
+            priority: z.enum(['P0', 'P1', 'P2', 'P3']).optional(),
+            status: z.enum(['open', 'done', 'dropped']).optional(),
+            notes: z.string().optional(),
+          },
+        },
+        async ({ id, ...patch }) =>
+          this.runTool('tasks_update', 'tasks:write', mcpKey, () =>
+            this.tasksService.update(id, patch),
+          ),
+      );
+
+      server.registerTool(
+        'tasks_delete',
+        {
+          title: 'Delete Task',
+          description: 'Delete a task by id.',
+          inputSchema: {
+            id: z.string().min(1),
+          },
+        },
+        async ({ id }) =>
+          this.runTool('tasks_delete', 'tasks:write', mcpKey, () =>
+            this.tasksService.remove(id),
+          ),
+      );
+    }
 
     return server;
   }
