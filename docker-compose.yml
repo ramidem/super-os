@@ -1,0 +1,93 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - '4000:4000'
+    env_file:
+      - ./apps/api/.env
+    environment:
+      PORT: '4000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://localhost:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  os:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        APP: os
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_OWNER_EMAIL: ${NEXT_PUBLIC_OWNER_EMAIL:-}
+        NEXT_PUBLIC_OS_URL: ${NEXT_PUBLIC_OS_URL:-http://localhost:3010}
+        NEXT_PUBLIC_PORTS_URL: ${NEXT_PUBLIC_PORTS_URL:-http://localhost:3001}
+        NEXT_PUBLIC_TASKS_URL: ${NEXT_PUBLIC_TASKS_URL:-http://localhost:3002}
+    ports:
+      - '3010:3000'
+    env_file:
+      - ./apps/os/.env.local
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ports:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        APP: ports
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_OWNER_EMAIL: ${NEXT_PUBLIC_OWNER_EMAIL:-}
+        NEXT_PUBLIC_OS_URL: ${NEXT_PUBLIC_OS_URL:-http://localhost:3010}
+        NEXT_PUBLIC_PORTS_URL: ${NEXT_PUBLIC_PORTS_URL:-http://localhost:3001}
+        NEXT_PUBLIC_TASKS_URL: ${NEXT_PUBLIC_TASKS_URL:-http://localhost:3002}
+    ports:
+      - '3001:3000'
+    env_file:
+      - ./apps/ports/.env.local
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  tasks:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        APP: tasks
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4000/api}
+        NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+        NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+        NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+        NEXT_PUBLIC_OWNER_EMAIL: ${NEXT_PUBLIC_OWNER_EMAIL:-}
+        NEXT_PUBLIC_OS_URL: ${NEXT_PUBLIC_OS_URL:-http://localhost:3010}
+        NEXT_PUBLIC_PORTS_URL: ${NEXT_PUBLIC_PORTS_URL:-http://localhost:3001}
+        NEXT_PUBLIC_TASKS_URL: ${NEXT_PUBLIC_TASKS_URL:-http://localhost:3002}
+    ports:
+      - '3002:3000'
+    env_file:
+      - ./apps/tasks/.env.local
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
