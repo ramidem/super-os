@@ -23,6 +23,8 @@ export function validateUrl(value: string): string | undefined {
 
 export function AddPortSheet({
   open,
+  title = 'Add service URL',
+  submitLabel = 'Save & ping',
   onClose,
   onSubmit,
   name,
@@ -37,6 +39,8 @@ export function AddPortSheet({
   urlRef,
 }: {
   open: boolean;
+  title?: string;
+  submitLabel?: string;
   onClose: () => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
   name: string;
@@ -53,7 +57,7 @@ export function AddPortSheet({
   urlRef: React.RefObject<HTMLInputElement | null>;
 }) {
   return (
-    <Sheet open={open} onClose={onClose} title="Add service URL">
+    <Sheet open={open} onClose={onClose} title={title}>
       <form className="ports-form" noValidate onSubmit={onSubmit}>
         <InputField
           ref={nameRef as React.RefObject<HTMLInputElement>}
@@ -100,7 +104,7 @@ export function AddPortSheet({
         ) : null}
         <div className="ports-row-actions">
           <Button variant="accent" type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Save & ping'}
+            {saving ? 'Saving…' : submitLabel}
           </Button>
           <Button variant="soft" onClick={onClose}>
             Cancel

@@ -72,12 +72,8 @@ export function AppShellHeader({
       currentId={currentId}
       items={SUPER_OS_DROPDOWN_APPS}
       statusPill={statusPill}
-      trailing={
-        <>
-          {trailing}
-          <ThemeToggle />
-        </>
-      }
+      trailing={trailing}
+      themeToggle={<ThemeToggle />}
       renderLink={(item, props) => (
         <Link href={item.href} role="menuitem" {...props} />
       )}

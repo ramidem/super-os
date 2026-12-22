@@ -19,6 +19,7 @@ export interface AppHeaderProps {
   center?: React.ReactNode;
   statusPill?: React.ReactNode;
   trailing?: React.ReactNode;
+  themeToggle?: React.ReactNode;
   /** Optional custom link renderer (e.g. Next.js Link). */
   renderLink?: (
     item: AppHeaderItem,
@@ -38,6 +39,7 @@ export function AppHeader({
   center,
   statusPill,
   trailing,
+  themeToggle,
   renderLink,
 }: AppHeaderProps) {
   const [open, setOpen] = useState(false);
@@ -213,14 +215,19 @@ export function AppHeader({
         ) : null}
       </div>
 
-      <div className="so-app-header-center">{center}</div>
+      {center || statusPill || trailing ? (
+        <div className="so-app-header-extras">
+          {center}
+          {statusPill ? (
+            <span className="so-app-status-pill">{statusPill}</span>
+          ) : null}
+          {trailing}
+        </div>
+      ) : null}
 
-      <div className="so-app-header-right">
-        {statusPill ? (
-          <span className="so-app-status-pill">{statusPill}</span>
-        ) : null}
-        {trailing}
-      </div>
+      {themeToggle ? (
+        <div className="so-app-header-toggle">{themeToggle}</div>
+      ) : null}
     </header>
   );
 }

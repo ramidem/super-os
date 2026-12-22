@@ -42,6 +42,7 @@ export type { AppHeaderItem, AppHeaderProps } from './components/AppHeader';
 export {
   AccentIcon,
   ActivityIcon,
+  ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronIcon,
@@ -51,11 +52,14 @@ export {
   FolderIcon,
   InfoIcon,
   MoonIcon,
+  MoreIcon,
+  PencilIcon,
   PlusIcon,
   SettingsIcon,
   SparklesIcon,
   SuccessIcon,
   SunIcon,
+  TrashIcon,
   WarnIcon,
 } from './components/Icons';
 

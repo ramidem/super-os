@@ -1,7 +1,7 @@
 'use client';
 
 import type { PortEntity } from '@super-os/contracts';
-import { ActivityIcon, Button, EmptyState, Skeleton } from '@super-os/ui';
+import { ActivityIcon, Button, EmptyState, PlusIcon, Skeleton } from '@super-os/ui';
 import { PortCard } from './PortCard';
 
 export function PortsList({
@@ -10,6 +10,7 @@ export function PortsList({
   pingingIds,
   onAddOpen,
   onPing,
+  onEdit,
   onDelete,
 }: {
   loading: boolean;
@@ -17,6 +18,7 @@ export function PortsList({
   pingingIds: Record<string, boolean>;
   onAddOpen: () => void;
   onPing: (id: string) => void;
+  onEdit: (port: PortEntity) => void;
   onDelete: (port: PortEntity) => void;
 }) {
   if (loading) {
@@ -35,6 +37,7 @@ export function PortsList({
         description="Add a URL to start checking status and latency."
         action={
           <Button variant="accent" onClick={onAddOpen}>
+            <PlusIcon size={15} />
             Add first URL
           </Button>
         }
@@ -49,6 +52,7 @@ export function PortsList({
           port={port}
           pinging={Boolean(pingingIds[port.id])}
           onPing={onPing}
+          onEdit={onEdit}
           onDelete={onDelete}
         />
       ))}

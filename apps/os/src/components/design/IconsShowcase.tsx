@@ -3,6 +3,7 @@
 import {
   AccentIcon,
   ActivityIcon,
+  ArrowUpIcon,
   Card,
   CheckIcon,
   ChevronDownIcon,
@@ -12,9 +13,12 @@ import {
   DangerIcon,
   FolderIcon,
   InfoIcon,
+  MoreIcon,
+  PencilIcon,
   PlusIcon,
   SparklesIcon,
   SuccessIcon,
+  TrashIcon,
   WarnIcon,
 } from '@super-os/ui';
 
@@ -25,14 +29,18 @@ const ICON_ITEMS = [
   { name: 'ChevronUpIcon', label: 'ChevronUp', render: () => <ChevronUpIcon size={20} /> },
   { name: 'FolderIcon', label: 'Folder', render: () => <FolderIcon size={20} /> },
   { name: 'PlusIcon', label: 'Plus', render: () => <PlusIcon size={20} /> },
+  { name: 'PencilIcon', label: 'Pencil', render: () => <PencilIcon size={20} /> },
+  { name: 'TrashIcon', label: 'Trash2', render: () => <TrashIcon size={20} /> },
   { name: 'CloseIcon', label: 'X', render: () => <CloseIcon size={20} /> },
   { name: 'InfoIcon', label: 'Info', render: () => <InfoIcon size={20} /> },
+  { name: 'MoreIcon', label: 'MoreHorizontal', render: () => <MoreIcon size={20} /> },
   { name: 'SuccessIcon', label: 'CheckCircle2', render: () => <SuccessIcon size={20} /> },
   { name: 'WarnIcon', label: 'AlertTriangle', render: () => <WarnIcon size={20} /> },
   { name: 'DangerIcon', label: 'XCircle', render: () => <DangerIcon size={20} /> },
   { name: 'AccentIcon', label: 'Sparkles (sm)', render: () => <AccentIcon size={20} /> },
   { name: 'SparklesIcon', label: 'Sparkles', render: () => <SparklesIcon size={20} /> },
   { name: 'ActivityIcon', label: 'Activity', render: () => <ActivityIcon size={20} /> },
+  { name: 'ArrowUpIcon', label: 'ArrowUp', render: () => <ArrowUpIcon size={20} /> },
 ];
 
 export function IconsShowcase() {

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   AlertTriangle,
+  ArrowUp,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -10,10 +11,13 @@ import {
   Folder,
   Info,
   Moon,
+  MoreHorizontal,
+  Pencil,
   Plus,
   Settings,
   Sparkles,
   Sun,
+  Trash2,
   X,
   XCircle,
 } from 'lucide-react';
@@ -84,4 +88,20 @@ export function MoonIcon({ size = 18 }: { size?: number }) {
 
 export function SettingsIcon({ size = 18 }: { size?: number }) {
   return <Settings size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function PencilIcon({ size = 16 }: { size?: number }) {
+  return <Pencil size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function TrashIcon({ size = 16 }: { size?: number }) {
+  return <Trash2 size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function ArrowUpIcon({ size = 14 }: { size?: number }) {
+  return <ArrowUp size={size} strokeWidth={2.4} aria-hidden="true" />;
+}
+
+export function MoreIcon({ size = 18 }: { size?: number }) {
+  return <MoreHorizontal size={size} strokeWidth={2} aria-hidden="true" />;
 }
