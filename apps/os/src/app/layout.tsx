@@ -24,7 +24,7 @@ const themeScript = `
     }
     var p = location.pathname || '/';
     var app = p.indexOf('/ports') === 0 ? 'ports' : p.indexOf('/design') === 0 ? 'design' : 'os';
-    var defaults = { os: 'yellow', ports: 'green', design: 'purple' };
+    var defaults = { os: 'yellow', ports: 'green', tasks: 'cyan', design: 'purple' };
     var accents = defaults;
     var raw = localStorage.getItem('super-os-app-accents');
     if (raw) {

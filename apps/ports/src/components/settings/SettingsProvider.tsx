@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { AppSettings, UpdateAppSettingsInput } from '@super-os/contracts';
 
 const STORAGE_THEME = 'super-os-theme';
 const STORAGE_ACCENTS = 'super-os-app-accents';
@@ -8,17 +9,32 @@ const STORAGE_API_URL = 'super-os-api-url';
 const STORAGE_PORTS_REFRESH = 'super-os-ports-refresh-sec';
 const DEFAULT_ACCENT = 'green';
 const DEFAULT_REFRESH_SEC = 600;
+const DEFAULT_API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+).replace(/\/$/, '');
 
 type ThemeMode = 'system' | 'light' | 'dark';
 
-interface PortsSettingsContextValue {
+interface AppSettingsContextValue {
   effectiveTheme: 'light' | 'dark';
   toggleTheme: () => void;
   apiBaseUrl: string;
   portsRefreshSec: number;
 }
 
-const PortsSettingsContext = createContext<PortsSettingsContextValue | null>(null);
+const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
+
+function resolveApiBase(override: string): string {
+  return (override.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
+}
+
+function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
+  void fetch(`${apiBase}/settings`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(patch),
+  }).catch(() => {});
+}
 
 function getSystemScheme(): 'light' | 'dark' {
   if (typeof window === 'undefined') return 'dark';
@@ -48,9 +64,12 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     mq.addEventListener('change', syncSystem);
     let cancelled = false;
+    const controller = new AbortController();
+
     queueMicrotask(() => {
       if (cancelled) return;
       syncSystem();
+      let storedApi = '';
       try {
         const savedTheme = localStorage.getItem(STORAGE_THEME);
         if (savedTheme === 'light' || savedTheme === 'dark') {
@@ -66,8 +85,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
           if (parsed && typeof parsed.ports === 'string') accent = parsed.ports;
         }
         document.documentElement.dataset.appAccent = accent;
-        const savedApi = localStorage.getItem(STORAGE_API_URL);
-        if (savedApi) setApiBaseUrl(savedApi);
+        storedApi = localStorage.getItem(STORAGE_API_URL) ?? '';
+        if (storedApi) setApiBaseUrl(storedApi);
         const savedRefresh = localStorage.getItem(STORAGE_PORTS_REFRESH);
         if (savedRefresh !== null) {
           const num = Number(savedRefresh);
@@ -76,9 +95,41 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // ignore storage errors
       }
+
+      const apiBase = resolveApiBase(storedApi);
+      void fetch(`${apiBase}/settings`, {
+        signal: controller.signal,
+        cache: 'no-store',
+      })
+        .then((res) => (res.ok ? (res.json() as Promise<AppSettings>) : null))
+        .then((remote) => {
+          if (!remote || cancelled) return;
+          setThemeMode(remote.themeMode);
+          applyScheme(remote.themeMode);
+          document.documentElement.dataset.appAccent =
+            remote.appAccents.ports ?? DEFAULT_ACCENT;
+          setPortsRefreshSec(remote.portsRefreshSec);
+          try {
+            if (remote.themeMode === 'system') {
+              localStorage.removeItem(STORAGE_THEME);
+            } else {
+              localStorage.setItem(STORAGE_THEME, remote.themeMode);
+            }
+            localStorage.setItem(STORAGE_ACCENTS, JSON.stringify(remote.appAccents));
+            localStorage.setItem(
+              STORAGE_PORTS_REFRESH,
+              String(remote.portsRefreshSec),
+            );
+          } catch {
+            // ignore storage errors
+          }
+        })
+        .catch(() => {});
     });
+
     return () => {
       cancelled = true;
+      controller.abort();
       mq.removeEventListener('change', syncSystem);
     };
   }, []);
@@ -94,19 +145,20 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-  }, [effectiveTheme]);
+    pushRemoteSettings(resolveApiBase(apiBaseUrl), { themeMode: next });
+  }, [apiBaseUrl, effectiveTheme]);
 
   return (
-    <PortsSettingsContext.Provider
+    <AppSettingsContext.Provider
       value={{ effectiveTheme, toggleTheme, apiBaseUrl, portsRefreshSec }}
     >
       {children}
-    </PortsSettingsContext.Provider>
+    </AppSettingsContext.Provider>
   );
 }
 
 export function useSettings() {
-  const ctx = useContext(PortsSettingsContext);
+  const ctx = useContext(AppSettingsContext);
   if (!ctx) throw new Error('useSettings must be used inside SettingsProvider');
   return ctx;
 }

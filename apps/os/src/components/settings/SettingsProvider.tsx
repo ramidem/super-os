@@ -9,6 +9,7 @@ import React, {
   useState,
 } from 'react';
 import { usePathname } from 'next/navigation';
+import type { AppSettings, UpdateAppSettingsInput } from '@super-os/contracts';
 import { applyDynamicFavicon } from './favicon';
 import {
   ACCENT_OPTIONS,
@@ -46,6 +47,22 @@ interface SettingsContextValue {
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
+
+const DEFAULT_API_BASE = (
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+).replace(/\/$/, '');
+
+function resolveApiBase(override: string): string {
+  return (override.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
+}
+
+function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
+  void fetch(`${apiBase}/settings`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(patch),
+  }).catch(() => {});
+}
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -93,6 +110,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
               parsed.ports && valid.has(parsed.ports)
                 ? parsed.ports
                 : DEFAULT_APP_ACCENTS.ports,
+            tasks:
+              parsed.tasks && valid.has(parsed.tasks)
+                ? parsed.tasks
+                : DEFAULT_APP_ACCENTS.tasks,
             design:
               parsed.design && valid.has(parsed.design)
                 ? parsed.design
@@ -119,6 +140,43 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     };
 
     syncFromStorage();
+    const controller = new AbortController();
+    let storedApi = "";
+    try {
+      storedApi = localStorage.getItem(STORAGE_API_URL) ?? "";
+    } catch {
+      // Ignore storage errors.
+    }
+    void fetch(`${resolveApiBase(storedApi)}/settings`, {
+      signal: controller.signal,
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<AppSettings>) : null))
+      .then((remote) => {
+        if (!remote) return;
+        setThemeModeState(remote.themeMode);
+        applyScheme(remote.themeMode);
+        setEffectiveTheme(
+          remote.themeMode === "system" ? getSystemScheme() : remote.themeMode,
+        );
+        setAppAccents(remote.appAccents);
+        setPortsRefreshSecState(remote.portsRefreshSec);
+        try {
+          if (remote.themeMode === "system") {
+            localStorage.removeItem(STORAGE_THEME);
+          } else {
+            localStorage.setItem(STORAGE_THEME, remote.themeMode);
+          }
+          localStorage.setItem(STORAGE_ACCENTS, JSON.stringify(remote.appAccents));
+          localStorage.setItem(
+            STORAGE_PORTS_REFRESH,
+            String(remote.portsRefreshSec),
+          );
+        } catch {
+          // Ignore storage errors.
+        }
+      })
+      .catch(() => {});
     const onMediaChange = () => {
       setThemeModeState((mode) => {
         if (mode === 'system') {
@@ -157,7 +215,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors.
     }
-  }, []);
+    pushRemoteSettings(resolveApiBase(apiBaseUrl), { themeMode: mode });
+  }, [apiBaseUrl]);
 
   const toggleTheme = useCallback(() => {
     const target: 'light' | 'dark' =
@@ -175,9 +234,10 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // Ignore storage errors.
       }
+      pushRemoteSettings(resolveApiBase(apiBaseUrl), { appAccents: next });
       return next;
     });
-  }, []);
+  }, [apiBaseUrl]);
 
   const setApiBaseUrl = useCallback((url: string) => {
     const trimmed = url.trim();
@@ -214,7 +274,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors.
     }
-  }, []);
+    pushRemoteSettings(resolveApiBase(apiBaseUrl), { portsRefreshSec: sec });
+  }, [apiBaseUrl]);
 
   const value = useMemo<SettingsContextValue>(
     () => ({

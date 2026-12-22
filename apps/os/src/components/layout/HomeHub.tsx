@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   ActivityIcon,
+  CheckIcon,
   Card,
   ChevronIcon,
   SparklesIcon,
@@ -10,6 +11,7 @@ import {
 import { ACCENT_OPTIONS, useSettings, type AppId } from '../settings/SettingsProvider';
 
 const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+const TASKS_URL = (process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002').replace(/\/$/, '');
 
 const APPS: Array<{
   id: AppId;
@@ -25,6 +27,14 @@ const APPS: Array<{
     description:
       'URL pinger with live status, latency, and configurable interval.',
     icon: <ActivityIcon size={20} />,
+  },
+  {
+    id: 'tasks',
+    href: TASKS_URL,
+    title: 'Super Tasks',
+    description:
+      'Prioritized tasks, quick actions, and daily brief backed by API.',
+    icon: <CheckIcon size={20} />,
   },
   {
     id: 'design',

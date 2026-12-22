@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {
   ActivityIcon,
+  CheckIcon,
   AppHeader,
   FolderIcon,
   SettingsIcon,
@@ -15,6 +16,7 @@ import { ThemeToggle } from './ThemeToggle';
 export type HeaderPageId = AppId | 'settings';
 
 const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+const TASKS_URL = (process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002').replace(/\/$/, '');
 
 const HOME_ITEM: AppHeaderItem = {
   id: 'os',
@@ -31,6 +33,13 @@ const APP_ITEMS: AppHeaderItem[] = [
     href: PORTS_URL,
     description: 'URL pinger & uptime',
     icon: <ActivityIcon size={17} />,
+  },
+  {
+    id: 'tasks',
+    label: 'Super Tasks',
+    href: TASKS_URL,
+    description: 'Prioritized tasks & brief',
+    icon: <CheckIcon size={17} />,
   },
 ]
   .sort((a, b) => a.label.localeCompare(b.label))

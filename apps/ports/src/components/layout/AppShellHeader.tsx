@@ -2,6 +2,7 @@
 
 import {
   ActivityIcon,
+  CheckIcon,
   AppHeader,
   FolderIcon,
   SettingsIcon,
@@ -11,6 +12,7 @@ import {
 import { ThemeToggle } from './ThemeToggle';
 
 const OS_URL = (process.env.NEXT_PUBLIC_OS_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+const TASKS_URL = (process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002').replace(/\/$/, '');
 
 const DROPDOWN_APPS: AppHeaderItem[] = [
   {
@@ -27,6 +29,13 @@ const DROPDOWN_APPS: AppHeaderItem[] = [
     description: 'URL pinger & uptime',
     icon: <ActivityIcon size={17} />,
     separatorBefore: true,
+  },
+  {
+    id: 'tasks',
+    label: 'Super Tasks',
+    href: TASKS_URL,
+    description: 'Prioritized tasks & brief',
+    icon: <CheckIcon size={17} />,
   },
   {
     id: 'design',

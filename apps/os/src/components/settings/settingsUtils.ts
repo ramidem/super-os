@@ -1,4 +1,4 @@
-export type AppId = 'os' | 'ports' | 'design';
+export type AppId = 'os' | 'ports' | 'tasks' | 'design';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type AccentColor =
   | 'yellow'
@@ -24,6 +24,7 @@ export const ACCENT_OPTIONS: Array<{
 export const DEFAULT_APP_ACCENTS: Record<AppId, AccentColor> = {
   os: 'yellow',
   ports: 'green',
+  tasks: 'cyan',
   design: 'purple',
 };
 
