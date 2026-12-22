@@ -4,6 +4,7 @@ describe('HealthController', () => {
   it('returns ok status with configured databaseDriver', () => {
     const controller = new HealthController({
       nodeEnv: 'test',
+      logLevel: 'info',
       port: 4000,
       corsOrigins: ['http://localhost:3000'],
       databaseDriver: 'memory',
