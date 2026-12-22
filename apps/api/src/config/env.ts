@@ -1,7 +1,12 @@
 import type { DatabaseDriver } from '@super-os/contracts';
 
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+const LOG_LEVELS = new Set<LogLevel>(['debug', 'info', 'warn', 'error']);
+
 export interface AppEnv {
   nodeEnv: string;
+  logLevel: LogLevel;
   port: number;
   corsOrigins: string[];
   databaseDriver: DatabaseDriver;
@@ -32,6 +37,12 @@ export function loadEnv(): AppEnv {
   const parsedPort = Number(process.env.PORT ?? 4000);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 4000;
   const nodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
+  const rawLogLevel = (process.env.LOG_LEVEL ?? '').trim().toLowerCase();
+  const logLevel: LogLevel = LOG_LEVELS.has(rawLogLevel as LogLevel)
+    ? (rawLogLevel as LogLevel)
+    : nodeEnv === 'production'
+      ? 'info'
+      : 'debug';
   const requireAuth =
     (process.env.REQUIRE_AUTH ?? (nodeEnv === 'production' ? 'true' : 'false'))
       .trim()
@@ -43,6 +54,7 @@ export function loadEnv(): AppEnv {
 
   return {
     nodeEnv,
+    logLevel,
     port,
     corsOrigins,
     databaseDriver,
