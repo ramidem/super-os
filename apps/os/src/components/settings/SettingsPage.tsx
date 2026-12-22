@@ -11,6 +11,7 @@ import {
   SparklesIcon,
   type SegmentedOption,
 } from '@super-os/ui';
+import { AccountSection } from './AccountSection';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { McpKeysSection } from './McpKeysSection';
 import {
@@ -182,6 +183,8 @@ export function SettingsPage() {
         </Card>
 
         <McpKeysSection apiBase={resolvedApiBase} />
+
+        <AccountSection />
       </div>
     </main>
   );
