@@ -15,7 +15,8 @@
     "lint": "eslint .",
     "prepare": "husky",
     "test": "node --test",
-    "typecheck": "nx run-many -t typecheck"
+    "typecheck": "nx run-many -t typecheck",
+    "dev:tasks": "nx dev tasks"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -31,7 +31,7 @@ const OPEN = "(?<![A-Za-z0-9])";
 // Generic email suffixes that are safe to commit (assembled from pieces).
 const NOREPLY_SUFFIX = AT + ["users", "noreply", "github", "com"].join(".");
 
-const LOCKFILES = new Set(["pnpm-lock.yaml", "skills-lock.json"]);
+const LOCKFILES = new Set(["pnpm-lock.yaml", "skills-lock.json", "uv.lock"]);
 
 function isVendoredSkill(rel: string): boolean {
   const norm = rel.replaceAll("\\", "/");

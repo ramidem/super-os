@@ -1,0 +1,86 @@
+@import "@super-os/ui/tokens.css";
+
+.tasks-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tasks-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tasks-form > input {
+  flex: 1 1 14rem;
+}
+
+.tasks-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tasks-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.tasks-tabs {
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.tasks-row-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.reports-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.reports-table th,
+.reports-table td {
+  padding: 0.48rem 0.25rem;
+  border-bottom: 1px solid var(--so-line);
+  text-align: left;
+}
+
+.reports-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.reports-table th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--so-text-secondary);
+}
+
+.reports-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.reports-funnel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+}

@@ -1,7 +1,0 @@
-dailies/
-.venv/
-__pycache__/
-*.log
-.env
-.pytest_cache/
-.ruff_cache/
