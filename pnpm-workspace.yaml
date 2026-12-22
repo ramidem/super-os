@@ -3,6 +3,6 @@ packages:
   - "packages/*"
 allowBuilds:
   '@firebase/util': true
-  '@parcel/watcher': set this to true or false
+  '@parcel/watcher': false
   nx: true
   protobufjs: true

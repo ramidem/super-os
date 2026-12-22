@@ -2,6 +2,7 @@
 
 FROM node:22-alpine AS base
 WORKDIR /app
+ENV NX_DAEMON=false
 RUN npm install -g pnpm@12.16.1
 
 FROM base AS deps
@@ -15,6 +16,7 @@ COPY apps/tasks/package.json apps/tasks/
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS builder
+COPY tsconfig.base.json ./
 COPY packages/contracts packages/contracts
 COPY apps/api apps/api
 RUN pnpm exec nx run contracts:build && pnpm exec nx run api:build
