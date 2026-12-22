@@ -11,8 +11,13 @@ const themeScript = `
 (function() {
   try {
     var saved = localStorage.getItem('super-os-theme');
-    var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.dataset.theme = theme;
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = saved === 'light' || saved === 'dark' ? saved : 'light dark';
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.dataset.theme = saved;
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
   } catch (e) {}
 })();
 `;

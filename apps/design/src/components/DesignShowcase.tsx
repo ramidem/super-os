@@ -14,6 +14,8 @@ import {
   PlusIcon,
   SegmentedNav,
 } from '@super-os/ui';
+import { ChartsShowcase } from './ChartsShowcase';
+import { ExtendedComponentsShowcase } from './ExtendedComponentsShowcase';
 import { ThemeToggle } from './ThemeToggle';
 
 type TabId = 'overview' | 'colors' | 'components' | 'finance' | 'tasks';
@@ -144,7 +146,7 @@ export function DesignShowcase() {
         </div>
       </header>
 
-      <div className="design-grid">
+      <div className="design-grid so-enter" key={tab}>
         {showFinance && (
           <section>
             <h2 className="so-heading-section">Hero &amp; Activity Rings (Super Finance DNA)</h2>
@@ -252,6 +254,7 @@ export function DesignShowcase() {
         )}
 
         {showComponents && (
+          <>
           <section>
             <h2 className="so-heading-section">Buttons, Pills &amp; Typography</h2>
             <div className="design-grid-2">
@@ -307,6 +310,9 @@ export function DesignShowcase() {
               </Card>
             </div>
           </section>
+          <ExtendedComponentsShowcase />
+          <ChartsShowcase />
+          </>
         )}
 
         {showTasks && (
