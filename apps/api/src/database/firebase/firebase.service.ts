@@ -18,7 +18,11 @@ export class FirebaseService implements OnModuleInit {
   constructor(@Inject(APP_ENV) private readonly env: AppEnv) {}
 
   onModuleInit(): void {
-    if (this.env.databaseDriver !== 'firebase') {
+    this.ensureInitialized();
+  }
+
+  private ensureInitialized(): void {
+    if (this.env.databaseDriver !== 'firebase' || this.db) {
       return;
     }
 
@@ -54,6 +58,7 @@ export class FirebaseService implements OnModuleInit {
   }
 
   get firestore(): Firestore {
+    this.ensureInitialized();
     if (!this.db) {
       throw new Error(
         'Firestore is not initialized. Check DATABASE_DRIVER and Firebase env vars.',
