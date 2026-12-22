@@ -1,0 +1,536 @@
+/*
+ * Super OS Design System Tokens
+ * Synthesized from Super Finance (Apple Fitness) and Super Task (Apple Notes).
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & Neutrals (Apple grouped canvas) */
+  --so-bg: #f2f2f7;
+  --so-card: #ffffff;
+  --so-field: #e5e5ea;
+  --so-field-notes: #e4e4e9;
+  --so-line: rgba(60, 60, 67, 0.14);
+  --so-line-strong: rgba(60, 60, 67, 0.16);
+  --so-text: #1c1c1e;
+  --so-text-secondary: #6c6c70;
+
+  /* Super Task — Apple Notes Accent */
+  --so-accent: #ffcc00;
+  --so-tint: #9a6b00;
+  --so-wash: rgba(255, 204, 0, 0.2);
+
+  /* Super Finance — Apple Fitness Activity Palette */
+  --so-move: #fa114f;
+  --so-move-wash: rgba(250, 17, 79, 0.14);
+  --so-exercise: #28cd41;
+  --so-exercise-wash: rgba(40, 205, 65, 0.14);
+  --so-stand: #00c7be;
+  --so-stand-wash: rgba(0, 199, 190, 0.14);
+  --so-warn: #ff9500;
+  --so-warn-wash: rgba(255, 149, 0, 0.15);
+  --so-purple: #af52de;
+  --so-purple-wash: rgba(175, 82, 222, 0.14);
+  --so-danger: #ff3b30;
+  --so-danger-wash: rgba(255, 59, 48, 0.14);
+
+  /* On-color foregrounds */
+  --so-on-accent: #1c1c1e;
+  --so-on-exercise: #000000;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* True-black OLED dark mode */
+  --so-bg: #000000;
+  --so-card: #1c1c1e;
+  --so-field: #2c2c2e;
+  --so-field-notes: #1c1c1e;
+  --so-line: rgba(84, 84, 88, 0.55);
+  --so-line-strong: rgba(84, 84, 88, 0.6);
+  --so-text: #f2f2f7;
+  --so-text-secondary: #98989f;
+
+  /* Super Task — Apple Notes Accent (dark) */
+  --so-accent: #ffd60a;
+  --so-tint: #ffd60a;
+  --so-wash: rgba(255, 214, 10, 0.16);
+
+  /* Super Finance — Apple Fitness Activity Palette (dark) */
+  --so-move: #fa114f;
+  --so-move-wash: rgba(250, 17, 79, 0.2);
+  --so-exercise: #92e82a;
+  --so-exercise-wash: rgba(146, 232, 42, 0.18);
+  --so-stand: #00f5ea;
+  --so-stand-wash: rgba(0, 245, 234, 0.18);
+  --so-warn: #ff9f0a;
+  --so-warn-wash: rgba(255, 159, 10, 0.2);
+  --so-purple: #bf5af2;
+  --so-purple-wash: rgba(191, 90, 242, 0.2);
+  --so-danger: #ff453a;
+  --so-danger-wash: rgba(255, 69, 58, 0.2);
+
+  --so-on-accent: #1c1c1e;
+  --so-on-exercise: #000000;
+}
+
+/* Radii, Typography & Layout Tokens */
+:root {
+  --so-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --so-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
+  --so-radius-card: 18px;
+  --so-radius-card-compact: 14px;
+  --so-radius-input: 12px;
+  --so-radius-pill: 999px;
+  --so-container-max: 68rem;
+  font-size: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  touch-action: pan-y;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--so-bg);
+  color: var(--so-text);
+  font-family: var(--so-font);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--so-tint);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.so-main {
+  max-width: var(--so-container-max);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.so-heading-lg {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.so-heading-section {
+  margin: 0 0.25rem 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.so-secondary {
+  color: var(--so-text-secondary);
+}
+
+.so-mono {
+  font-family: var(--so-font-mono);
+}
+
+/* Grouped Borderless Card */
+.so-card {
+  background: var(--so-card);
+  border-radius: var(--so-radius-card);
+  padding: 1rem 1.05rem;
+}
+
+.so-card-compact {
+  background: var(--so-card);
+  border-radius: var(--so-radius-card-compact);
+  padding: 0.8rem 0.9rem;
+}
+
+.so-card-flush {
+  background: var(--so-card);
+  border-radius: var(--so-radius-card);
+  overflow: clip;
+}
+
+.so-card-flush-compact {
+  background: var(--so-card);
+  border-radius: var(--so-radius-card-compact);
+  overflow: clip;
+}
+
+/* Activity Rings */
+.so-hero-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+@media (max-width: 576px) {
+  .so-hero-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.so-rings-svg {
+  width: 136px;
+  height: 136px;
+  transform: rotate(-90deg);
+}
+
+.so-ring-track {
+  fill: none;
+  stroke-width: 11;
+}
+
+.so-ring-fill {
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Stat Grid */
+.so-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  width: 100%;
+}
+
+.so-stat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--so-text-secondary);
+}
+
+.so-stat-val {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+@media (max-width: 575px) {
+  .so-stat-val {
+    font-size: 1.25rem;
+  }
+}
+
+.so-c-move { color: var(--so-move); }
+.so-c-exercise { color: var(--so-exercise); }
+.so-c-stand { color: var(--so-stand); }
+.so-c-warn { color: var(--so-warn); }
+.so-c-purple { color: var(--so-purple); }
+.so-c-tint { color: var(--so-tint); }
+
+/* Pills */
+.so-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--so-radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.so-pill-move { background: var(--so-move-wash); color: var(--so-move); }
+.so-pill-exercise { background: var(--so-exercise-wash); color: var(--so-exercise); }
+.so-pill-stand { background: var(--so-stand-wash); color: var(--so-stand); }
+.so-pill-warn { background: var(--so-warn-wash); color: var(--so-warn); }
+.so-pill-purple { background: var(--so-purple-wash); color: var(--so-purple); }
+.so-pill-accent { background: var(--so-wash); color: var(--so-tint); }
+.so-pill-danger { background: var(--so-danger-wash); color: var(--so-danger); }
+.so-pill-muted { background: var(--so-field); color: var(--so-text-secondary); }
+
+/* Flat Pill Buttons */
+.so-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.95rem;
+  border: 0;
+  border-radius: var(--so-radius-pill);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.so-btn:hover { filter: brightness(0.95); }
+.so-btn:active { transform: scale(0.98); }
+.so-btn:focus-visible { outline: 2px solid var(--so-tint); outline-offset: 2px; }
+
+.so-btn-accent { background: var(--so-accent); color: var(--so-on-accent); }
+.so-btn-tint { background: var(--so-wash); color: var(--so-tint); }
+.so-btn-exercise { background: var(--so-exercise); color: var(--so-on-exercise); }
+.so-btn-move { background: var(--so-move-wash); color: var(--so-move); }
+.so-btn-stand { background: var(--so-stand-wash); color: var(--so-stand); }
+.so-btn-danger { background: var(--so-danger-wash); color: var(--so-danger); }
+.so-btn-soft { background: var(--so-field); color: var(--so-text); }
+
+/* Segmented Pill Nav */
+.so-nav-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.22rem;
+  border-radius: var(--so-radius-pill);
+  background: var(--so-field);
+}
+
+.so-nav-pills button {
+  padding: 0.28rem 0.8rem;
+  border: 0;
+  border-radius: var(--so-radius-pill);
+  background: transparent;
+  color: var(--so-text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.so-nav-pills button[data-active="true"] {
+  background: var(--so-card);
+  color: var(--so-text);
+}
+
+/* Form Controls */
+.so-input {
+  width: 100%;
+  border: 0;
+  border-radius: var(--so-radius-input);
+  background: var(--so-field);
+  color: var(--so-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.85rem;
+  outline: none;
+  box-shadow: none;
+}
+
+.so-input:focus {
+  box-shadow: 0 0 0 2px var(--so-stand);
+}
+
+.so-input-notes:focus {
+  box-shadow: 0 0 0 2px var(--so-accent);
+}
+
+/* Incoming Chat Bubble with tail (Super Task) */
+.so-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.so-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--so-wash);
+  font-size: 1.05rem;
+}
+
+.so-bubble {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  padding: 0.6rem 0.95rem;
+  border-radius: 18px;
+  background: var(--so-field);
+  font-size: 0.98rem;
+  line-height: 1.4;
+}
+
+.so-bubble::before,
+.so-bubble::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  height: 18px;
+}
+
+.so-bubble::before {
+  left: -6px;
+  width: 20px;
+  background: var(--so-field);
+  border-bottom-right-radius: 16px 14px;
+}
+
+.so-bubble::after {
+  left: -10px;
+  width: 10px;
+  background: var(--so-bg);
+  border-bottom-right-radius: 10px;
+}
+
+/* Folders & Inset Hairline Lists (Super Task) */
+.so-folder + .so-folder {
+  border-top: 1px solid var(--so-line);
+}
+
+.so-folder > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.95rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+}
+
+.so-folder > summary::-webkit-details-marker {
+  display: none;
+}
+
+.so-folder-icon {
+  color: var(--so-tint);
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.so-chevron {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--so-text-secondary);
+  transition: transform 0.15s ease;
+  flex: none;
+}
+
+details[open] > summary > .so-chevron {
+  transform: rotate(90deg);
+}
+
+.so-list {
+  border-top: 1px solid var(--so-line);
+}
+
+.so-list-item {
+  position: relative;
+  padding: 0.65rem 0.95rem;
+}
+
+.so-list-item + .so-list-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 3rem;
+  border-top: 1px solid var(--so-line);
+}
+
+.so-task {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+
+.so-task-body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.so-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0;
+  border: 1.5px solid var(--so-text-secondary);
+  border-radius: 50%;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.so-check:hover,
+.so-check:focus-visible,
+.so-check[data-checked="true"] {
+  border-color: var(--so-accent);
+  background: var(--so-accent);
+  color: var(--so-on-accent);
+}
+
+.so-instruction {
+  border-left: 3px solid var(--so-accent);
+  padding-left: 0.55rem;
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  color: var(--so-text-secondary);
+}
+
+/* Bar Rows (Super Finance) */
+.so-bar-row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 30%) 1fr auto;
+  gap: 0.65rem;
+  align-items: center;
+  font-size: 0.84rem;
+}
+
+.so-bar-track {
+  height: 8px;
+  border-radius: var(--so-radius-pill);
+  background: var(--so-field);
+  overflow: hidden;
+  display: flex;
+}
+
+.so-bar-fill {
+  height: 100%;
+  border-radius: var(--so-radius-pill);
+  transition: width 0.35s ease;
+}
+
+/* Composer (Super Task) */
+.so-composer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.so-composer .so-input {
+  border-radius: var(--so-radius-pill);
+  padding: 0.6rem 1rem;
+}
+
+.so-composer-send {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+@media (pointer: coarse) {
+  .so-btn { min-height: 2.25rem; }
+  .so-check { width: 1.75rem; height: 1.75rem; }
+  .so-input { font-size: 16px; }
+}
