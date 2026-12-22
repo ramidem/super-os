@@ -5,7 +5,7 @@ Nx monorepo (`pnpm`, Node `>= 22.18`) for the unified Super OS backend and web a
 ## Repository layout
 
 - `apps/api` — Single NestJS API serving all routes (`DATABASE_DRIVER=firebase|memory`, stateless MCP at `POST /api/mcp`).
-- `apps/web` — Single Next.js web app (`/` hub, `/design` showcase, `/ports` URL pinger, `/settings` preferences).
+- `apps/os` — Main Next.js app (future separate apps allowed) (`/` hub, `/design` showcase, `/ports` URL pinger, `/settings` preferences).
 - `packages/contracts` — Shared TypeScript interfaces and DTO contracts.
 - `packages/ui` — Default source of shared UI components, icons (`lucide-react`), and `tokens.css`.
 - `scripts/leak-check.ts` — Generic leak scanner run on `pre-commit` and `npm test` (native erasable TS).
@@ -20,7 +20,7 @@ Nx monorepo (`pnpm`, Node `>= 22.18`) for the unified Super OS backend and web a
 - **No PII or secrets:** Never commit personal emails, real IDs, internal hostnames, or API keys. Use `example.com` placeholders and `.env` (gitignored).
 - **Database portability:** Keep DB access behind NestJS repository interfaces in `apps/api/src/database/`. Never hardcode Firestore calls in services/controllers.
 - **Commits:** Conventional commits enforced by commitlint + Husky (`pre-commit` leak check, `commit-msg` commitlint, `pre-push` `npm test && pnpm lint`). Commits and pushes require explicit owner approval.
-- **No hardcoded ports:** Services in `/ports` (`apps/web`) are DB-backed URLs with names (pinger model).
+- **No hardcoded ports:** Services in `/ports` (`apps/os`) are DB-backed URLs with names (pinger model).
 
 ## Project skills
 
@@ -42,7 +42,7 @@ Installed framework skill packs in `.agents/skills/` (tracked in `skills-lock.js
 ```bash
 pnpm install
 DATABASE_DRIVER=memory pnpm dev:api   # Local API without Firebase credentials
-pnpm dev:web                          # Single web app (/, /design, /ports, /settings)
+pnpm dev:os                          # Single web app (/, /design, /ports, /settings)
 pnpm build                            # Build all projects via Nx
 pnpm typecheck                        # Typecheck all projects via Nx
 pnpm lint                             # ESLint 10 (TS + React hooks rules)
@@ -53,4 +53,4 @@ npm test                              # Leak-check test suite (Node native runne
 
 ## Note on builds & typecheck
 
-Run `web:build` before `typecheck` when modifying shared UI or Next.js routes so `.next/types` is generated without racing.
+Run `os:build` before `typecheck` when modifying shared UI or Next.js routes so `.next/types` is generated without racing.

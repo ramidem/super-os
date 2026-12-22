@@ -30,7 +30,7 @@ description: Tooling, verification, leak-check, and git commit conventions for s
 ```bash
 npx nx run ui:build
 npx nx run ui:typecheck
-npx nx run web:build
+npx nx run os:build
 npx nx run web:typecheck
 npm test
 ```

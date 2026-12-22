@@ -6,7 +6,7 @@
   "scripts": {
     "build": "nx run-many -t build",
     "dev:api": "nx serve api",
-    "dev:web": "nx dev web",
+    "dev:os": "nx dev os",
     "typecheck": "nx run-many -t typecheck",
     "graph": "nx graph",
     "prepare": "husky",
