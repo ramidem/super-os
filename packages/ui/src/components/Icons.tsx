@@ -1,71 +1,87 @@
 import React from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Folder,
+  Info,
+  Moon,
+  Plus,
+  Settings,
+  Sparkles,
+  Sun,
+  X,
+  XCircle,
+} from 'lucide-react';
 
 export function CheckIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={3}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <Check size={size} strokeWidth={3} aria-hidden="true" />;
 }
 
-export function ChevronIcon() {
-  return (
-    <svg
-      className="so-chevron"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 5l7 7-7 7" />
-    </svg>
-  );
+export function ChevronDownIcon({ size = 16 }: { size?: number }) {
+  return <ChevronDown className="so-app-caret" size={size} strokeWidth={2.2} aria-hidden="true" />;
 }
 
-export function FolderIcon() {
-  return (
-    <svg
-      className="so-folder-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    </svg>
-  );
+export function ChevronIcon({ size = 16 }: { size?: number }) {
+  return <ChevronRight className="so-chevron" size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function ChevronUpIcon({ size = 16 }: { size?: number }) {
+  return <ChevronUp className="so-toast-chevron" size={size} strokeWidth={2.2} aria-hidden="true" />;
+}
+
+export function FolderIcon({ size = 16 }: { size?: number }) {
+  return <Folder className="so-folder-icon" size={size} strokeWidth={2} aria-hidden="true" />;
 }
 
 export function PlusIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
+  return <Plus size={size} strokeWidth={2.2} aria-hidden="true" />;
+}
+
+export function InfoIcon({ size = 16 }: { size?: number }) {
+  return <Info size={size} strokeWidth={2.1} aria-hidden="true" />;
+}
+
+export function SuccessIcon({ size = 16 }: { size?: number }) {
+  return <CheckCircle2 size={size} strokeWidth={2.1} aria-hidden="true" />;
+}
+
+export function WarnIcon({ size = 16 }: { size?: number }) {
+  return <AlertTriangle size={size} strokeWidth={2.1} aria-hidden="true" />;
+}
+
+export function DangerIcon({ size = 16 }: { size?: number }) {
+  return <XCircle size={size} strokeWidth={2.1} aria-hidden="true" />;
+}
+
+export function AccentIcon({ size = 16 }: { size?: number }) {
+  return <Sparkles size={size} strokeWidth={2.1} aria-hidden="true" />;
+}
+
+export function CloseIcon({ size = 16 }: { size?: number }) {
+  return <X size={size} strokeWidth={2.2} aria-hidden="true" />;
+}
+
+export function SparklesIcon({ size = 24 }: { size?: number }) {
+  return <Sparkles size={size} strokeWidth={1.8} aria-hidden="true" />;
+}
+
+export function ActivityIcon({ size = 24 }: { size?: number }) {
+  return <Activity size={size} strokeWidth={1.8} aria-hidden="true" />;
+}
+
+export function SunIcon({ size = 18 }: { size?: number }) {
+  return <Sun size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function MoonIcon({ size = 18 }: { size?: number }) {
+  return <Moon size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function SettingsIcon({ size = 18 }: { size?: number }) {
+  return <Settings size={size} strokeWidth={2} aria-hidden="true" />;
 }

@@ -36,11 +36,27 @@ export type {
   TextAreaFieldProps,
 } from './components/Fields';
 
+export { AppHeader } from './components/AppHeader';
+export type { AppHeaderItem, AppHeaderProps } from './components/AppHeader';
+
 export {
+  AccentIcon,
+  ActivityIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronIcon,
+  ChevronUpIcon,
+  CloseIcon,
+  DangerIcon,
   FolderIcon,
+  InfoIcon,
+  MoonIcon,
   PlusIcon,
+  SettingsIcon,
+  SparklesIcon,
+  SuccessIcon,
+  SunIcon,
+  WarnIcon,
 } from './components/Icons';
 
 export { ListGroup, ListRow } from './components/ListGroup';
@@ -79,3 +95,6 @@ export type {
   LineChartProps,
   SparklineProps,
 } from './components/Charts';
+
+export { ToastProvider, useToast } from './components/Toast';
+export type { ToastInput, ToastItem, ToastTone } from './components/Toast';

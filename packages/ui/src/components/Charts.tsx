@@ -136,7 +136,20 @@ export function DonutChart({
   const cx = 70;
   const cy = 70;
   const circumference = 2 * Math.PI * r;
-  let cumulative = 0;
+  const arcs = segments.reduce<
+    Array<{ seg: DonutSegment; dash: number; gap: number; offset: number }>
+  >((acc, seg) => {
+    const prevCumulative = acc.length > 0 ? acc[acc.length - 1].offset / -circumference : 0;
+    const prevFraction =
+      acc.length > 0 ? acc[acc.length - 1].dash / circumference : 0;
+    const start = prevCumulative + prevFraction;
+    const fraction = Math.max(0, seg.value) / total;
+    const dash = fraction * circumference;
+    const gap = circumference - dash;
+    const offset = -start * circumference;
+    acc.push({ seg, dash, gap, offset });
+    return acc;
+  }, []);
 
   return (
     <div className="so-donut-wrap">
@@ -155,27 +168,20 @@ export function DonutChart({
             stroke="var(--so-field)"
             strokeWidth="14"
           />
-          {segments.map((seg) => {
-            const fraction = Math.max(0, seg.value) / total;
-            const dash = fraction * circumference;
-            const gap = circumference - dash;
-            const offset = -cumulative * circumference;
-            cumulative += fraction;
-            return (
-              <circle
-                key={seg.label}
-                className="so-donut-seg"
-                cx={cx}
-                cy={cy}
-                r={r}
-                fill="none"
-                stroke={seg.color}
-                strokeWidth="14"
-                strokeDasharray={`${dash} ${gap}`}
-                strokeDashoffset={offset}
-              />
-            );
-          })}
+          {arcs.map(({ seg, dash, gap, offset }) => (
+            <circle
+              key={seg.label}
+              className="so-donut-seg"
+              cx={cx}
+              cy={cy}
+              r={r}
+              fill="none"
+              stroke={seg.color}
+              strokeWidth="14"
+              strokeDasharray={`${dash} ${gap}`}
+              strokeDashoffset={offset}
+            />
+          ))}
         </svg>
         <div className="so-donut-center">
           <span className="so-donut-val">{centerValue}</span>
