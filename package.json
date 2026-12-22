@@ -1,0 +1,24 @@
+{
+  "name": "super-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nx monorepo for Super OS: one NestJS API with swappable database repositories and Next.js web apps.",
+  "scripts": {
+    "build": "nx run-many -t build",
+    "dev:api": "nx serve api",
+    "dev:design": "nx dev design",
+    "typecheck": "nx run-many -t typecheck",
+    "graph": "nx graph",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "nx": "^20.8.0",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
