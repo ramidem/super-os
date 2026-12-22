@@ -9,8 +9,8 @@ import React, {
   useState,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { getAuthHeaders, tracedFetch } from '@super-os/ui';
-import type { AppSettings, UpdateAppSettingsInput } from '@super-os/contracts';
+import { fetchSettings, updateSettings } from '@super-os/ui';
+import type { UpdateAppSettingsInput } from '@super-os/contracts';
 import { applyDynamicFavicon } from './favicon';
 import {
   ACCENT_OPTIONS,
@@ -55,19 +55,7 @@ function resolveApiBase(override: string): string {
 }
 
 function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
-  void getAuthHeaders()
-    .then((authHeaders) =>
-      tracedFetch(
-        `${apiBase}/settings`,
-        {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json', ...authHeaders },
-          body: JSON.stringify(patch),
-        },
-        'settings',
-      ),
-    )
-    .catch(() => {});
+  void updateSettings(apiBase, patch).catch(() => {});
 }
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
@@ -149,19 +137,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore storage errors.
     }
-    void getAuthHeaders()
-      .then((authHeaders) =>
-        tracedFetch(
-          `${resolveApiBase(storedApi)}/settings`,
-          {
-            signal: controller.signal,
-            cache: 'no-store',
-            headers: authHeaders,
-          },
-          'settings',
-        ),
-      )
-      .then((res) => (res.ok ? (res.json() as Promise<AppSettings>) : null))
+    void fetchSettings(resolveApiBase(storedApi), controller.signal)
       .then((remote) => {
         if (!remote) return;
         setThemeModeState(remote.themeMode);

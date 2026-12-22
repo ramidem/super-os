@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import type { MetricsResponse } from '@super-os/contracts';
+import { useMemo } from 'react';
 import {
   ActivityIcon,
   Alert,
@@ -12,8 +11,8 @@ import {
 } from '@super-os/ui';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
-import { fetchMetrics } from '../tasks/tasksApi';
 import { computeMetricsSummary } from './metricsUtils';
+import { useMetrics } from './useMetrics';
 
 const DEFAULT_API_BASE = (
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
@@ -22,26 +21,7 @@ const DEFAULT_API_BASE = (
 export function ReportsView() {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
-  const [metrics, setMetrics] = useState<MetricsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchMetrics(apiBase, controller.signal)
-      .then((data) => {
-        setMetrics(data);
-        setError(null);
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : 'Unable to reach API');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [apiBase]);
+  const { metrics, loading, error } = useMetrics(apiBase);
 
   const summary = useMemo(() => computeMetricsSummary(metrics), [metrics]);
 

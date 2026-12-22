@@ -18,6 +18,7 @@ export type { ClientLogLevel, ClientLogger } from './lib/trace';
 
 export { QueryProvider } from './components/QueryProvider';
 export { ApiError, apiFetchJson } from './lib/query';
+export { fetchSettings, updateSettings } from './lib/settingsApi';
 export {
   useMutation,
   useQuery,

@@ -4,10 +4,12 @@ Nx monorepo (`pnpm`, Node `>= 22.18`) for the unified Super OS backend and web a
 
 ## Repository layout
 
-- `apps/api` — Single NestJS API serving all routes (`DATABASE_DRIVER=firebase|memory`, stateless MCP at `POST /api/mcp`).
-- `apps/os` — Main Next.js app (future separate apps allowed) (`/` hub, `/design` showcase, `/ports` URL pinger, `/settings` preferences).
-- `packages/contracts` — Shared TypeScript interfaces and DTO contracts.
-- `packages/ui` — Default source of shared UI components, icons (`lucide-react`), and `tokens.css`.
+- `apps/api` — Single NestJS API serving all routes (`DATABASE_DRIVER=firebase|memory`, stateless MCP at `POST /api/mcp`). Per-app env in `apps/api/.env`.
+- `apps/os` — Main Next.js hub app (`/` hub, `/design` showcase, `/settings` preferences). Per-app env in `apps/os/.env.local`.
+- `apps/ports` — Separate Next.js URL pinger app (port `3001`). Per-app env in `apps/ports/.env.local`.
+- `apps/tasks` — Separate Next.js tasks & reports app (port `3002`). Per-app env in `apps/tasks/.env.local`.
+- `packages/contracts` — Shared TypeScript interfaces, DTO contracts, and pure logging/tracing/redaction helpers.
+- `packages/ui` — Default source of shared UI components, icons (`lucide-react`), `tokens.css`, `AuthGate`, `QueryProvider`, `apiFetchJson`, `tracedFetch`, and `settingsApi`.
 - `scripts/leak-check.ts` — Generic leak scanner run on `pre-commit` and `npm test` (native erasable TS).
 - `docs/requirements.md` — Open actionable requirements.
 
@@ -15,7 +17,10 @@ Nx monorepo (`pnpm`, Node `>= 22.18`) for the unified Super OS backend and web a
 
 - **UI default:** Always import shared UI components, icons, and tokens from `@super-os/ui` (`packages/ui`) before building app-local components.
 - **Web standards:** Always run the `modern-web-guidance` skill first before writing, updating, or auditing any HTML, CSS, or client-side JS.
-- **Component size:** Keep React component files around ~150–300 lines max; split subcomponents into sibling files before they sprawl.
+- **Component size:** At 150 lines in a `.tsx` file, consider splitting (not required). If a `.tsx` file exceeds 200 lines, start refactoring into sibling components or hooks.
+- **Logging & tracing:** Reuse shared levels, redaction, and trace-header helpers from `@super-os/contracts`, `AppLoggerService` in `apps/api`, and `tracedFetch`/`createClientLogger` in `@super-os/ui`. Always redact secrets, auth headers, cookies, tokens, and `sos_*` keys.
+- **Auth & MCP:** Keep API and `/api/mcp` guards fail-closed in production. Web apps use owner-email Firebase Auth with a shared `httpOnly` session cookie. Per-agent MCP keys (`sos_*`) are stored hashed in DB and shown once.
+- **Frontend data layer:** Keep `.tsx` files UI-only with no raw `fetch` calls. Put typed API modules in `src/lib/api/` using `apiFetchJson` from `@super-os/ui`, and wrap client queries/mutations in React Query hooks (`useQuery`/`useMutation` re-exported from `@super-os/ui`).
 - **Icons:** Use `lucide-react` via `@super-os/ui` (`Icons.tsx`). Do not add Flaticon or attribution-required icon packs.
 - **No PII or secrets:** Never commit personal emails, real IDs, internal hostnames, or API keys. Use `example.com` placeholders and `.env` (gitignored).
 - **Database portability:** Keep DB access behind NestJS repository interfaces in `apps/api/src/database/`. Never hardcode Firestore calls in services/controllers.

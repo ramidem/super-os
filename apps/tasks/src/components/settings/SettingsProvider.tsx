@@ -1,8 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getAuthHeaders, tracedFetch } from '@super-os/ui';
-import type { AppSettings, UpdateAppSettingsInput } from '@super-os/contracts';
+import { fetchSettings, updateSettings } from '@super-os/ui';
+import type { UpdateAppSettingsInput } from '@super-os/contracts';
 
 const STORAGE_THEME = 'super-os-theme';
 const STORAGE_ACCENTS = 'super-os-app-accents';
@@ -30,19 +30,7 @@ function resolveApiBase(override: string): string {
 }
 
 function pushRemoteSettings(apiBase: string, patch: UpdateAppSettingsInput) {
-  void getAuthHeaders()
-    .then((authHeaders) =>
-      tracedFetch(
-        `${apiBase}/settings`,
-        {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json', ...authHeaders },
-          body: JSON.stringify(patch),
-        },
-        'settings',
-      ),
-    )
-    .catch(() => {});
+  void updateSettings(apiBase, patch).catch(() => {});
 }
 
 function getSystemScheme(): 'light' | 'dark' {
@@ -106,19 +94,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       }
 
       const apiBase = resolveApiBase(storedApi);
-      void getAuthHeaders()
-        .then((authHeaders) =>
-          tracedFetch(
-            `${apiBase}/settings`,
-            {
-              signal: controller.signal,
-              cache: 'no-store',
-              headers: authHeaders,
-            },
-            'settings',
-          ),
-        )
-        .then((res) => (res.ok ? (res.json() as Promise<AppSettings>) : null))
+      void fetchSettings(apiBase, controller.signal)
         .then((remote) => {
           if (!remote || cancelled) return;
           setThemeMode(remote.themeMode);

@@ -18,6 +18,6 @@
 ## Frontend Architecture
 
 - [ ] **Move API calls out of `.tsx` files:** Keep `.tsx` components UI-only by extracting `fetch` calls into typed `.ts` modules split by server vs. client:
-  - [ ] **`src/lib/api/` (typed `.ts` service modules):** Shared `apiFetch` helper (base URL, `getAuthHeaders()`, error handling) plus domain modules (`tasks.ts`, `ports.ts`, `settings.ts`).
+  - [x] **`src/lib/api/` (typed `.ts` service modules):** Shared `apiFetchJson` helper in `@super-os/ui` (auth headers, tracing, error handling) plus shared `settingsApi.ts` and domain modules (`apps/os/src/lib/api/mcpKeys.ts`, `apps/ports/src/lib/api/ports.ts`, `apps/tasks/src/lib/api/tasks.ts`).
   - [ ] **Server Components + `server-only`:** Fetch initial data on the server in `page.tsx` via `server-only` helpers and pass props down.
-  - [ ] **Hooks or Server Actions (`actions.ts`):** Wrap client mutations/state in custom hooks (`useTasks.ts`) or `'use server'` action files so `.tsx` only calls named handlers.
+  - [x] **Hooks or Server Actions (`actions.ts`):** Wrapped client queries/mutations in React Query hooks (`useMcpKeys`, `usePortsMonitor`, `useTasks`, `useMetrics`) so `.tsx` only calls named handlers.

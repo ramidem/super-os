@@ -1,62 +1,123 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { PortEntity } from '@super-os/contracts';
-import { useToast } from '@super-os/ui';
-import { deletePortRequest, fetchPorts, pingAllPorts, pingOnePort } from './portsApi';
+import type { PortEntity, PortsResponse } from '@super-os/contracts';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useToast,
+} from '@super-os/ui';
+import {
+  deletePortRequest,
+  fetchPorts,
+  pingAllPorts,
+  pingOnePort,
+} from '../../lib/api/ports';
 
 export function usePortsMonitor(apiBase: string, portsRefreshSec: number) {
   const { toast } = useToast();
-  const [ports, setPorts] = useState<PortEntity[]>([]);
-  const [checkedAt, setCheckedAt] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [pingingAll, setPingingAll] = useState(false);
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(() => ['ports', apiBase] as const, [apiBase]);
   const [pingingIds, setPingingIds] = useState<Record<string, boolean>>({});
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const portsQuery = useQuery({
+    queryKey,
+    queryFn: ({ signal }) => fetchPorts(apiBase, signal),
+  });
+
+  const pingAllMutation = useMutation({
+    mutationFn: () => pingAllPorts(apiBase),
+    onSuccess: (data) => {
+      queryClient.setQueryData<PortsResponse>(queryKey, data);
+      setActionError(null);
+    },
+    onError: (err) => {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to ping services',
+      );
+    },
+  });
+
+  const pingOneMutation = useMutation({
+    mutationFn: (id: string) => pingOnePort(apiBase, id),
+    onMutate: (id) => {
+      setPingingIds((prev) => ({ ...prev, [id]: true }));
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData<PortsResponse>(queryKey, (prev) => ({
+        ports: (prev?.ports ?? []).map((p) =>
+          p.id === updated.id ? updated : p,
+        ),
+        checkedAt: updated.lastCheckedAt ?? new Date().toISOString(),
+      }));
+      setActionError(null);
+    },
+    onError: (err) => {
+      setActionError(
+        err instanceof Error ? err.message : 'Unable to ping service',
+      );
+    },
+    onSettled: (_data, _err, id) => {
+      setPingingIds((prev) => ({ ...prev, [id]: false }));
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (port: PortEntity) => deletePortRequest(apiBase, port.id),
+    onSuccess: (_data, port) => {
+      queryClient.setQueryData<PortsResponse>(queryKey, (prev) => ({
+        ports: (prev?.ports ?? []).filter((p) => p.id !== port.id),
+        checkedAt: prev?.checkedAt ?? new Date().toISOString(),
+      }));
+      setActionError(null);
+      toast({ tone: 'info', title: 'Service removed', description: port.name });
+    },
+    onError: (err) => {
+      const msg =
+        err instanceof Error ? err.message : 'Unable to remove service';
+      setActionError(msg);
+      toast({ tone: 'danger', title: 'Remove failed', description: msg });
+    },
+  });
 
   const pingAll = useCallback(
     async (notify = false) => {
-      setPingingAll(true);
       try {
-        const data = await pingAllPorts(apiBase);
-        const nextPorts = Array.isArray(data.ports) ? data.ports : [];
-        setPorts(nextPorts);
-        setCheckedAt(data.checkedAt ?? new Date().toISOString());
-        setError(null);
+        const data = await pingAllMutation.mutateAsync();
         if (notify) {
+          const nextPorts = Array.isArray(data.ports) ? data.ports : [];
           const down = nextPorts.filter((p) => p.lastStatus === 'down').length;
           toast({
             tone: down > 0 ? 'warn' : 'success',
-            title: down > 0 ? `${down} service(s) offline` : 'All services online',
+            title:
+              down > 0 ? `${down} service(s) offline` : 'All services online',
             description: `Pinged ${nextPorts.length} service(s).`,
           });
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to ping services';
-        setError(msg);
-        if (notify) toast({ tone: 'danger', title: 'Ping failed', description: msg });
-      } finally {
-        setPingingAll(false);
+        if (notify) {
+          const msg =
+            err instanceof Error ? err.message : 'Unable to ping services';
+          toast({ tone: 'danger', title: 'Ping failed', description: msg });
+        }
       }
     },
-    [apiBase, toast],
+    [pingAllMutation, toast],
   );
 
   const pingOne = useCallback(
     async (id: string, notify = true) => {
-      setPingingIds((prev) => ({ ...prev, [id]: true }));
       try {
-        const updated = await pingOnePort(apiBase, id);
-        setPorts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-        setCheckedAt(updated.lastCheckedAt ?? new Date().toISOString());
-        setError(null);
+        const updated = await pingOneMutation.mutateAsync(id);
         if (notify) {
           const detail = [
             typeof updated.lastStatusCode === 'number'
               ? `HTTP ${updated.lastStatusCode}`
               : null,
             typeof updated.lastLatencyMs === 'number'
-              ? `${updated.lastLatencyMs} ms`
+              ? `${updated.lastLatencyMs}ms`
               : null,
           ]
             .filter(Boolean)
@@ -68,57 +129,44 @@ export function usePortsMonitor(apiBase: string, portsRefreshSec: number) {
           });
         }
       } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to ping service';
-        setError(msg);
         if (notify) {
+          const msg =
+            err instanceof Error ? err.message : 'Unable to ping service';
           toast({ tone: 'danger', title: 'Ping failed', description: msg });
         }
-      } finally {
-        setPingingIds((prev) => ({ ...prev, [id]: false }));
       }
     },
-    [apiBase, toast],
+    [pingOneMutation, toast],
   );
 
   const deletePort = useCallback(
     async (port: PortEntity) => {
       try {
-        await deletePortRequest(apiBase, port.id);
-        setPorts((prev) => prev.filter((p) => p.id !== port.id));
-        setError(null);
-        toast({ tone: 'info', title: 'Service removed', description: port.name });
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to remove service';
-        setError(msg);
-        toast({ tone: 'danger', title: 'Remove failed', description: msg });
+        await deleteMutation.mutateAsync(port);
+      } catch {
+        // handled in mutation onError
       }
     },
-    [apiBase, toast],
+    [deleteMutation],
   );
 
-  const upsertPort = useCallback((saved: PortEntity, isEdit: boolean) => {
-    setPorts((prev) =>
-      isEdit ? prev.map((p) => (p.id === saved.id ? saved : p)) : [...prev, saved],
-    );
-  }, []);
+  const upsertPort = useCallback(
+    (saved: PortEntity, isEdit: boolean) => {
+      queryClient.setQueryData<PortsResponse>(queryKey, (prev) => ({
+        ports: isEdit
+          ? (prev?.ports ?? []).map((p) => (p.id === saved.id ? saved : p))
+          : [...(prev?.ports ?? []), saved],
+        checkedAt: prev?.checkedAt ?? new Date().toISOString(),
+      }));
+    },
+    [queryClient, queryKey],
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchPorts(apiBase, controller.signal)
-      .then((data) => {
-        setPorts(Array.isArray(data.ports) ? data.ports : []);
-        setCheckedAt(data.checkedAt ?? new Date().toISOString());
-        setError(null);
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : 'Unable to reach API');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [apiBase]);
+  const ports = useMemo(
+    () => (Array.isArray(portsQuery.data?.ports) ? portsQuery.data.ports : []),
+    [portsQuery.data],
+  );
+  const checkedAt = portsQuery.data?.checkedAt ?? null;
 
   useEffect(() => {
     if (ports.length === 0 || portsRefreshSec <= 0) return;
@@ -142,12 +190,18 @@ export function usePortsMonitor(apiBase: string, portsRefreshSec: number) {
       })
     : null;
 
+  const loadError = portsQuery.error
+    ? portsQuery.error instanceof Error
+      ? portsQuery.error.message
+      : 'Unable to reach API'
+    : null;
+
   return {
     ports,
-    loading,
-    pingingAll,
+    loading: portsQuery.isLoading,
+    pingingAll: pingAllMutation.isPending,
     pingingIds,
-    error,
+    error: actionError ?? loadError,
     counts,
     checkedLabel,
     pingAll,

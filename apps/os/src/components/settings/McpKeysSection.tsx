@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ALL_MCP_KEY_SCOPES,
-  type McpKeyEntity,
   type McpKeyScope,
 } from '@super-os/contracts';
 import { Alert, Badge, Button, Card, InputField } from '@super-os/ui';
-import { createMcpKey, listMcpKeys, revokeMcpKey } from './mcpKeysApi';
+import { useMcpKeys } from './useMcpKeys';
 
 const SCOPE_DESCRIPTIONS: Record<McpKeyScope, string> = {
   'health:read': 'Read API status and active database driver (health_check).',
@@ -27,49 +26,14 @@ function formatTimestamp(iso: string | null): string {
 }
 
 export function McpKeysSection({ apiBase }: { apiBase: string }) {
-  const [keys, setKeys] = useState<McpKeyEntity[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { keys, loading, error, creating, revokingId, createKey, revokeKey } =
+    useMcpKeys(apiBase);
 
   const [label, setLabel] = useState('');
   const [scopes, setScopes] = useState<McpKeyScope[]>([...ALL_MCP_KEY_SCOPES]);
-  const [creating, setCreating] = useState(false);
-  const [revokingId, setRevokingId] = useState<string | null>(null);
 
   const [createdToken, setCreatedToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      setKeys(await listMcpKeys(apiBase));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load API keys.');
-    } finally {
-      setLoading(false);
-    }
-  }, [apiBase]);
-
-  useEffect(() => {
-    let active = true;
-    listMcpKeys(apiBase)
-      .then((list) => {
-        if (!active) return;
-        setKeys(list);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : 'Failed to load API keys.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [apiBase]);
 
   const toggleScope = (scope: McpKeyScope) => {
     setScopes((prev) =>
@@ -82,35 +46,21 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
     const trimmed = label.trim();
     if (!trimmed || scopes.length === 0) return;
 
-    setCreating(true);
-    setError(null);
     setCopied(false);
     try {
-      const res = await createMcpKey(apiBase, { label: trimmed, scopes });
+      const res = await createKey({ label: trimmed, scopes });
       setCreatedToken(res.token);
       setLabel('');
-      setKeys((prev) => [res.key, ...prev]);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to create API key.',
-      );
-    } finally {
-      setCreating(false);
+    } catch {
+      // handled by useMcpKeys
     }
   };
 
   const handleRevoke = async (id: string) => {
-    setRevokingId(id);
-    setError(null);
     try {
-      const updated = await revokeMcpKey(apiBase, id);
-      setKeys((prev) => prev.map((k) => (k.id === id ? updated : k)));
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to revoke API key.',
-      );
-    } finally {
-      setRevokingId(null);
+      await revokeKey(id);
+    } catch {
+      // handled by useMcpKeys
     }
   };
 

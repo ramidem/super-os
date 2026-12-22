@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { TaskAction, TaskEntity } from '@super-os/contracts';
+import { useMemo, useState } from 'react';
+import type { TaskAction } from '@super-os/contracts';
 import {
   Alert,
   Badge,
@@ -23,12 +23,7 @@ import {
   TASKS_TABS,
   type TasksTab,
 } from './taskFilters';
-import {
-  actOnTask,
-  createTask,
-  fetchBriefFocus,
-  fetchTasks,
-} from './tasksApi';
+import { useTasks } from './useTasks';
 
 const DEFAULT_API_BASE = (
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
@@ -39,52 +34,9 @@ export function TasksBoard() {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const [tab, setTab] = useState<TasksTab>('now');
-  const [tasks, setTasks] = useState<TaskEntity[]>([]);
-  const [focusItems, setFocusItems] = useState<string[]>([]);
   const [title, setTitle] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(
-    async (signal?: AbortSignal) => {
-      try {
-        const [list, focus] = await Promise.all([
-          fetchTasks(apiBase, 'all', signal),
-          fetchBriefFocus(apiBase, signal),
-        ]);
-        setTasks(list);
-        setFocusItems(focus);
-        setError(null);
-      } catch (err) {
-        if (signal?.aborted) return;
-        setError(err instanceof Error ? err.message : 'Unable to reach API');
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [apiBase],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([
-      fetchTasks(apiBase, 'all', controller.signal),
-      fetchBriefFocus(apiBase, controller.signal),
-    ])
-      .then(([list, focus]) => {
-        setTasks(list);
-        setFocusItems(focus);
-        setError(null);
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        setError(err instanceof Error ? err.message : 'Unable to reach API');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [apiBase]);
+  const { tasks, focusItems, loading, error, addTask, actTask } =
+    useTasks(apiBase);
 
   const visibleTasks = useMemo(
     () => filterTasksByTab(tasks, tab, focusItems),
@@ -96,9 +48,8 @@ export function TasksBoard() {
     const trimmed = title.trim();
     if (!trimmed) return;
     try {
-      await createTask(apiBase, { title: trimmed });
+      await addTask({ title: trimmed });
       setTitle('');
-      await load();
     } catch (err) {
       toast({
         tone: 'danger',
@@ -110,8 +61,7 @@ export function TasksBoard() {
 
   const handleAct = async (id: string, action: TaskAction) => {
     try {
-      await actOnTask(apiBase, id, action);
-      await load();
+      await actTask({ id, action });
     } catch (err) {
       toast({
         tone: 'danger',

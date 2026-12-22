@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { PortEntity } from '@super-os/contracts';
 import { useToast } from '@super-os/ui';
 import { validateName, validateUrl } from './AddPortSheet';
-import { savePortRequest } from './portsApi';
+import { savePortRequest } from '../../lib/api/ports';
 
 export function usePortForm({
   apiBase,
