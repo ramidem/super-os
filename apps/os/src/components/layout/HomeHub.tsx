@@ -9,6 +9,8 @@ import {
 } from '@super-os/ui';
 import { ACCENT_OPTIONS, useSettings, type AppId } from '../settings/SettingsProvider';
 
+const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+
 const APPS: Array<{
   id: AppId;
   href: string;
@@ -18,7 +20,7 @@ const APPS: Array<{
 }> = [
   {
     id: 'ports',
-    href: '/ports',
+    href: PORTS_URL,
     title: 'Super Ports',
     description:
       'URL pinger with live status, latency, and configurable interval.',
@@ -45,38 +47,43 @@ export function HomeHub() {
     <section className="design-grid-2" aria-label="Super OS modules">
       {APPS.map((app) => {
         const swatch = swatchFor(appAccents[app.id]);
-        return (
-          <Link key={app.href} href={app.href} className="hub-link">
-            <Card>
-              <div className="so-list-item" style={{ padding: 0, border: 0 }}>
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}
+        const card = (
+          <Card>
+            <div className="so-list-item" style={{ padding: 0, border: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span
+                  aria-hidden="true"
+                  className="hub-app-icon"
+                  style={{
+                    background: `color-mix(in srgb, ${swatch} 18%, transparent)`,
+                    color: swatch,
+                  }}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="hub-app-icon"
-                    style={{
-                      background: `color-mix(in srgb, ${swatch} 18%, transparent)`,
-                      color: swatch,
-                    }}
-                  >
-                    {app.icon}
-                  </span>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>
-                      {app.title}
-                    </div>
-                    <div
-                      className="so-secondary"
-                      style={{ fontSize: '0.86rem', marginTop: '0.15rem' }}
-                    >
-                      {app.description}
-                    </div>
+                  {app.icon}
+                </span>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: '1.02rem' }}>
+                    {app.title}
                   </div>
-                  <ChevronIcon size={18} />
+                  <div
+                    className="so-secondary"
+                    style={{ fontSize: '0.86rem', marginTop: '0.15rem' }}
+                  >
+                    {app.description}
+                  </div>
                 </div>
+                <ChevronIcon size={18} />
               </div>
-            </Card>
+            </div>
+          </Card>
+        );
+        return app.href.startsWith('http') ? (
+          <a key={app.href} href={app.href} className="hub-link">
+            {card}
+          </a>
+        ) : (
+          <Link key={app.href} href={app.href} className="hub-link">
+            {card}
           </Link>
         );
       })}

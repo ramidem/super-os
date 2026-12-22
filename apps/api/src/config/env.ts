@@ -20,7 +20,7 @@ export function loadEnv(): AppEnv {
     rawDriver === 'memory' ? 'memory' : 'firebase';
 
   const rawOrigins =
-    process.env.CORS_ORIGIN ?? 'http://localhost:3000';
+    process.env.CORS_ORIGIN ?? 'http://localhost:3000,http://localhost:3001';
   const corsOrigins = rawOrigins
     .split(',')
     .map((origin) => origin.trim())

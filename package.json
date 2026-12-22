@@ -7,14 +7,15 @@
     "build": "nx run-many -t build",
     "dev:api": "nx serve api",
     "dev:os": "nx dev os",
-    "typecheck": "nx run-many -t typecheck",
+    "dev:ports": "nx dev ports",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
     "graph": "nx graph",
-    "prepare": "husky",
-    "test": "node --test",
     "leak-check": "node scripts/leak-check.ts",
     "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "prepare": "husky",
+    "test": "node --test",
+    "typecheck": "nx run-many -t typecheck"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

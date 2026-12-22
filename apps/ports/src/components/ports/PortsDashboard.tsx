@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { PortEntity } from '@super-os/contracts';
-import { Button, PlusIcon } from '@super-os/ui';
+import { ActivityIcon, Button, PlusIcon } from '@super-os/ui';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
 import { AddPortSheet } from './AddPortSheet';
@@ -45,12 +45,15 @@ export function PortsDashboard() {
               onClick={() => setConfirmPingAll(true)}
               disabled={monitor.pingingAll || monitor.ports.length === 0}
               aria-busy={monitor.pingingAll}
+              aria-label="Ping all"
+              title="Ping all"
             >
-              {monitor.pingingAll ? 'Pinging…' : 'Ping all'}
+              <ActivityIcon size={15} />
+              {monitor.pingingAll ? 'Pinging…' : 'All'}
             </Button>
-            <Button variant="accent" onClick={form.openAdd}>
+            <Button variant="accent" onClick={form.openAdd} aria-label="Add URL" title="Add URL">
               <PlusIcon size={15} />
-              Add URL
+              Link
             </Button>
           </div>
         }

@@ -14,6 +14,8 @@ import { ThemeToggle } from './ThemeToggle';
 
 export type HeaderPageId = AppId | 'settings';
 
+const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001').replace(/\/$/, '');
+
 const HOME_ITEM: AppHeaderItem = {
   id: 'os',
   label: 'Super OS',
@@ -26,7 +28,7 @@ const APP_ITEMS: AppHeaderItem[] = [
   {
     id: 'ports',
     label: 'Super Ports',
-    href: '/ports',
+    href: PORTS_URL,
     description: 'URL pinger & uptime',
     icon: <ActivityIcon size={17} />,
   },
@@ -75,7 +77,11 @@ export function AppShellHeader({
       trailing={trailing}
       themeToggle={<ThemeToggle />}
       renderLink={(item, props) => (
-        <Link href={item.href} role="menuitem" {...props} />
+        item.href.startsWith('http') ? (
+          <a href={item.href} role="menuitem" {...props} />
+        ) : (
+          <Link href={item.href} role="menuitem" {...props} />
+        )
       )}
     />
   );

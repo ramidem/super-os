@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { PortEntity } from '@super-os/contracts';
 import {
+  ActivityIcon,
   ArrowUpIcon,
   Badge,
   Button,
@@ -130,6 +131,7 @@ export function PortCard({
                   onPing(port.id);
                 }}
               >
+                <ActivityIcon size={14} />
                 {pinging ? 'Pinging…' : 'Ping'}
               </button>
               <button
