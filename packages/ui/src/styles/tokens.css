@@ -1663,13 +1663,19 @@ details[open] > summary > .so-chevron {
     margin-inline-start: auto;
   }
 
-  .so-app-header-extras {
+  .so-app-header-center {
     order: 3;
+    flex-basis: 100%;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--so-line);
+  }
+
+  .so-app-header-extras {
+    order: 4;
     flex-basis: 100%;
     justify-content: center;
     margin-inline-start: 0;
-    padding-block-start: 0.6rem;
-    border-block-start: 1px solid var(--so-line);
+    padding-block-start: 0.4rem;
   }
 }
 
@@ -1714,8 +1720,13 @@ details[open] > summary > .so-chevron {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  justify-self: center;
-  gap: 0.4rem;
+  flex: 1 1 auto;
+  gap: 0.35rem;
+}
+
+.so-header-link[aria-current="page"] {
+  background: var(--so-field);
+  color: var(--so-text);
 }
 
 .so-header-link {
