@@ -7,7 +7,7 @@ import type { AppId } from '../settings/SettingsProvider';
 import { saveLastPage } from '../tasks/useTabNavigation';
 import { ThemeToggle } from './ThemeToggle';
 
-export type HeaderPageId = AppId | 'settings';
+export type HeaderPageId = AppId | 'settings' | 'reports';
 
 export const SUPER_OS_DROPDOWN_APPS = createSuperOsHeaderItems();
 
@@ -22,8 +22,9 @@ export function AppShellHeader({
 }) {
   const pathname = usePathname();
   const isTasks = currentId === 'tasks';
-  const isReports = pathname?.startsWith('/tasks/reports') ?? false;
-  const isReviews = pathname?.startsWith('/tasks/reviews') ?? false;
+  const isReviews =
+    (pathname?.startsWith('/reviews') || pathname?.startsWith('/past-reviews')) ??
+    false;
 
   return (
     <AppHeader
@@ -38,26 +39,18 @@ export function AppShellHeader({
             <Link
               href="/tasks"
               className="so-header-link"
-              aria-current={!isReports && !isReviews ? 'page' : undefined}
+              aria-current={!isReviews ? 'page' : undefined}
               onClick={() => saveLastPage('/tasks')}
             >
               Tasks
             </Link>
             <Link
-              href="/tasks/reviews"
+              href="/reviews"
               className="so-header-link"
               aria-current={isReviews ? 'page' : undefined}
-              onClick={() => saveLastPage('/tasks/reviews')}
+              onClick={() => saveLastPage('/reviews')}
             >
               Reviews
-            </Link>
-            <Link
-              href="/tasks/reports"
-              className="so-header-link"
-              aria-current={isReports ? 'page' : undefined}
-              onClick={() => saveLastPage('/tasks/reports')}
-            >
-              Reports
             </Link>
           </nav>
         ) : undefined

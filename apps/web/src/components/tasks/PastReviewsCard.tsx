@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import type { PutWeeklyReviewInput, WeeklyReviewEntity } from '@super-os/contracts';
@@ -37,7 +38,7 @@ export function ReviewsBoard() {
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const queryClient = useQueryClient();
   const currentWeek = getCurrentIsoWeek();
-  useRememberPage('/tasks/reviews');
+  useRememberPage('/past-reviews');
 
   const reviewsQuery = useQuery({
     queryKey: ['reviews', apiBase],
@@ -96,7 +97,7 @@ export function ReviewsBoard() {
         trailing={
           <Button
             variant="accent"
-            onClick={() => router.push('/tasks?tab=review')}
+            onClick={() => router.push('/reviews')}
             aria-label="New weekly review"
             title="New weekly review"
           >
@@ -115,7 +116,7 @@ export function ReviewsBoard() {
         <EmptyState
           icon={<SparklesIcon size={24} />}
           title="No weekly reviews yet"
-          description="Save your first weekly reflection from the Weekly Review tab."
+          description="Save your first weekly reflection from Reviews."
         />
       ) : (
         <div className="tasks-stack">
@@ -146,6 +147,15 @@ export function ReviewsBoard() {
 
                 {isOpen ? (
                   <div className="tasks-past-stack">
+                    <div className="tasks-row-top">
+                      <Link
+                        href={`/past-reviews/${encodeURIComponent(entry.id)}`}
+                        className="tasks-gtd-link so-secondary"
+                        style={{ fontSize: '0.82rem' }}
+                      >
+                        Open review
+                      </Link>
+                    </div>
                     {linked.length > 0 ? (
                       <div className="tasks-linked-section">
                         <button

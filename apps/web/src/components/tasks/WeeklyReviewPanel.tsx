@@ -28,6 +28,7 @@ const DEFAULT_API_BASE = (
 ).replace(/\/$/, '');
 
 export function WeeklyReviewPanel({
+  week,
   tasks,
   onDone,
   onMigrate,
@@ -35,6 +36,7 @@ export function WeeklyReviewPanel({
   onDrop,
   onReopen,
 }: {
+  week?: string;
   tasks: GtdTask[];
   onDone: (id: string) => void;
   onMigrate: (id: string) => void;
@@ -46,7 +48,7 @@ export function WeeklyReviewPanel({
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const queryClient = useQueryClient();
-  const currentWeek = getCurrentIsoWeek();
+  const currentWeek = week ?? getCurrentIsoWeek();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep] = useState<ReviewStepId | null>(null);
 
@@ -92,7 +94,7 @@ export function WeeklyReviewPanel({
             <Badge tone="accent">{currentWeek}</Badge>
           </div>
           <div className="tasks-meta-icon">
-            <Link href="/tasks/reviews" className="tasks-gtd-link so-secondary" style={{ fontSize: '0.82rem' }}>
+            <Link href="/past-reviews" className="tasks-gtd-link so-secondary" style={{ fontSize: '0.82rem' }}>
               Past reviews
             </Link>
             <Badge tone="muted">{doneCount}/{steps.length}</Badge>
