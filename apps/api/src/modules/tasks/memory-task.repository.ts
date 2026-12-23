@@ -45,6 +45,7 @@ export class MemoryTaskRepository
       moved: 0,
       migratedFrom: input.migratedFrom ?? null,
       completed: null,
+      completedAt: null,
       dropped: null,
       instructions: [],
       ...timestamps,

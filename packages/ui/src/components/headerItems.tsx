@@ -3,7 +3,6 @@ import {
   CheckIcon,
   LayoutGridIcon,
   SettingsIcon,
-  SparklesIcon,
 } from './Icons';
 
 export interface SuperOsHeaderItemsOptions {
@@ -20,7 +19,7 @@ export function createSuperOsHeaderItems(
       id: 'os',
       label: 'Super OS',
       href: '/',
-      description: 'Overview & apps',
+      description: 'Reports & overview',
       icon: <LayoutGridIcon size={17} />,
     },
     {
@@ -32,19 +31,12 @@ export function createSuperOsHeaderItems(
       separatorBefore: true,
     },
     {
-      id: 'design',
-      label: 'Super Design',
-      href: '/design',
-      description: 'Tokens & components',
-      icon: <SparklesIcon size={17} />,
-      separatorBefore: true,
-    },
-    {
       id: 'settings',
       label: 'Settings',
       href: '/settings',
-      description: 'Appearance, colors & API',
+      description: 'Appearance, design & API',
       icon: <SettingsIcon size={17} />,
+      separatorBefore: true,
     },
   ];
 }

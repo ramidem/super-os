@@ -115,6 +115,9 @@ export type { SkeletonProps } from './components/Skeleton';
 export { StatTile } from './components/StatTile';
 export type { StatTileProps } from './components/StatTile';
 
+export { InfoTip } from './components/InfoTip';
+export type { InfoTipProps } from './components/InfoTip';
+
 export { Toggle } from './components/Toggle';
 export type { ToggleProps } from './components/Toggle';
 

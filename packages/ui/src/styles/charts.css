@@ -53,15 +53,19 @@
 
 .so-donut-wrap {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
   align-items: center;
 }
 
 @media (max-width: 520px) {
-  .so-donut-wrap {
-    grid-template-columns: 1fr;
-    justify-items: center;
+  .so-donut-frame {
+    width: 112px !important;
+    height: 112px !important;
+  }
+
+  .so-donut-val {
+    font-size: 1.05rem;
   }
 }
 
@@ -69,6 +73,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  order: 2;
 }
 
 .so-donut-svg {
@@ -102,6 +107,8 @@
   display: grid;
   gap: 0.5rem;
   width: 100%;
+  min-width: 0;
+  order: 1;
 }
 
 .so-donut-legend-row {

@@ -143,7 +143,21 @@ export class TasksService {
   }
 
   async update(id: string, input: UpdateTaskInput): Promise<TaskEntity> {
-    const updated = await this.tasks.update(id, input);
+    const patch: UpdateTaskInput = { ...input };
+    if (input.status !== undefined) {
+      const existing = await this.findById(id);
+      if (input.status === 'done' && existing.status !== 'done') {
+        if (patch.completed === undefined) patch.completed = todayIso();
+        if (patch.completedAt === undefined) {
+          patch.completedAt = new Date().toISOString();
+        }
+        if (patch.dropped === undefined) patch.dropped = null;
+      } else if (input.status !== 'done' && existing.status === 'done') {
+        if (patch.completed === undefined) patch.completed = null;
+        if (patch.completedAt === undefined) patch.completedAt = null;
+      }
+    }
+    const updated = await this.tasks.update(id, patch);
     if (!updated) throw new NotFoundException(`Task ${id} not found`);
     return updated;
   }
@@ -156,10 +170,12 @@ export class TasksService {
     if (action === 'done' && task.status !== 'done') {
       patch.status = 'done';
       patch.completed = today;
+      patch.completedAt = new Date().toISOString();
       patch.dropped = null;
     } else if (action === 'drop' && task.status !== 'dropped') {
       patch.status = 'dropped';
       patch.completed = null;
+      patch.completedAt = null;
       patch.dropped = today;
     } else if (action === 'skip' && task.skipped !== today) {
       patch.skipped = today;
@@ -169,6 +185,7 @@ export class TasksService {
     } else if (action === 'reopen') {
       patch.status = 'open';
       patch.completed = null;
+      patch.completedAt = null;
       patch.dropped = null;
       if (task.skipped === today) {
         patch.skipped = null;

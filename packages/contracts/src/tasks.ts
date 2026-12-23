@@ -73,6 +73,7 @@ export interface TaskEntity extends BaseEntity {
   moved?: number;
   migratedFrom?: string | null;
   completed?: string | null;
+  completedAt?: string | null;
   dropped?: string | null;
   instructions?: TaskInstruction[];
 }
@@ -128,6 +129,7 @@ export interface UpdateTaskInput {
   moved?: number;
   migratedFrom?: string | null;
   completed?: string | null;
+  completedAt?: string | null;
   dropped?: string | null;
   instructions?: TaskInstruction[];
 }

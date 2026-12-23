@@ -69,6 +69,8 @@ export class FirestoreTaskRepository
       migratedFrom:
         typeof data.migratedFrom === 'string' ? data.migratedFrom : null,
       completed: typeof data.completed === 'string' ? data.completed : null,
+      completedAt:
+        typeof data.completedAt === 'string' ? data.completedAt : null,
       dropped: typeof data.dropped === 'string' ? data.dropped : null,
       instructions: Array.isArray(data.instructions)
         ? (data.instructions as TaskInstruction[])
@@ -104,6 +106,7 @@ export class FirestoreTaskRepository
       moved: 0,
       migratedFrom: input.migratedFrom ?? null,
       completed: null,
+      completedAt: null,
       dropped: null,
       instructions: [] as TaskInstruction[],
     };

@@ -1,23 +1,27 @@
 /* Grouped Borderless Card */
 .so-card {
+  position: relative;
   background: var(--so-card);
   border-radius: var(--so-radius-card);
   padding: 1rem 1.05rem;
 }
 
 .so-card-compact {
+  position: relative;
   background: var(--so-card);
   border-radius: var(--so-radius-card-compact);
   padding: 0.8rem 0.9rem;
 }
 
 .so-card-flush {
+  position: relative;
   background: var(--so-card);
   border-radius: var(--so-radius-card);
   overflow: clip;
 }
 
 .so-card-flush-compact {
+  position: relative;
   background: var(--so-card);
   border-radius: var(--so-radius-card-compact);
   overflow: clip;
@@ -627,6 +631,7 @@ details[open] > summary > .so-chevron {
 
 /* StatTile */
 .so-stat-tile {
+  position: relative;
   display: grid;
   gap: 0.35rem;
   background: var(--so-card);
@@ -639,6 +644,60 @@ details[open] > summary > .so-chevron {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+}
+
+.so-stat-tile-top.has-info {
+  padding-right: 1.5rem;
+}
+
+/* InfoTip */
+.so-info-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.so-info-wrap.is-corner {
+  position: absolute;
+  top: 0.72rem;
+  right: 0.72rem;
+  z-index: 2;
+}
+
+.so-info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--so-text-secondary);
+  cursor: pointer;
+  transition: color var(--so-duration-fast) var(--so-ease),
+    background-color var(--so-duration-fast) var(--so-ease);
+}
+
+.so-info-btn:hover,
+.so-info-btn[aria-expanded='true'] {
+  color: var(--so-text);
+  background: var(--so-field);
+}
+
+.so-info-popover {
+  position: fixed;
+  z-index: 60;
+  width: min(16rem, calc(100vw - 1.5rem));
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--so-radius-card-compact);
+  background: var(--so-card-elevated, var(--so-card));
+  border: 1px solid var(--so-line);
+  box-shadow: var(--so-shadow-card, 0 8px 24px rgb(0 0 0 / 0.16));
+  color: var(--so-text);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
 }
 
 /* Progress Bar */

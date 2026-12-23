@@ -4,6 +4,7 @@ import { AppShellHeader } from '../layout/AppShellHeader';
 import { AccountSection } from './AccountSection';
 import { AppearanceSection } from './AppearanceSection';
 import { ConnectionSettingsSection } from './ConnectionSettingsSection';
+import { DesignLinkSection } from './DesignLinkSection';
 import { McpKeysSection } from './McpKeysSection';
 import { useSettings } from './SettingsProvider';
 
@@ -23,6 +24,7 @@ export function SettingsPage() {
 
       <div className="settings-stack">
         <AppearanceSection />
+        <DesignLinkSection />
         <ConnectionSettingsSection />
         <McpKeysSection apiBase={resolvedApiBase} />
         <AccountSection />

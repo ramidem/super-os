@@ -4,7 +4,7 @@
 
 ### Task Details, Edit, Notes & Skipped (`apps/tasks`)
 - [x] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `note` (single field replacing `details`/`why`/context), clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
-- [ ] **Task edit sheet (`EditTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
+- [x] **Task edit sheet (`AddTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
 - [ ] **Task notes & instruction thread (`GtdTaskRow.tsx` + `lib/api/tasks.ts`):** Add `Note` input (`POST /api/tasks/:id/note`), `waiting` / `replied` badge, and inline `↳ reply` list inside `Details`.
 - [ ] **Skipped tasks (`TasksBoard.tsx` + `gtdFilters.ts`):** Add `Skip` action (`POST /api/tasks/:id/skip`) on open tasks and a `Skipped` group/filter (`skipped === today`) with `Reopen`.
 
@@ -17,13 +17,19 @@
 
 ## Do Soon — Daily Loop & Phone Deploy
 
-### Projects (`apps/tasks`)
-- [ ] **Dedicated project view & progress:** Support project detail cards/pages, creating sub-items directly under a project, and progress counts (`done / total` sub-items).
-- [ ] **Re-parenting (1-level max):** Allow assigning or changing `parentId` from `EditTaskSheet` to move tasks into or out of a project, enforcing 1 level of nesting (only root tasks can have sub-items).
+### Collections (`apps/web`)
+- [ ] **Smart collections & folder view:** A collection works like a smart folder/playlist — it can hold direct items (`folder: 'Collections'` or `parentId`) AND/OR saved filter rules (`tags`, `folder`, `priority`, `flagged`, `owner`, `due` window) so tasks appear automatically without moving them out of `Today`/`Next`/`Waiting`.
+- [ ] **Collection detail & progress:** Support collection detail cards/pages, creating sub-items directly under a collection, and progress counts (`done / total` items).
+- [ ] **Re-parenting (1-level max):** Allow assigning or changing `parentId` from `AddTaskSheet` (edit mode) to move tasks into or out of a collection, enforcing 1 level of nesting (only root tasks can have sub-items).
 
-### Reports (`apps/tasks/src/components/reports/ReportsView.tsx`)
+### Reports & Task Tracking (`apps/web/src/components/reports/ReportsView.tsx`, Hub `/`)
 - [x] **Stuck tasks & migration health:** Fetch tasks in `ReportsView`, show stuck alert (`moved >= 3`), total moved, overdue open, on-time rate, and `Done`/`Migrated`/`Dropped` ratio.
-- [ ] **Daily counts form:** Add a compact form wired to `PATCH /api/days/{YYYY-MM-DD}` for `applications`, `outreach`, `followups`, `freelance_outreach`, `dsa_min`, `money_actions`, `responses`, `interviews`, `offers`, `income_php`, and `note`.
+- [x] **Group 1 — Schema & API (`packages/contracts`, `apps/api`):** Add `completedAt` timestamp on `done` transitions (preserved across later edits) so completion trends and cycle time stay accurate.
+- [x] **Group 2 — Task Health & Bottleneck Charts (`ReportsView` + `@super-os/ui`):**
+  - `ActivityRings` hero (done rate, on-time rate, today's progress).
+  - `DonutChart` pair: task outcomes (`Done`/`Migrated`/`Dropped` + intentional drop rate) and open tasks by GTD folder (`Inbox`, `Today`, `Next`, `Waiting`, `Collections`, `Someday`).
+  - `BarChart`: 7-day net flow (created vs. completed) + median cycle time by priority (`P0/P1` vs. `P2–P4`).
+- [x] **Group 3 — Actionable Triage & Stalled Alerts (`ReportsView`):** List clickable/triageable overdue open tasks, `moved >= 3` stuck tasks, stale `Waiting` items (> 7 days), and stalled `Collections` (0 open sub-items).
 
 ### PWA, Ops & Cloud Run
 - [ ] **PWA support (`apps/tasks`):** Add `manifest.json`, icons (`180`, `192`, `512`), service worker (`sw.js`), offline shell, and no-zoom viewport settings.

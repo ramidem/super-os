@@ -77,10 +77,15 @@ describe('TasksService', () => {
     const done = await service.act(task.id, 'done');
     expect(done.status).toBe('done');
     expect(done.completed).toBeTruthy();
+    expect(done.completedAt).toBeTruthy();
+
+    const editedDone = await service.update(task.id, { title: 'Ship API v2' });
+    expect(editedDone.completedAt).toBe(done.completedAt);
 
     const dropped = await service.act(task.id, 'drop');
     expect(dropped.status).toBe('dropped');
     expect(dropped.completed).toBeNull();
+    expect(dropped.completedAt).toBeNull();
     expect(dropped.dropped).toBeTruthy();
 
     const note = await service.addNote(task.id, {

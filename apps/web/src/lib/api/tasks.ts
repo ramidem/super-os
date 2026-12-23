@@ -2,7 +2,6 @@ import { apiFetchJson } from '@super-os/ui';
 import type {
   BriefResponse,
   CreateTaskInput,
-  MetricsResponse,
   MigrateTaskInput,
   PutWeeklyReviewInput,
   TaskAction,
@@ -24,17 +23,6 @@ export function toFriendlyApiError(err: unknown, action: string): string {
     return `Please sign in to ${action.toLowerCase()}.`;
   }
   return `Couldn't ${action.toLowerCase()}. Please try again.`;
-}
-
-export function fetchMetrics(
-  apiBase: string,
-  signal?: AbortSignal,
-): Promise<MetricsResponse> {
-  return apiFetchJson<MetricsResponse>(
-    `${apiBase}/metrics`,
-    { signal, cache: 'no-store' },
-    'tasks',
-  );
 }
 
 export async function fetchBrief(

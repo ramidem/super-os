@@ -1,11 +1,5 @@
-import { AppShellHeader } from '../components/layout/AppShellHeader';
-import { HomeHub } from '../components/layout/HomeHub';
+import { ReportsView } from '../components/reports/ReportsView';
 
 export default function HomePage() {
-  return (
-    <main className="so-main">
-      <AppShellHeader currentId="os" statusPill="2 apps" />
-      <HomeHub />
-    </main>
-  );
+  return <ReportsView currentId="os" />;
 }
