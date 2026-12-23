@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   ActivityIcon,
   Alert,
@@ -8,9 +8,12 @@ import {
   EmptyState,
   Skeleton,
   StatTile,
+  useToast,
 } from '@super-os/ui';
+import { toFriendlyApiError } from '../../lib/api/tasks';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
+import { GtdTabsBar } from '../tasks/GtdTabsBar';
 import { computeMetricsSummary } from './metricsUtils';
 import { useMetrics } from './useMetrics';
 
@@ -19,9 +22,19 @@ const DEFAULT_API_BASE = (
 ).replace(/\/$/, '');
 
 export function ReportsView() {
+  const { toast } = useToast();
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const { metrics, loading, error } = useMetrics(apiBase);
+
+  useEffect(() => {
+    if (!error) return;
+    toast({
+      tone: 'danger',
+      title: 'Unable to load reports',
+      description: toFriendlyApiError(new Error(error), 'load reports'),
+    });
+  }, [error, toast]);
 
   const summary = useMemo(() => computeMetricsSummary(metrics), [metrics]);
 
@@ -32,11 +45,7 @@ export function ReportsView() {
         statusPill={summary.day ? `Day ${summary.day}` : 'Numbers'}
       />
 
-      {error ? (
-        <Alert tone="danger" role="alert">
-          {error}
-        </Alert>
-      ) : null}
+      <GtdTabsBar />
 
       {loading ? (
         <div className="tasks-stack" aria-busy="true">

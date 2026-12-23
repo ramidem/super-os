@@ -43,6 +43,21 @@
   justify-content: safe center;
   margin-bottom: 1rem;
   overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tasks-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tasks-tabs .so-nav-pills {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.tasks-tabs .so-nav-pills button {
+  flex-shrink: 0;
 }
 
 .brief-card {

@@ -13,6 +13,18 @@ export type GtdTab =
   | 'archive'
   | 'review';
 
+export const VALID_GTD_TABS = new Set<GtdTab>([
+  'inbox',
+  'today',
+  'next',
+  'scheduled',
+  'waiting',
+  'projects',
+  'someday',
+  'archive',
+  'review',
+]);
+
 export function getCurrentIsoWeek(date: Date = new Date()): string {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   const day = d.getUTCDay() || 7;

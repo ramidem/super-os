@@ -1,17 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PutWeeklyReviewInput, WeeklyReviewEntity } from '@super-os/contracts';
 import {
-  Alert,
   Badge,
   Button,
   Card,
   ChevronIcon,
   EmptyState,
   PlusIcon,
-  SegmentedNav,
   Skeleton,
   SparklesIcon,
   useMutation,
@@ -19,11 +17,12 @@ import {
   useQueryClient,
   useToast,
 } from '@super-os/ui';
-import { fetchReviews, saveReview } from '../../lib/api/tasks';
+import { fetchReviews, saveReview, toFriendlyApiError } from '../../lib/api/tasks';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
+import { GtdTabsBar } from './GtdTabsBar';
 import { GtdTaskRow } from './GtdTaskRow';
-import { buildGtdTabs, getCurrentIsoWeek, getInboxCount, type GtdTab } from './gtdFilters';
+import { getCurrentIsoWeek } from './gtdFilters';
 import { ReflectionForm, type ReflectionValues } from './ReflectionForm';
 import type { GtdTask } from './staticTasks';
 import { useTasks } from './useTasks';
@@ -46,6 +45,15 @@ export function ReviewsBoard() {
     queryFn: ({ signal }) => fetchReviews(apiBase, signal),
   });
   const reviews: WeeklyReviewEntity[] = reviewsQuery.data ?? [];
+
+  useEffect(() => {
+    if (!reviewsQuery.error) return;
+    toast({
+      tone: 'danger',
+      title: 'Unable to load reviews',
+      description: toFriendlyApiError(reviewsQuery.error, 'load weekly reviews'),
+    });
+  }, [reviewsQuery.error, toast]);
 
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({
     [currentWeek]: true,
@@ -81,13 +89,6 @@ export function ReviewsBoard() {
     }
   };
 
-  const inboxCount = getInboxCount(tasks as GtdTask[]);
-  const tabs = buildGtdTabs().map((item) =>
-    item.value === 'inbox' && inboxCount > 0
-      ? { ...item, badge: <span className="tasks-tab-count">{inboxCount}</span> }
-      : item,
-  );
-
   return (
     <main className="so-main">
       <AppShellHeader
@@ -106,22 +107,7 @@ export function ReviewsBoard() {
         }
       />
 
-      <div className="tasks-tabs">
-        <SegmentedNav
-          options={tabs}
-          value={'' as GtdTab}
-          onChange={(nextTab) => router.push(`/?tab=${nextTab}`)}
-          ariaLabel="GTD views"
-        />
-      </div>
-
-      {reviewsQuery.error ? (
-        <Alert tone="danger" role="alert">
-          {reviewsQuery.error instanceof Error
-            ? reviewsQuery.error.message
-            : 'Unable to load reviews'}
-        </Alert>
-      ) : null}
+      <GtdTabsBar tasks={tasks as GtdTask[]} />
 
       {reviewsQuery.isLoading ? (
         <div className="tasks-stack" aria-busy="true">
