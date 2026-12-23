@@ -6,8 +6,7 @@
   "scripts": {
     "build": "nx run-many -t build",
     "dev:api": "nx serve api",
-    "dev:os": "nx dev os",
-    "dev:ports": "nx dev ports",
+    "dev:web": "nx dev web",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "graph": "nx graph",
@@ -15,8 +14,7 @@
     "lint": "eslint .",
     "prepare": "husky",
     "test": "node --test",
-    "typecheck": "nx run-many -t typecheck",
-    "dev:tasks": "nx dev tasks"
+    "typecheck": "nx run-many -t typecheck"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

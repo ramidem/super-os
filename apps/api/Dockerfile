@@ -10,9 +10,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml nx.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/ui/package.json packages/ui/
 COPY apps/api/package.json apps/api/
-COPY apps/os/package.json apps/os/
-COPY apps/ports/package.json apps/ports/
-COPY apps/tasks/package.json apps/tasks/
+COPY apps/web/package.json apps/web/
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS builder
