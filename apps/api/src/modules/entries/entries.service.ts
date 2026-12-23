@@ -12,6 +12,7 @@ import type {
   TaskRecurrenceRule,
   UpdateEntryInput,
 } from "@super-os/contracts";
+import { TASK_TITLE_MAX } from "@super-os/contracts";
 import { ENTRY_REPOSITORY } from "../../database/tokens";
 import type { EntryRepository } from "./entry.repository";
 
@@ -22,6 +23,14 @@ const PRIORITY_RANK: Record<EntryPriority, number> = {
   P3: 3,
   P4: 4,
 };
+
+function assertTitleLength(type: EntryType, title: string): void {
+  if (type === "task" && title.length > TASK_TITLE_MAX) {
+    throw new BadRequestException(
+      `Task title is limited to ${TASK_TITLE_MAX} characters. Put the rest in a note.`,
+    );
+  }
+}
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -108,6 +117,7 @@ export class EntriesService {
     const title = input.title?.trim();
     if (!title) throw new BadRequestException("Entry title is required");
     const type: EntryType = input.type ?? "task";
+    assertTitleLength(type, title);
     await this.validateParent(userId, type, input.parentId);
     return this.entries.create({
       ...input,
@@ -123,6 +133,11 @@ export class EntriesService {
     const nextType = input.type ?? existing.type;
     if (input.parentId !== undefined) {
       await this.validateParent(userId, nextType, input.parentId, id);
+    }
+
+    // Longer legacy titles stay editable as long as they do not grow.
+    if (input.title !== undefined && input.title.length > existing.title.length) {
+      assertTitleLength(nextType, input.title);
     }
 
     const patch: UpdateEntryInput = { ...input };

@@ -29,6 +29,20 @@ describe("EntriesService", () => {
     expect(await service.findAll("other-user")).toHaveLength(0);
   });
 
+  it("limits new task titles but lets longer legacy titles shrink", async () => {
+    const repo = new MemoryEntryRepository();
+    const service = new EntriesService(repo);
+    const long = "x".repeat(161);
+    const legacy = await repo.create({ userId: "owner", type: "task", title: long });
+
+    await expect(service.create({ title: long })).rejects.toThrow(BadRequestException);
+    await expect(service.create({ type: "note", title: long })).resolves.toBeTruthy();
+    await expect(service.update(legacy.id, { title: long + "x" })).rejects.toThrow(
+      BadRequestException,
+    );
+    await expect(service.update(legacy.id, { title: long.slice(1) })).resolves.toBeTruthy();
+  });
+
   it("rejects nesting an event under a parent and cross-user parentId", async () => {
     const service = new EntriesService(new MemoryEntryRepository());
     const parent = await service.create({ title: "Root" }, "user-a");

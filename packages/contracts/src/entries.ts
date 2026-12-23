@@ -204,3 +204,5 @@ export interface ReminderWebhookPayload {
   alarms?: TaskAlarm[];
   url?: string | null;
 }
+
+export const TASK_TITLE_MAX = 160;
