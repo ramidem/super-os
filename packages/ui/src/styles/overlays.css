@@ -236,6 +236,22 @@
   transform: rotate(0deg);
 }
 
+.so-toast-action {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.6rem;
+  background: var(--so-field);
+  color: var(--so-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.so-toast-action:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 1px;
+}
+
 .so-toast-toggle,
 .so-toast-close {
   flex: none;

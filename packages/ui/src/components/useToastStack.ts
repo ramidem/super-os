@@ -134,13 +134,14 @@ export function useToastStack() {
       title: input.title,
       description: input.description,
       duration,
+      action: input.action,
     };
 
     setItems((prev) => [...prev.slice(-4), nextItem]);
 
     if (typeof document !== "undefined") {
       const message = input.description ? `${input.title}. ${input.description}` : input.title;
-      announceMessage(liveRef, message);
+      announceMessage(liveRef, input.action ? `${message}. Actions available` : message);
     }
 
     return id;

@@ -18,6 +18,7 @@ export interface ToastInput {
   tone?: ToastTone;
   title: string;
   description?: string;
+  action?: { label: string; onClick: () => void };
   /** Milliseconds before auto-dismiss. Use 0 for persistent. Defaults to 0 for danger, 5000 otherwise. */
   duration?: number;
 }
@@ -90,6 +91,18 @@ export function ToastCard({
         </span>
         <span className="so-toast-title">{item.title}</span>
         <div className="so-toast-actions">
+          {item.action ? (
+            <button
+              type="button"
+              className="so-toast-action"
+              onClick={() => {
+                item.action?.onClick();
+                onDismiss(item.id, true);
+              }}
+            >
+              {item.action.label}
+            </button>
+          ) : null}
           {hasDetails ? (
             <button
               type="button"
