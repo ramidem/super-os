@@ -24,7 +24,7 @@ export function SettingsPage() {
 
       <div className="settings-stack">
         <AppearanceSection />
-        <DesignLinkSection />
+        {process.env.NODE_ENV !== "production" && <DesignLinkSection />}
         <ConnectionSettingsSection />
         <McpKeysSection apiBase={resolvedApiBase} />
         <AccountSection />

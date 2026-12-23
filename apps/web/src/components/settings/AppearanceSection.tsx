@@ -18,7 +18,9 @@ const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
 
 const APP_META: Array<{ id: AppId; label: string; icon: React.ReactNode }> = [
   { id: "web", label: "Super OS", icon: <LayoutGridIcon size={16} /> },
-  { id: "design", label: "Super Design", icon: <SparklesIcon size={16} /> },
+  ...(process.env.NODE_ENV === "production"
+    ? []
+    : [{ id: "design" as const, label: "Super Design", icon: <SparklesIcon size={16} /> }]),
 ];
 
 export function AppearanceSection() {

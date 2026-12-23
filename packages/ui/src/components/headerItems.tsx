@@ -30,7 +30,7 @@ export function createSuperOsHeaderItems(
       id: "settings",
       label: "Settings",
       href: "/settings",
-      description: "Appearance, design & API",
+      description: "Appearance & API",
       icon: <SettingsIcon size={17} />,
       separatorBefore: true,
     },
