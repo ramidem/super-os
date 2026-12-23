@@ -1,0 +1,227 @@
+.tasks-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tasks-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.tasks-row-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.tasks-gtd-card {
+  padding: 0.85rem 1rem;
+}
+
+.tasks-gtd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.tasks-gtd-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.tasks-check-btn {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--so-line);
+  background: transparent;
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 0.08rem;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.tasks-check-btn:hover {
+  border-color: var(--so-exercise);
+  color: var(--so-exercise);
+  background: var(--so-exercise-wash);
+}
+
+.tasks-check-done {
+  border-color: var(--so-exercise);
+  background: var(--so-exercise-wash);
+  color: var(--so-exercise);
+}
+
+.tasks-signifier {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  width: 0.9rem;
+  text-align: center;
+  flex-shrink: 0;
+  margin-top: 0.08rem;
+}
+
+.tasks-gtd-body {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.tasks-gtd-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  line-height: 1.35;
+}
+
+.tasks-done-title {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.tasks-gtd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.tasks-gtd-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.tasks-gtd-overdue {
+  border-color: color-mix(in srgb, var(--so-danger, #dc2626) 45%, transparent);
+  background: color-mix(in srgb, var(--so-danger, #dc2626) 6%, transparent);
+}
+
+.tasks-due-overdue {
+  color: var(--so-danger, #dc2626);
+  font-weight: 600;
+}
+
+.tasks-gtd-details {
+  margin-top: 0.15rem;
+}
+
+.tasks-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  color: var(--so-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tasks-details-toggle:hover {
+  color: var(--so-text-primary);
+}
+
+.tasks-details-body {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.35rem;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--so-line);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.tasks-details-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tasks-meta-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.tasks-gtd-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.tasks-icon-circle-btn {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tasks-btn-migrate {
+  background: var(--so-stand-wash) !important;
+  color: var(--so-stand-text, #007a74) !important;
+}
+
+.tasks-btn-schedule {
+  background: var(--so-purple-wash) !important;
+  color: var(--so-purple-text, #7b2cbf) !important;
+}
+
+.tasks-btn-drop {
+  background: var(--so-move-wash) !important;
+  color: var(--so-move-text) !important;
+}
+
+.tasks-count-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--so-line);
+  background: var(--so-field);
+  color: var(--so-text-secondary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.tasks-tag-badge {
+  background: transparent !important;
+  border: 1px solid var(--so-accent);
+  color: var(--so-accent) !important;
+}
+
+.tasks-flat-list {
+  display: grid;
+}
+
+.tasks-gtd-flat {
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--so-line);
+}
+
+.tasks-gtd-flat:first-child {
+  border-top: 0;
+  padding-top: 0.25rem;
+}

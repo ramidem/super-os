@@ -3,8 +3,8 @@
 ## Do Now — Core Usability & Bot Parity
 
 ### Task Details, Edit, Notes & Skipped (`apps/tasks`)
-- [ ] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `details`, `why`, `note`, clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
-- [ ] **Task edit sheet (`EditTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `details` via `PATCH /api/tasks/:id`.
+- [x] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `note` (single field replacing `details`/`why`/context), clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
+- [ ] **Task edit sheet (`EditTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
 - [ ] **Task notes & instruction thread (`GtdTaskRow.tsx` + `lib/api/tasks.ts`):** Add `Note` input (`POST /api/tasks/:id/note`), `waiting` / `replied` badge, and inline `↳ reply` list inside `Details`.
 - [ ] **Skipped tasks (`TasksBoard.tsx` + `gtdFilters.ts`):** Add `Skip` action (`POST /api/tasks/:id/skip`) on open tasks and a `Skipped` group/filter (`skipped === today`) with `Reopen`.
 

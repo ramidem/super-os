@@ -1,0 +1,106 @@
+.tasks-stack {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.tasks-sheet-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.tasks-sheet-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.65rem;
+}
+
+.tasks-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.tasks-tabs {
+  display: flex;
+  justify-content: safe center;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tasks-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tasks-tabs .so-nav-pills {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.tasks-tabs .so-nav-pills button {
+  flex-shrink: 0;
+}
+
+.tasks-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.35rem;
+  margin-left: 0.35rem;
+  border-radius: 999px;
+  background: var(--so-accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tasks-capture {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tasks-capture-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tasks-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.tasks-filter-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tasks-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 1.25rem;
+  font-size: 0.78rem;
+}
+
+.tasks-legend-circle {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--so-line);
+  background: var(--so-field);
+  color: var(--so-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
