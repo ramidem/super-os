@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { UpdateTaskInput } from '@super-os/contracts';
 import { useToast } from '@super-os/ui';
 import { toFriendlyApiError } from '../../lib/api/tasks';
 import type { AddGtdTaskInput } from './AddTaskSheet';
@@ -40,6 +41,8 @@ export function useTaskBoardActions(apiBase: string) {
     onDone: (id: string) => run(() => actTask({ id, action: 'done' }), 'mark task done'),
     onDrop: (id: string) => run(() => actTask({ id, action: 'drop' }), 'drop task'),
     onReopen: (id: string) => run(() => actTask({ id, action: 'reopen' }), 'reopen task'),
+    onUpdate: (id: string, input: UpdateTaskInput) =>
+      run(() => updateTask({ id, input }), 'update task'),
     onMigrate: (id: string) =>
       run(async () => {
         await migrateTask({ id });

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Button, EmptyState, PlusIcon, Skeleton, SparklesIcon } from '@super-os/ui';
+import type { GtdTask } from './staticTasks';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
 import { AddTaskSheet } from './AddTaskSheet';
@@ -16,7 +17,6 @@ import {
 import { TasksLegend } from './TasksLegend';
 import { usePersistedGtdTab } from './useTabNavigation';
 import { useTaskBoardActions } from './useTaskBoardActions';
-import { WeeklyReviewPanel } from './WeeklyReviewPanel';
 
 const DEFAULT_API_BASE = (
   process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
@@ -25,12 +25,13 @@ const DEFAULT_API_BASE = (
 export function TasksBoard() {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
-  const { tasks, loading, onAdd, onDone, onMigrate, onSchedule, onDrop, onReopen } =
+  const { tasks, loading, onAdd, onDone, onMigrate, onSchedule, onDrop, onReopen, onUpdate } =
     useTaskBoardActions(apiBase);
 
   const { tab, setTab } = usePersistedGtdTab(true);
   const [contextFilter, setContextFilter] = useState<string>('all');
   const [addOpen, setAddOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<GtdTask | null>(null);
 
   const contextTags = useMemo(() => extractContextTags(tasks), [tasks]);
   const visibleTasks = useMemo(
@@ -53,7 +54,7 @@ export function TasksBoard() {
     <main className="so-main">
       <AppShellHeader
         currentId="tasks"
-        statusPill={tab === 'review' ? 'weekly review' : `${visibleTasks.length} ${tab}`}
+        statusPill={`${visibleTasks.length} ${tab}`}
         trailing={
           <Button variant="accent" onClick={() => setAddOpen(true)} aria-label="Add task" title="Add task">
             <PlusIcon size={15} />
@@ -64,24 +65,13 @@ export function TasksBoard() {
 
       <GtdTabsBar value={tab} tasks={tasks} onChange={setTab} />
 
-      {tab !== 'review' ? (
-        <ContextFilterBar tags={contextTags} value={contextFilter} onChange={setContextFilter} />
-      ) : null}
+      <ContextFilterBar tags={contextTags} value={contextFilter} onChange={setContextFilter} />
 
       {loading ? (
         <div className="tasks-stack" aria-busy="true">
           <Skeleton height={64} />
           <Skeleton height={64} />
         </div>
-      ) : tab === 'review' ? (
-        <WeeklyReviewPanel
-          tasks={tasks}
-          onDone={onDone}
-          onMigrate={onMigrate}
-          onSchedule={onSchedule}
-          onDrop={onDrop}
-          onReopen={onReopen}
-        />
       ) : visibleTasks.length === 0 ? (
         <EmptyState icon={<SparklesIcon size={24} />} title={emptyCopy.title} description={emptyCopy.description} />
       ) : (
@@ -96,6 +86,8 @@ export function TasksBoard() {
               onSchedule={onSchedule}
               onDrop={onDrop}
               onReopen={onReopen}
+              onUpdate={onUpdate}
+              onEdit={setEditingTask}
             />
           ))}
         </div>
@@ -104,6 +96,13 @@ export function TasksBoard() {
       <TasksLegend />
 
       <AddTaskSheet open={addOpen} onClose={() => setAddOpen(false)} onAdd={onAdd} />
+      <AddTaskSheet
+        open={Boolean(editingTask)}
+        task={editingTask}
+        onClose={() => setEditingTask(null)}
+        onAdd={onAdd}
+        onSave={onUpdate}
+      />
     </main>
   );
 }

@@ -8,10 +8,9 @@ export type GtdTab =
   | 'next'
   | 'scheduled'
   | 'waiting'
-  | 'projects'
+  | 'collections'
   | 'someday'
-  | 'archive'
-  | 'review';
+  | 'archive';
 
 export const VALID_GTD_TABS = new Set<GtdTab>([
   'inbox',
@@ -19,10 +18,9 @@ export const VALID_GTD_TABS = new Set<GtdTab>([
   'next',
   'scheduled',
   'waiting',
-  'projects',
+  'collections',
   'someday',
   'archive',
-  'review',
 ]);
 
 export function getCurrentIsoWeek(date: Date = new Date()): string {
@@ -47,10 +45,9 @@ export function buildGtdTabs(): SegmentedOption<GtdTab>[] {
     { value: 'next', label: 'Next' },
     { value: 'scheduled', label: 'Scheduled' },
     { value: 'waiting', label: 'Waiting' },
-    { value: 'projects', label: 'Projects' },
+    { value: 'collections', label: 'Collections' },
     { value: 'someday', label: 'Someday' },
     { value: 'archive', label: 'Archive' },
-    { value: 'review', label: 'Weekly Review' },
   ];
 }
 
@@ -60,10 +57,9 @@ export const GTD_EMPTY_COPY: Record<GtdTab, { title: string; description: string
   next: { title: 'No next actions', description: 'Clarify items from Inbox into Next.' },
   scheduled: { title: 'Nothing scheduled', description: 'Items with dates or alarms appear here.' },
   waiting: { title: 'Nothing waiting', description: 'Delegated items with an owner appear here.' },
-  projects: { title: 'No projects', description: 'Tasks in Projects or with subtasks appear here.' },
+  collections: { title: 'No collections', description: 'Tasks in Collections or with subtasks appear here.' },
   someday: { title: 'Someday is empty', description: 'Park ideas here for weekly review.' },
   archive: { title: 'Archive is empty', description: 'Done and dropped items appear here.' },
-  review: { title: 'Weekly review', description: 'Walk through your GTD lists.' },
 };
 
 export function extractContextTags(tasks: GtdTask[]): string[] {
@@ -86,7 +82,6 @@ export function filterGtdTasks(
   contextFilter: string,
   now: Date = new Date(),
 ): GtdTask[] {
-  if (tab === 'review') return [];
   if (tab === 'archive') {
     return excludeNestedChildren(tasks.filter((task) => task.status !== 'open'));
   }
@@ -112,12 +107,13 @@ export function filterGtdTasks(
     list = list.filter(
       (t) => (t.folder ?? '').toLowerCase() === 'waiting' || Boolean(t.owner),
     );
-  } else if (tab === 'projects') {
+  } else if (tab === 'collections') {
     const parentIds = new Set(
       list.map((t) => t.parentId).filter((id): id is string => Boolean(id)),
     );
     list = list.filter(
       (t) =>
+        (t.folder ?? '').toLowerCase() === 'collections' ||
         (t.folder ?? '').toLowerCase() === 'projects' ||
         Boolean(t.parentId) ||
         parentIds.has(t.id),

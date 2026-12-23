@@ -3,7 +3,7 @@
 import type { TaskPriority } from '@super-os/contracts';
 import { InspectorSwitch } from './TaskDateTimeSection';
 
-const LIST_OPTIONS = ['Inbox', 'Next', 'Waiting', 'Scheduled', 'Projects', 'Someday'];
+const LIST_OPTIONS = ['Inbox', 'Next', 'Waiting', 'Scheduled', 'Collections', 'Someday'];
 const PRIORITY_OPTIONS: { value: TaskPriority; label: string }[] = [
   { value: 'P0', label: 'P0 — Critical' },
   { value: 'P1', label: 'P1 — High' },

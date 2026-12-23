@@ -79,6 +79,7 @@
 .tasks-gtd-body {
   display: grid;
   gap: 0.35rem;
+  flex: 1;
   min-width: 0;
 }
 
@@ -88,6 +89,35 @@
   align-items: center;
   gap: 0.45rem;
   line-height: 1.35;
+}
+
+.tasks-title-edit-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: text;
+}
+
+.tasks-title-edit-btn:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--so-line);
+  text-underline-offset: 2px;
+}
+
+.tasks-inline-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--so-text);
+  font: inherit;
+  font-weight: 700;
 }
 
 .tasks-done-title {
