@@ -2,7 +2,7 @@ import React from "react";
 
 export interface BarRowProps {
   label: string;
-  valueLabel: string;
+  valueLabel: React.ReactNode;
   /** Width percentage from 0 to 100. */
   percent: number;
   color?: string;

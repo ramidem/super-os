@@ -5,6 +5,7 @@ import type { CreateGoalInput, GoalReport } from "@super-os/contracts";
 import { useSettings } from "../settings/SettingsProvider";
 import { useRememberPage } from "../tasks/useTabNavigation";
 import { localDate } from "./goalDates";
+import { isActive } from "./goalsCardView";
 import { useGoals } from "./useGoals";
 
 const DEFAULT_API_BASE = (
@@ -49,5 +50,6 @@ export function useGoalsView() {
     openSheet,
     closeSheet: () => setSheetOpen(false),
     activeCount,
+    runningCount: goals.filter((goal) => isActive(goal, localDate())).length,
   };
 }

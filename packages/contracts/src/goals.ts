@@ -43,6 +43,10 @@ export interface GoalReport extends GoalEntity {
   totalWeeks: number;
   /** One score per started week, oldest first. */
   weeks: GoalWeekScore[];
+  /** Open tasks due after today but still this week. Not planned yet. */
+  dueLater: number;
+  /** Ids of open tasks without a due date. */
+  undated: string[];
 }
 
 export const GOAL_TARGET_PERCENT = 85;

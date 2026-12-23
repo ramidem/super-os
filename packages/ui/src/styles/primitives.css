@@ -191,6 +191,11 @@
   background: var(--so-wash);
   color: var(--so-tint);
 }
+.so-btn-outline {
+  background: transparent;
+  border: 1px solid currentColor;
+  color: var(--so-tint);
+}
 .so-btn-exercise {
   background: var(--so-exercise);
   color: var(--so-on-exercise);

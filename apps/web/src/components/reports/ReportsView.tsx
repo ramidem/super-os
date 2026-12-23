@@ -4,8 +4,7 @@ import { useEffect, useMemo } from "react";
 import { ActivityIcon, EmptyState, Skeleton, useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import { AppShellHeader, type HeaderPageId } from "../layout/AppShellHeader";
-import { GoalsSummaryCard } from "../goals/GoalsSummaryCard";
-import { useGoals } from "../goals/useGoals";
+import { GoalsCard } from "../goals/GoalsCard";
 import { useSettings } from "../settings/SettingsProvider";
 import { useTasks } from "../tasks/useTasks";
 import { TaskHealthSection } from "./TaskHealthSection";
@@ -24,8 +23,6 @@ export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageI
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
   const { tasks, loading, error } = useTasks(apiBase);
 
-  const { goals } = useGoals(apiBase);
-
   useEffect(() => {
     if (!error) return;
     toast({
@@ -41,24 +38,23 @@ export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageI
     <main className="so-main">
       <AppShellHeader currentId={currentId} />
 
-      {loading ? (
-        <div className="tasks-stack" aria-busy="true">
-          <Skeleton height={88} />
+      <div className="tasks-stack" aria-busy={loading}>
+        <GoalsCard apiBase={apiBase} />
+        {loading ? (
           <Skeleton height={180} />
-        </div>
-      ) : taskHealth.totalTasks === 0 ? (
-        <EmptyState
-          icon={<ActivityIcon size={24} />}
-          title="No tasks yet"
-          description="Task health, charts, and triage items will appear here once you add tasks."
-        />
-      ) : (
-        <div className="tasks-stack">
-          {goals.length > 0 ? <GoalsSummaryCard goals={goals} /> : null}
-          <TaskHealthSection health={taskHealth} />
-          <TaskTriageSection health={taskHealth} apiBase={apiBase} />
-        </div>
-      )}
+        ) : taskHealth.totalTasks === 0 ? (
+          <EmptyState
+            icon={<ActivityIcon size={24} />}
+            title="No tasks yet"
+            description="Task health, charts, and triage items will appear here once you add tasks."
+          />
+        ) : (
+          <>
+            <TaskTriageSection health={taskHealth} apiBase={apiBase} />
+            <TaskHealthSection health={taskHealth} />
+          </>
+        )}
+      </div>
     </main>
   );
 }

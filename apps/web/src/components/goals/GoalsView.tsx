@@ -69,6 +69,7 @@ export function GoalsView() {
       <GoalSheet
         key={view.formKey}
         goal={view.editing}
+        runningCount={view.runningCount}
         open={view.sheetOpen}
         onClose={view.closeSheet}
         onSave={view.saveGoal}

@@ -1,22 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import type { CreateGoalInput, GoalEntity } from "@super-os/contracts";
 import { Alert, Button, Sheet } from "@super-os/ui";
 import { localDate } from "./goalDates";
+import { tooManyGoals } from "./goalsAdvice";
 import { useGoalForm } from "./useGoalForm";
 
 export function GoalSheet({
   goal,
+  runningCount,
   open,
   onClose,
   onSave,
 }: {
   goal: GoalEntity | null;
+  runningCount: number;
   open: boolean;
   onClose: () => void;
   onSave: (input: CreateGoalInput) => Promise<unknown>;
 }) {
   const form = useGoalForm({ goal, onSave, onClose });
+  // Kept from opening, so saving the 3rd goal does not flash the warning.
+  const [running] = useState(runningCount);
 
   return (
     <Sheet open={open} onClose={onClose} title={goal ? "Edit goal" : "New goal"} hideClose>
@@ -26,6 +32,7 @@ export function GoalSheet({
             {form.error}
           </Alert>
         ) : null}
+        {!goal && running >= 3 ? <Alert tone="warn">{tooManyGoals(running + 1)}</Alert> : null}
         <div className="tasks-inspector">
           <div className="tasks-inspector-card">
             <div className="tasks-inspector-row">

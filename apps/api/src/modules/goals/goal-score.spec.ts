@@ -58,7 +58,7 @@ describe("scoreGoal", () => {
         task({ moved: 1, migratedFrom: "Inbox", due: "2026-01-09" }),
         task({ status: "dropped", dropped: "2026-01-08" }),
       ],
-      "2026-01-07",
+      "2026-01-09",
     );
     expect(counts(report)).toEqual([{ week: 1, done: 0, planned: 2, migrated: 2, dropped: 1 }]);
   });
@@ -80,7 +80,7 @@ describe("scoreGoal", () => {
         task({ due: "2026-01-09", tags: ["sales"] }),
         task({ due: "2026-01-09", tags: ["clients", "sales"] }),
       ],
-      "2026-01-07",
+      "2026-01-09",
     );
     expect(report.weeks.map((w) => w.planned)).toEqual([2]);
   });
@@ -92,12 +92,22 @@ describe("scoreGoal", () => {
         task({ id: "a", title: "Call", status: "done", completedAt: "2026-01-06T10:00:00Z" }),
         task({ id: "b", title: "Email", due: "2026-01-09" }),
       ],
-      "2026-01-07",
+      "2026-01-09",
     );
     expect(report.weeks[0].tasks).toEqual([
       { id: "a", state: "done" },
       { id: "b", state: "open" },
     ]);
+  });
+
+  it("plans an open task only once it is due", () => {
+    const report = scoreGoal(
+      goal,
+      [task({ due: "2026-01-09" }), task({ id: "u" }), task({ status: "done" })],
+      "2026-01-08",
+    );
+    expect(report.weeks[0].planned).toBe(0);
+    expect(report).toMatchObject({ dueLater: 1, undated: ["u"] });
   });
 
   it("has no weeks before the start date", () => {

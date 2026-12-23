@@ -3,7 +3,7 @@ import { GOAL_TARGET_PERCENT, type GoalCounts, type GoalWeekScore } from "@super
 export const percentOf = ({ done, planned }: GoalCounts) =>
   planned ? Math.round((done / planned) * 100) : null;
 
-const CLOSE_PERCENT = 60;
+export const CLOSE_PERCENT = 60;
 
 export function grade(score: GoalCounts) {
   const percent = percentOf(score);

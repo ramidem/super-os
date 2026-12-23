@@ -46,6 +46,7 @@ export function scoreGoal(
         moved: Boolean(entry.moved),
         dropped: entry.status === "dropped" ? dueDay(entry.dropped ?? entry.updatedAt, null) : null,
         open: entry.status !== "dropped",
+        pending: entry.status === "open",
         done:
           entry.status === "done" && entry.completedAt
             ? localDayNumber(entry.completedAt, offset)
@@ -54,6 +55,9 @@ export function scoreGoal(
       },
     ];
   });
+
+  const now = dayNumber(today);
+  const weekEnd = Math.min(start + currentWeek * 7 - 1, dayNumber(goal.endDate));
 
   const weeks: GoalWeekScore[] = Array.from({ length: currentWeek }, (_, index) => {
     const from = start + index * 7;
@@ -65,7 +69,7 @@ export function scoreGoal(
       const missed =
         t.open &&
         t.due !== null &&
-        t.due <= to &&
+        t.due <= Math.min(to, now) &&
         t.created <= to &&
         (t.done === null || t.done > to);
       if (!missed) return null;
@@ -87,5 +91,11 @@ export function scoreGoal(
     };
   });
 
-  return { ...goal, currentWeek, totalWeeks, weeks };
+  const pending = tasks.filter((t) => t.pending);
+  const dueLater = currentWeek
+    ? pending.filter((t) => t.due !== null && t.due > now && t.due <= weekEnd).length
+    : 0;
+  const undated = pending.filter((t) => t.due === null).map((t) => t.id);
+
+  return { ...goal, currentWeek, totalWeeks, weeks, dueLater, undated };
 }
