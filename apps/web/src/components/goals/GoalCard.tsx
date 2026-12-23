@@ -40,9 +40,6 @@ export function GoalCard({
               {goal.title}
             </h2>
             <div className="goal-tags">
-              <span className="so-secondary goal-meta">
-                {total.done} of {total.planned} done
-              </span>
               {goal.tags.map((tag) => (
                 <Badge key={tag} tone="accent" className="tasks-tag-badge">
                   #{tag}

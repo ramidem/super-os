@@ -2,10 +2,6 @@
 
 ## Do Now — Core Usability & Bot Parity
 
-### Goal scoring (`apps/api`, `goal-score.ts`)
-
-- [ ] **Repeat counting:** An overdue task counts again each week, so totals are not task counts. Proposed: show only the percent on the goals card.
-
 ### 7-day flow message (`apps/web`, reports)
 
 - [ ] **One message:** Under the "7-day flow" chart title, show the first row below that matches. No blame, always a next step, no AI call.
