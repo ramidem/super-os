@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface RingMetric {
   id: string;
@@ -18,7 +18,7 @@ export interface ActivityRingsProps {
 export function ActivityRings({
   rings,
   size = 136,
-  ariaLabel = 'Activity rings',
+  ariaLabel = "Activity rings",
 }: ActivityRingsProps) {
   const center = 70;
   const radii = [56, 42, 28];

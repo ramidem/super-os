@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { AppSwitcher } from './AppSwitcher';
+import React from "react";
+import { AppSwitcher } from "./AppSwitcher";
 
 export interface AppHeaderItem {
   id: string;
@@ -24,7 +24,7 @@ export interface AppHeaderProps {
     item: AppHeaderItem,
     props: {
       className: string;
-      'aria-current': 'page' | undefined;
+      "aria-current": "page" | undefined;
       onClick: () => void;
       children: React.ReactNode;
     },
@@ -41,8 +41,7 @@ export function AppHeader({
   themeToggle,
   renderLink,
 }: AppHeaderProps) {
-  const current =
-    currentItem ?? items.find((item) => item.id === currentId) ?? items[0];
+  const current = currentItem ?? items.find((item) => item.id === currentId) ?? items[0];
 
   return (
     <header className="so-app-header">

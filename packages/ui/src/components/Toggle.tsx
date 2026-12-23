@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 
 export interface ToggleProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
   label?: string;
-  tone?: 'exercise' | 'stand' | 'accent';
+  tone?: "exercise" | "stand" | "accent";
   disabled?: boolean;
 }
 
@@ -12,7 +12,7 @@ export function Toggle({
   checked,
   onChange,
   label,
-  tone = 'exercise',
+  tone = "exercise",
   disabled = false,
 }: ToggleProps) {
   return (

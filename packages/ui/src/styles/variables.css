@@ -234,7 +234,8 @@
 
 /* Radii, Typography, Motion & Layout Tokens */
 :root {
-  --so-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --so-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
   --so-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
   --so-radius-card: 18px;
   --so-radius-card-compact: 14px;
@@ -268,7 +269,9 @@ body {
   font-variant-numeric: tabular-nums;
   caret-color: var(--so-tint);
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .so-main {

@@ -1,4 +1,4 @@
-export type DatabaseDriver = 'firebase' | 'memory';
+export type DatabaseDriver = "firebase" | "memory";
 
 export interface BaseEntity {
   id: string;
@@ -7,7 +7,7 @@ export interface BaseEntity {
 }
 
 export interface HealthResponse {
-  status: 'ok';
+  status: "ok";
   service: string;
   databaseDriver: DatabaseDriver;
   timestamp: string;

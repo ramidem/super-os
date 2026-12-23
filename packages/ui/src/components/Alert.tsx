@@ -1,13 +1,7 @@
-import React from 'react';
-import {
-  AccentIcon,
-  DangerIcon,
-  InfoIcon,
-  SuccessIcon,
-  WarnIcon,
-} from './Icons';
+import React from "react";
+import { AccentIcon, DangerIcon, InfoIcon, SuccessIcon, WarnIcon } from "./Icons";
 
-export type AlertTone = 'info' | 'success' | 'warn' | 'danger' | 'accent';
+export type AlertTone = "info" | "success" | "warn" | "danger" | "accent";
 
 const TONE_ICON: Record<AlertTone, React.ReactNode> = {
   info: <InfoIcon size={16} />,
@@ -22,15 +16,19 @@ export interface AlertProps {
   title?: string;
   icon?: React.ReactNode;
   /** Opt-in live region role for dynamic alerts only; leave unset for static banners. */
-  role?: 'status' | 'alert';
+  role?: "status" | "alert";
   children: React.ReactNode;
 }
 
-export function Alert({ tone = 'info', title, icon, role, children }: AlertProps) {
+export function Alert({ tone = "info", title, icon, role, children }: AlertProps) {
   const resolvedIcon = icon === undefined ? TONE_ICON[tone] : icon;
   return (
     <div className={`so-alert so-alert-${tone}`} role={role}>
-      {resolvedIcon && <span className="so-alert-icon" aria-hidden="true">{resolvedIcon}</span>}
+      {resolvedIcon && (
+        <span className="so-alert-icon" aria-hidden="true">
+          {resolvedIcon}
+        </span>
+      )}
       <div className="so-alert-body">
         {title && <span className="so-alert-title">{title}</span>}
         <span>{children}</span>

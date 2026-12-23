@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   Activity,
   AlertTriangle,
@@ -21,7 +21,7 @@ import {
   Trash2,
   X,
   XCircle,
-} from 'lucide-react';
+} from "lucide-react";
 
 export function CheckIcon({ size = 14 }: { size?: number }) {
   return <Check size={size} strokeWidth={3} aria-hidden="true" />;
@@ -36,7 +36,9 @@ export function ChevronIcon({ size = 16 }: { size?: number }) {
 }
 
 export function ChevronUpIcon({ size = 16 }: { size?: number }) {
-  return <ChevronUp className="so-toast-chevron" size={size} strokeWidth={2.2} aria-hidden="true" />;
+  return (
+    <ChevronUp className="so-toast-chevron" size={size} strokeWidth={2.2} aria-hidden="true" />
+  );
 }
 
 export function FolderIcon({ size = 16 }: { size?: number }) {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface BarRowProps {
   label: string;
@@ -14,10 +14,7 @@ export function BarRow({ label, valueLabel, percent, color }: BarRowProps) {
     <div className="so-bar-row">
       <span className="so-secondary">{label}</span>
       <div className="so-bar-track" aria-hidden="true">
-        <div
-          className="so-bar-fill"
-          style={{ width: `${clamped}%`, backgroundColor: color }}
-        />
+        <div className="so-bar-fill" style={{ width: `${clamped}%`, backgroundColor: color }} />
       </div>
       <span style={{ fontWeight: 600 }}>{valueLabel}</span>
     </div>

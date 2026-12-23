@@ -88,12 +88,24 @@
   }
 }
 
-.so-c-move { color: var(--so-move); }
-.so-c-exercise { color: var(--so-exercise); }
-.so-c-stand { color: var(--so-stand); }
-.so-c-warn { color: var(--so-warn); }
-.so-c-purple { color: var(--so-purple); }
-.so-c-tint { color: var(--so-tint); }
+.so-c-move {
+  color: var(--so-move);
+}
+.so-c-exercise {
+  color: var(--so-exercise);
+}
+.so-c-stand {
+  color: var(--so-stand);
+}
+.so-c-warn {
+  color: var(--so-warn);
+}
+.so-c-purple {
+  color: var(--so-purple);
+}
+.so-c-tint {
+  color: var(--so-tint);
+}
 
 /* Pills */
 .so-pill {
@@ -107,14 +119,38 @@
   line-height: 1.25;
 }
 
-.so-pill-move { background: var(--so-move-wash); color: var(--so-move-text); }
-.so-pill-exercise { background: var(--so-exercise-wash); color: var(--so-exercise-text); }
-.so-pill-stand { background: var(--so-stand-wash); color: var(--so-stand-text); }
-.so-pill-warn { background: var(--so-warn-wash); color: var(--so-warn-text); }
-.so-pill-purple { background: var(--so-purple-wash); color: var(--so-purple-text); }
-.so-pill-accent { background: var(--so-wash); color: var(--so-tint); }
-.so-pill-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
-.so-pill-muted { background: var(--so-field); color: var(--so-text-secondary); }
+.so-pill-move {
+  background: var(--so-move-wash);
+  color: var(--so-move-text);
+}
+.so-pill-exercise {
+  background: var(--so-exercise-wash);
+  color: var(--so-exercise-text);
+}
+.so-pill-stand {
+  background: var(--so-stand-wash);
+  color: var(--so-stand-text);
+}
+.so-pill-warn {
+  background: var(--so-warn-wash);
+  color: var(--so-warn-text);
+}
+.so-pill-purple {
+  background: var(--so-purple-wash);
+  color: var(--so-purple-text);
+}
+.so-pill-accent {
+  background: var(--so-wash);
+  color: var(--so-tint);
+}
+.so-pill-danger {
+  background: var(--so-danger-wash);
+  color: var(--so-danger-text);
+}
+.so-pill-muted {
+  background: var(--so-field);
+  color: var(--so-text-secondary);
+}
 
 /* Flat Pill Buttons */
 .so-btn {
@@ -131,20 +167,50 @@
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
-  transition: filter 0.15s ease, transform 0.1s ease;
+  transition:
+    filter 0.15s ease,
+    transform 0.1s ease;
 }
 
-.so-btn:hover { filter: brightness(0.95); }
-.so-btn:active { transform: scale(0.98); }
-.so-btn:focus-visible { outline: 2px solid var(--so-tint); outline-offset: 2px; }
+.so-btn:hover {
+  filter: brightness(0.95);
+}
+.so-btn:active {
+  transform: scale(0.98);
+}
+.so-btn:focus-visible {
+  outline: 2px solid var(--so-tint);
+  outline-offset: 2px;
+}
 
-.so-btn-accent { background: var(--so-accent); color: var(--so-on-accent); }
-.so-btn-tint { background: var(--so-wash); color: var(--so-tint); }
-.so-btn-exercise { background: var(--so-exercise); color: var(--so-on-exercise); }
-.so-btn-move { background: var(--so-move-wash); color: var(--so-move); }
-.so-btn-stand { background: var(--so-stand-wash); color: var(--so-stand); }
-.so-btn-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
-.so-btn-soft { background: var(--so-field); color: var(--so-text); }
+.so-btn-accent {
+  background: var(--so-accent);
+  color: var(--so-on-accent);
+}
+.so-btn-tint {
+  background: var(--so-wash);
+  color: var(--so-tint);
+}
+.so-btn-exercise {
+  background: var(--so-exercise);
+  color: var(--so-on-exercise);
+}
+.so-btn-move {
+  background: var(--so-move-wash);
+  color: var(--so-move);
+}
+.so-btn-stand {
+  background: var(--so-stand-wash);
+  color: var(--so-stand);
+}
+.so-btn-danger {
+  background: var(--so-danger-wash);
+  color: var(--so-danger-text);
+}
+.so-btn-soft {
+  background: var(--so-field);
+  color: var(--so-text);
+}
 
 /* Segmented Pill Nav */
 .so-nav-pills {
@@ -166,7 +232,9 @@
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .so-nav-pills button[data-active="true"] {
@@ -331,7 +399,10 @@ details[open] > summary > .so-chevron {
   background: transparent;
   color: transparent;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .so-check:hover,
@@ -394,9 +465,16 @@ details[open] > summary > .so-chevron {
 }
 
 @media (pointer: coarse) {
-  .so-btn { min-height: 2.25rem; }
-  .so-check { width: 1.75rem; height: 1.75rem; }
-  .so-input { font-size: 16px; }
+  .so-btn {
+    min-height: 2.25rem;
+  }
+  .so-check {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .so-input {
+    font-size: 16px;
+  }
 }
 
 /* === Extended Shareable Component Styles (@super-os/ui) === */
@@ -422,9 +500,15 @@ details[open] > summary > .so-chevron {
   outline-offset: 2px;
 }
 
-.so-switch[aria-checked="true"][data-tone="exercise"] { background: var(--so-exercise); }
-.so-switch[aria-checked="true"][data-tone="stand"] { background: var(--so-stand); }
-.so-switch[aria-checked="true"][data-tone="accent"] { background: var(--so-accent); }
+.so-switch[aria-checked="true"][data-tone="exercise"] {
+  background: var(--so-exercise);
+}
+.so-switch[aria-checked="true"][data-tone="stand"] {
+  background: var(--so-stand);
+}
+.so-switch[aria-checked="true"][data-tone="accent"] {
+  background: var(--so-accent);
+}
 
 .so-switch-knob {
   width: calc(1.75rem - 4px);
@@ -486,7 +570,9 @@ details[open] > summary > .so-chevron {
   background-position:
     calc(100% - 16px) 50%,
     calc(100% - 11px) 50%;
-  background-size: 5px 5px, 5px 5px;
+  background-size:
+    5px 5px,
+    5px 5px;
   background-repeat: no-repeat;
   padding-right: 2.2rem;
 }
@@ -527,11 +613,26 @@ details[open] > summary > .so-chevron {
   font-weight: 700;
 }
 
-.so-alert-info { background: var(--so-stand-wash); color: var(--so-stand-text); }
-.so-alert-success { background: var(--so-exercise-wash); color: var(--so-exercise-text); }
-.so-alert-warn { background: var(--so-warn-wash); color: var(--so-warn-text); }
-.so-alert-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
-.so-alert-accent { background: var(--so-wash); color: var(--so-tint); }
+.so-alert-info {
+  background: var(--so-stand-wash);
+  color: var(--so-stand-text);
+}
+.so-alert-success {
+  background: var(--so-exercise-wash);
+  color: var(--so-exercise-text);
+}
+.so-alert-warn {
+  background: var(--so-warn-wash);
+  color: var(--so-warn-text);
+}
+.so-alert-danger {
+  background: var(--so-danger-wash);
+  color: var(--so-danger-text);
+}
+.so-alert-accent {
+  background: var(--so-wash);
+  color: var(--so-tint);
+}
 
 /* Badge Counter */
 .so-badge {
@@ -547,12 +648,30 @@ details[open] > summary > .so-chevron {
   line-height: 1;
 }
 
-.so-badge-muted { background: var(--so-field); color: var(--so-text-secondary); }
-.so-badge-accent { background: var(--so-accent); color: var(--so-on-accent); }
-.so-badge-move { background: var(--so-move); color: #ffffff; }
-.so-badge-exercise { background: var(--so-exercise); color: var(--so-on-exercise); }
-.so-badge-stand { background: var(--so-stand); color: #000000; }
-.so-badge-danger { background: var(--so-danger-wash); color: var(--so-danger-text); }
+.so-badge-muted {
+  background: var(--so-field);
+  color: var(--so-text-secondary);
+}
+.so-badge-accent {
+  background: var(--so-accent);
+  color: var(--so-on-accent);
+}
+.so-badge-move {
+  background: var(--so-move);
+  color: #ffffff;
+}
+.so-badge-exercise {
+  background: var(--so-exercise);
+  color: var(--so-on-exercise);
+}
+.so-badge-stand {
+  background: var(--so-stand);
+  color: #000000;
+}
+.so-badge-danger {
+  background: var(--so-danger-wash);
+  color: var(--so-danger-text);
+}
 
 /* Avatar */
 .so-avatar-circle {
@@ -564,16 +683,46 @@ details[open] > summary > .so-chevron {
   user-select: none;
 }
 
-.so-avatar-sm { width: 1.75rem; height: 1.75rem; font-size: 0.78rem; }
-.so-avatar-md { width: 2.3rem; height: 2.3rem; font-size: 0.95rem; }
-.so-avatar-lg { width: 3rem; height: 3rem; font-size: 1.2rem; }
+.so-avatar-sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.78rem;
+}
+.so-avatar-md {
+  width: 2.3rem;
+  height: 2.3rem;
+  font-size: 0.95rem;
+}
+.so-avatar-lg {
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.2rem;
+}
 
-.so-avatar-tone-accent { background: var(--so-wash); color: var(--so-tint); }
-.so-avatar-tone-stand { background: var(--so-stand-wash); color: var(--so-stand); }
-.so-avatar-tone-exercise { background: var(--so-exercise-wash); color: var(--so-exercise); }
-.so-avatar-tone-move { background: var(--so-move-wash); color: var(--so-move); }
-.so-avatar-tone-purple { background: var(--so-purple-wash); color: var(--so-purple); }
-.so-avatar-tone-muted { background: var(--so-field); color: var(--so-text-secondary); }
+.so-avatar-tone-accent {
+  background: var(--so-wash);
+  color: var(--so-tint);
+}
+.so-avatar-tone-stand {
+  background: var(--so-stand-wash);
+  color: var(--so-stand);
+}
+.so-avatar-tone-exercise {
+  background: var(--so-exercise-wash);
+  color: var(--so-exercise);
+}
+.so-avatar-tone-move {
+  background: var(--so-move-wash);
+  color: var(--so-move);
+}
+.so-avatar-tone-purple {
+  background: var(--so-purple-wash);
+  color: var(--so-purple);
+}
+.so-avatar-tone-muted {
+  background: var(--so-field);
+  color: var(--so-text-secondary);
+}
 
 /* Grouped List Rows */
 .so-list-group {
@@ -675,12 +824,13 @@ details[open] > summary > .so-chevron {
   background: transparent;
   color: var(--so-text-secondary);
   cursor: pointer;
-  transition: color var(--so-duration-fast) var(--so-ease),
+  transition:
+    color var(--so-duration-fast) var(--so-ease),
     background-color var(--so-duration-fast) var(--so-ease);
 }
 
 .so-info-btn:hover,
-.so-info-btn[aria-expanded='true'] {
+.so-info-btn[aria-expanded="true"] {
   color: var(--so-text);
   background: var(--so-field);
 }
@@ -776,9 +926,15 @@ details[open] > summary > .so-chevron {
 
 /* Skeleton Loader */
 @keyframes so-shimmer {
-  0% { opacity: 0.55; }
-  50% { opacity: 1; }
-  100% { opacity: 0.55; }
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.55;
+  }
 }
 
 .so-skeleton {
@@ -786,7 +942,6 @@ details[open] > summary > .so-chevron {
   border-radius: 8px;
   animation: so-shimmer 1.4s ease-in-out infinite;
 }
-
 
 /* Smooth Disclosure / Folder Expand (progressive enhancement) */
 @supports (interpolate-size: allow-keywords) {
@@ -828,7 +983,6 @@ details[open] > summary > .so-chevron {
 .so-enter {
   animation: so-enter var(--so-duration-med) var(--so-ease) both;
 }
-
 
 /* Enhanced form field validation states */
 .so-field-req {

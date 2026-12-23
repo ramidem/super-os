@@ -65,7 +65,6 @@
   }
 }
 
-
 /* Toast Notifications (popover="manual" on stack container so toasts stay sized to stack) */
 .so-toast-stack {
   position: fixed;
@@ -111,8 +110,7 @@
   pointer-events: auto;
   transform-origin: center top;
   opacity: 1;
-  transform:
-    translateY(calc(var(--toast-index, 0) * 0.55rem))
+  transform: translateY(calc(var(--toast-index, 0) * 0.55rem))
     scale(calc(1 - var(--toast-index, 0) * 0.05));
   transition:
     opacity var(--so-duration-fast) var(--so-ease),
@@ -274,7 +272,6 @@
     transform: none !important;
   }
 }
-
 
 /* Auth Gate (Centered Sign-In) */
 .so-auth-screen {

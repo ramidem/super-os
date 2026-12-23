@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface SegmentedOption<T extends string = string> {
   value: T;
@@ -17,7 +17,7 @@ export function SegmentedNav<T extends string = string>({
   options,
   value,
   onChange,
-  ariaLabel = 'View switcher',
+  ariaLabel = "View switcher",
 }: SegmentedNavProps<T>) {
   return (
     <nav className="so-nav-pills" aria-label={ariaLabel}>

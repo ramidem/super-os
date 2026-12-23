@@ -1,11 +1,6 @@
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type LogLevel = "debug" | "info" | "warn" | "error";
 
-export const LOG_LEVELS: readonly LogLevel[] = [
-  'debug',
-  'info',
-  'warn',
-  'error',
-];
+export const LOG_LEVELS: readonly LogLevel[] = ["debug", "info", "warn", "error"];
 
 export const LOG_LEVEL_RANK: Record<LogLevel, number> = {
   debug: 10,
@@ -15,10 +10,10 @@ export const LOG_LEVEL_RANK: Record<LogLevel, number> = {
 };
 
 export const LOG_CLOUD_SEVERITY: Record<LogLevel, string> = {
-  debug: 'DEBUG',
-  info: 'INFO',
-  warn: 'WARNING',
-  error: 'ERROR',
+  debug: "DEBUG",
+  info: "INFO",
+  warn: "WARNING",
+  error: "ERROR",
 };
 
 export function isLogLevel(value: string): value is LogLevel {
@@ -41,10 +36,10 @@ export interface StructuredLogEntry {
   path?: string;
   stack?: string;
   meta?: Record<string, unknown>;
-  'logging.googleapis.com/trace'?: string;
+  "logging.googleapis.com/trace"?: string;
 }
 
-const REDACTED = '[REDACTED]';
+const REDACTED = "[REDACTED]";
 
 const SECRET_KEY_RE =
   /^(authorization|cookie|set-cookie|idtoken|token|apikey|api_key|privatekey|private_key|password|secret|x-api-key)$/i;
@@ -53,19 +48,14 @@ const BEARER_RE = /\bBearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 const SOS_KEY_RE = /\bsos_[A-Za-z0-9_-]{8,}\b/g;
 
 export function redactString(value: string): string {
-  return value
-    .replace(BEARER_RE, `Bearer ${REDACTED}`)
-    .replace(SOS_KEY_RE, `sos_${REDACTED}`);
+  return value.replace(BEARER_RE, `Bearer ${REDACTED}`).replace(SOS_KEY_RE, `sos_${REDACTED}`);
 }
 
-export function redactValue(
-  value: unknown,
-  seen = new WeakSet<object>(),
-): unknown {
-  if (typeof value === 'string') {
+export function redactValue(value: unknown, seen = new WeakSet<object>()): unknown {
+  if (typeof value === "string") {
     return redactString(value);
   }
-  if (value === null || typeof value !== 'object') {
+  if (value === null || typeof value !== "object") {
     return value;
   }
   if (value instanceof Error) {
@@ -76,7 +66,7 @@ export function redactValue(
     };
   }
   if (seen.has(value)) {
-    return '[Circular]';
+    return "[Circular]";
   }
   seen.add(value);
 
@@ -93,18 +83,18 @@ export function redactValue(
 
 function randomHex(byteLength: number): string {
   const bytes = new Uint8Array(byteLength);
-  if (typeof globalThis.crypto?.getRandomValues === 'function') {
+  if (typeof globalThis.crypto?.getRandomValues === "function") {
     globalThis.crypto.getRandomValues(bytes);
   } else {
     for (let i = 0; i < byteLength; i += 1) {
       bytes[i] = Math.floor(Math.random() * 256);
     }
   }
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function createRequestId(): string {
-  if (typeof globalThis.crypto?.randomUUID === 'function') {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
     return globalThis.crypto.randomUUID();
   }
   return `${randomHex(4)}-${randomHex(2)}-${randomHex(2)}-${randomHex(2)}-${randomHex(6)}`;
@@ -126,7 +116,7 @@ export function createTraceHeaders(): TraceHeaders {
     traceId,
     spanId,
     headers: {
-      'x-request-id': requestId,
+      "x-request-id": requestId,
       traceparent: `00-${traceId}-${spanId}-01`,
     },
   };
@@ -138,8 +128,8 @@ export function formatLogPrefix(
 ): string {
   const parts = [
     `[${LOG_CLOUD_SEVERITY[level]}]`,
-    options?.scope ? `[${options.scope}]` : '',
-    options?.requestId ? `[${options.requestId.slice(0, 8)}]` : '',
+    options?.scope ? `[${options.scope}]` : "",
+    options?.requestId ? `[${options.requestId.slice(0, 8)}]` : "",
   ].filter(Boolean);
-  return parts.join(' ');
+  return parts.join(" ");
 }

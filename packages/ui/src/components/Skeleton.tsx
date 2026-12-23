@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface SkeletonProps {
   width?: string | number;
@@ -6,11 +6,7 @@ export interface SkeletonProps {
   radius?: string | number;
 }
 
-export function Skeleton({
-  width = '100%',
-  height = '1rem',
-  radius = '8px',
-}: SkeletonProps) {
+export function Skeleton({ width = "100%", height = "1rem", radius = "8px" }: SkeletonProps) {
   return (
     <div
       className="so-skeleton"

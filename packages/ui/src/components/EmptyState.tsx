@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -10,10 +10,14 @@ export interface EmptyStateProps {
 export function EmptyState({ icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="so-empty">
-      {icon && <div className="so-empty-icon" aria-hidden="true">{icon}</div>}
+      {icon && (
+        <div className="so-empty-icon" aria-hidden="true">
+          {icon}
+        </div>
+      )}
       <div className="so-empty-title">{title}</div>
       {description && <div className="so-empty-desc">{description}</div>}
-      {action && <div style={{ marginTop: '0.4rem' }}>{action}</div>}
+      {action && <div style={{ marginTop: "0.4rem" }}>{action}</div>}
     </div>
   );
 }

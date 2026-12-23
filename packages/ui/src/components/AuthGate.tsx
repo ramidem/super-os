@@ -1,34 +1,10 @@
-'use client';
+"use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import {
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-  type User,
-} from 'firebase/auth';
-import {
-  clearSharedSession,
-  createSharedSession,
-  fetchSharedSession,
-  getAuthHeaders,
-  getFirebaseAuthInstance,
-  getFirebaseConfig,
-} from '../lib/authSession';
-import { logClientEvent } from '../lib/trace';
-import {
-  AuthLoadingScreen,
-  AuthRestrictedScreen,
-  AuthSignInScreen,
-} from './AuthScreens';
+import React, { createContext, useContext, useMemo } from "react";
+import type { User } from "firebase/auth";
+import { getAuthHeaders } from "../lib/authSession";
+import { AuthLoadingScreen, AuthRestrictedScreen, AuthSignInScreen } from "./AuthScreens";
+import { useFirebaseSession } from "./useFirebaseSession";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -47,71 +23,8 @@ export interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
-  const config = useMemo(() => getFirebaseConfig(), []);
-  const authEnabled = Boolean(config);
   const ownerEmail = process.env.NEXT_PUBLIC_OWNER_EMAIL?.trim().toLowerCase();
-
-  const [user, setUser] = useState<User | null>(null);
-  const [sessionEmail, setSessionEmail] = useState<string | null>(null);
-  const [sessionChecked, setSessionChecked] = useState(!authEnabled);
-  const [authReady, setAuthReady] = useState(!authEnabled);
-  const [error, setError] = useState<string | null>(null);
-
-  const loading = authEnabled && (!sessionChecked || !authReady);
-
-  useEffect(() => {
-    if (!authEnabled) return;
-    let active = true;
-    void fetchSharedSession().then((session) => {
-      if (!active) return;
-      setSessionEmail(session.authenticated ? session.email : null);
-      setSessionChecked(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [authEnabled]);
-
-  useEffect(() => {
-    if (!authEnabled) return;
-    const auth = getFirebaseAuthInstance();
-    if (!auth) return;
-    return onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
-      if (nextUser) {
-        void nextUser
-          .getIdToken()
-          .then((token) => createSharedSession(token))
-          .then(() => setSessionEmail(nextUser.email?.toLowerCase() ?? null))
-          .catch(() => {});
-      }
-    });
-  }, [authEnabled]);
-
-  const signIn = useCallback(async () => {
-    const auth = getFirebaseAuthInstance();
-    if (!auth) return;
-    setError(null);
-    try {
-      const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-      const token = await cred.user.getIdToken();
-      await createSharedSession(token);
-      setSessionEmail(cred.user.email?.toLowerCase() ?? null);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in failed.';
-      logClientEvent('error', 'auth', 'Google sign-in failed', { error: msg });
-      setError(msg);
-    }
-  }, []);
-
-  const signOut = useCallback(async () => {
-    await clearSharedSession();
-    setSessionEmail(null);
-    const auth = getFirebaseAuthInstance();
-    if (!auth) return;
-    await firebaseSignOut(auth);
-  }, []);
+  const { authEnabled, loading, user, sessionEmail, error, signIn, signOut } = useFirebaseSession();
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -137,12 +50,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     } else if (!isSignedIn) {
       content = <AuthSignInScreen error={error} onSignIn={() => void signIn()} />;
     } else if (ownerEmail && activeEmail !== ownerEmail) {
-      content = (
-        <AuthRestrictedScreen
-          activeEmail={activeEmail}
-          onSignOut={() => void signOut()}
-        />
-      );
+      content = <AuthRestrictedScreen activeEmail={activeEmail} onSignOut={() => void signOut()} />;
     }
   }
 

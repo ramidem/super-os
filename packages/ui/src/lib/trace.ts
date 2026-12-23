@@ -5,7 +5,7 @@ import {
   redactString,
   redactValue,
   type LogLevel,
-} from '@super-os/contracts';
+} from "@super-os/contracts";
 
 export type ClientLogLevel = LogLevel;
 export { createRequestId, createTraceHeaders };
@@ -24,18 +24,15 @@ export function logClientEvent(
   meta?: Record<string, unknown>,
 ): void {
   const safeMessage = redactString(message);
-  const safeMeta = meta
-    ? (redactValue(meta) as Record<string, unknown>)
-    : undefined;
-  const requestId =
-    typeof safeMeta?.requestId === 'string' ? safeMeta.requestId : undefined;
+  const safeMeta = meta ? (redactValue(meta) as Record<string, unknown>) : undefined;
+  const requestId = typeof safeMeta?.requestId === "string" ? safeMeta.requestId : undefined;
   const prefix = formatLogPrefix(level, { scope, requestId });
   const writer =
-    level === 'error'
+    level === "error"
       ? console.error
-      : level === 'warn'
+      : level === "warn"
         ? console.warn
-        : level === 'debug'
+        : level === "debug"
           ? console.debug
           : console.info;
 
@@ -48,79 +45,67 @@ export function logClientEvent(
 
 export function createClientLogger(scope: string): ClientLogger {
   return {
-    debug: (message, meta) => logClientEvent('debug', scope, message, meta),
-    info: (message, meta) => logClientEvent('info', scope, message, meta),
-    warn: (message, meta) => logClientEvent('warn', scope, message, meta),
-    error: (message, meta) => logClientEvent('error', scope, message, meta),
+    debug: (message, meta) => logClientEvent("debug", scope, message, meta),
+    info: (message, meta) => logClientEvent("info", scope, message, meta),
+    warn: (message, meta) => logClientEvent("warn", scope, message, meta),
+    error: (message, meta) => logClientEvent("error", scope, message, meta),
   };
 }
 
 export async function tracedFetch(
   input: RequestInfo | URL,
   init: RequestInit = {},
-  scope = 'api',
+  scope = "api",
 ): Promise<Response> {
   const { requestId, traceId, headers: traceHeaders } = createTraceHeaders();
   const merged = new Headers(init.headers);
-  if (!merged.has('x-request-id')) {
-    merged.set('x-request-id', traceHeaders['x-request-id']);
+  if (!merged.has("x-request-id")) {
+    merged.set("x-request-id", traceHeaders["x-request-id"]);
   }
-  if (!merged.has('traceparent')) {
-    merged.set('traceparent', traceHeaders.traceparent);
+  if (!merged.has("traceparent")) {
+    merged.set("traceparent", traceHeaders.traceparent);
   }
 
-  const method = (init.method ?? 'GET').toUpperCase();
-  const rawUrl = typeof input === 'string' ? input : input.toString();
-  const path = rawUrl.split('?')[0];
+  const method = (init.method ?? "GET").toUpperCase();
+  const rawUrl = typeof input === "string" ? input : input.toString();
+  const path = rawUrl.split("?")[0];
   const start = Date.now();
 
   try {
     const res = await fetch(input, {
-      credentials: 'include',
+      credentials: "include",
       ...init,
       headers: merged,
     });
     const durationMs = Date.now() - start;
-    const responseReqId = res.headers.get('x-request-id') ?? requestId;
+    const responseReqId = res.headers.get("x-request-id") ?? requestId;
     if (!res.ok) {
-      logClientEvent(
-        'warn',
-        scope,
-        `${method} ${path} ${res.status} ${durationMs}ms`,
-        {
-          requestId: responseReqId,
-          traceId,
-          status: res.status,
-          durationMs,
-        },
-      );
+      logClientEvent("warn", scope, `${method} ${path} ${res.status} ${durationMs}ms`, {
+        requestId: responseReqId,
+        traceId,
+        status: res.status,
+        durationMs,
+      });
     } else {
-      logClientEvent(
-        'debug',
-        scope,
-        `${method} ${path} ${res.status} ${durationMs}ms`,
-        {
-          requestId: responseReqId,
-          traceId,
-          status: res.status,
-          durationMs,
-        },
-      );
+      logClientEvent("debug", scope, `${method} ${path} ${res.status} ${durationMs}ms`, {
+        requestId: responseReqId,
+        traceId,
+        status: res.status,
+        durationMs,
+      });
     }
     return res;
   } catch (err) {
     const durationMs = Date.now() - start;
-    const isAbort =
-      init.signal?.aborted ||
-      (err instanceof Error && err.name === 'AbortError');
+    const isAbort = init.signal?.aborted || (err instanceof Error && err.name === "AbortError");
     if (isAbort) {
-      logClientEvent('debug', scope, `${method} ${path} aborted`, {
+      logClientEvent("debug", scope, `${method} ${path} aborted`, {
         requestId,
         traceId,
         durationMs,
       });
     } else {
-      logClientEvent('error', scope, `${method} ${path} network error`, {
+      logClientEvent("error", scope, `${method} ${path} network error`, {
         requestId,
         traceId,
         durationMs,

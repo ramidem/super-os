@@ -1,12 +1,14 @@
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
-import { tracedFetch } from './trace';
+import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, type Auth } from "firebase/auth";
+import { tracedFetch } from "./trace";
 
 declare const process: { env: Record<string, string | undefined> };
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
-).replace(/\/$/, '');
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_API_LOCAL_URL ??
+  ""
+).replace(/\/$/, "");
 
 export async function fetchSharedSession(): Promise<{
   authenticated: boolean;
@@ -15,8 +17,8 @@ export async function fetchSharedSession(): Promise<{
   try {
     const res = await tracedFetch(
       `${DEFAULT_API_BASE}/auth/session`,
-      { cache: 'no-store' },
-      'auth',
+      { cache: "no-store" },
+      "auth",
     );
     if (!res.ok) return { authenticated: false, email: null };
     return (await res.json()) as {
@@ -32,21 +34,17 @@ export async function createSharedSession(idToken: string): Promise<void> {
   await tracedFetch(
     `${DEFAULT_API_BASE}/auth/session`,
     {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      method: "POST",
+      headers: { "content-type": "application/json" },
       body: JSON.stringify({ idToken }),
     },
-    'auth',
+    "auth",
   );
 }
 
 export async function clearSharedSession(): Promise<void> {
   try {
-    await tracedFetch(
-      `${DEFAULT_API_BASE}/auth/session`,
-      { method: 'DELETE' },
-      'auth',
-    );
+    await tracedFetch(`${DEFAULT_API_BASE}/auth/session`, { method: "DELETE" }, "auth");
   } catch {
     return;
   }
@@ -61,7 +59,7 @@ export function getFirebaseConfig() {
 }
 
 export function getFirebaseAuthInstance(): Auth | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   const config = getFirebaseConfig();
   if (!config) return null;
   const app: FirebaseApp = getApps()[0] ?? initializeApp(config);

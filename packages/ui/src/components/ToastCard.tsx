@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React from "react";
 import {
   AccentIcon,
   ChevronUpIcon,
@@ -9,9 +9,10 @@ import {
   InfoIcon,
   SuccessIcon,
   WarnIcon,
-} from './Icons';
+} from "./Icons";
+import { useToastCard } from "./useToastCard";
 
-export type ToastTone = 'info' | 'success' | 'warn' | 'danger' | 'accent';
+export type ToastTone = "info" | "success" | "warn" | "danger" | "accent";
 
 export interface ToastInput {
   tone?: ToastTone;
@@ -52,63 +53,19 @@ export function ToastCard({
   onDismiss: (id: string, fromUser: boolean) => void;
   registerCloseRef: (id: string, node: HTMLButtonElement | null) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const pausedRef = useRef(false);
-  const timerRef = useRef<number | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const { ref, expanded, setExpanded, handlePause, handleResume } = useToastCard({
+    id: item.id,
+    duration: item.duration,
+    stackExpanded,
+    onHeight,
+    onDismiss,
+  });
   const detailsId = `so-toast-desc-${item.id}`;
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  const scheduleTimer = useCallback(() => {
-    clearTimer();
-    if (item.duration <= 0 || pausedRef.current || expanded || stackExpanded) return;
-    timerRef.current = window.setTimeout(() => {
-      onDismiss(item.id, false);
-    }, item.duration);
-  }, [clearTimer, expanded, item.duration, item.id, onDismiss, stackExpanded]);
-
-  useEffect(() => {
-    scheduleTimer();
-    return () => {
-      clearTimer();
-    };
-  }, [clearTimer, scheduleTimer]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const report = () => onHeight(item.id, el.offsetHeight);
-    report();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(report);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [item.id, onHeight, expanded]);
-
-  const handlePause = () => {
-    pausedRef.current = true;
-    clearTimer();
-  };
-
-  const handleResume = (event: React.FocusEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>) => {
-    if ('relatedTarget' in event && event.relatedTarget instanceof Node) {
-      if (ref.current?.contains(event.relatedTarget)) return;
-    }
-    pausedRef.current = false;
-    scheduleTimer();
-  };
-
   const hasDetails = Boolean(item.description);
   const clampedFront = Math.min(stackIndex, 3);
   const style = {
-    '--toast-index': String(clampedFront),
-    '--toast-offset': `${offsetPx}px`,
+    "--toast-index": String(clampedFront),
+    "--toast-offset": `${offsetPx}px`,
     zIndex: String(50 - stackIndex),
   } as React.CSSProperties;
 
@@ -119,9 +76,9 @@ export function ToastCard({
       className={`so-toast so-toast-${item.tone}`}
       style={style}
       data-index={clampedFront}
-      data-hidden={stackIndex >= 3 && !stackExpanded ? 'true' : 'false'}
-      data-expanded={expanded ? 'true' : 'false'}
-      role={item.tone === 'danger' ? 'alert' : 'status'}
+      data-hidden={stackIndex >= 3 && !stackExpanded ? "true" : "false"}
+      data-expanded={expanded ? "true" : "false"}
+      role={item.tone === "danger" ? "alert" : "status"}
       onMouseEnter={handlePause}
       onMouseLeave={handleResume}
       onFocus={handlePause}
@@ -140,9 +97,7 @@ export function ToastCard({
               aria-expanded={expanded}
               aria-controls={detailsId}
               aria-label={
-                expanded
-                  ? `Hide details for ${item.title}`
-                  : `Show details for ${item.title}`
+                expanded ? `Hide details for ${item.title}` : `Show details for ${item.title}`
               }
               onClick={() => setExpanded((prev) => !prev)}
             >

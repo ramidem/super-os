@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useId, useRef } from 'react';
-import { Button } from './Button';
+import React, { useEffect, useId, useRef } from "react";
+import { Button } from "./Button";
 
 export interface SheetProps {
   open: boolean;
@@ -12,14 +12,7 @@ export interface SheetProps {
   hideClose?: boolean;
 }
 
-export function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-  footer,
-  hideClose = false,
-}: SheetProps) {
+export function Sheet({ open, onClose, title, children, footer, hideClose = false }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -28,7 +21,7 @@ export function Sheet({
     if (!dialog) return;
 
     if (open && !dialog.open) {
-      dialog.removeAttribute('data-closing');
+      dialog.removeAttribute("data-closing");
       dialog.showModal();
       return;
     }
@@ -36,20 +29,20 @@ export function Sheet({
     if (!open && dialog.open) {
       // Top-layer exit fallback for browsers without overlay + discrete display transitions.
       const supportsNativeExit =
-        typeof window !== 'undefined' &&
-        window.CSS?.supports?.('overlay', 'auto') &&
-        window.CSS?.supports?.('transition-behavior', 'allow-discrete');
+        typeof window !== "undefined" &&
+        window.CSS?.supports?.("overlay", "auto") &&
+        window.CSS?.supports?.("transition-behavior", "allow-discrete");
 
       if (supportsNativeExit) {
         dialog.close();
         return;
       }
 
-      dialog.setAttribute('data-closing', '');
+      dialog.setAttribute("data-closing", "");
       const animations = dialog.getAnimations({ subtree: true });
       const finish = () => {
-        if (!dialog.hasAttribute('data-closing')) return;
-        dialog.removeAttribute('data-closing');
+        if (!dialog.hasAttribute("data-closing")) return;
+        dialog.removeAttribute("data-closing");
         dialog.close();
       };
       if (animations.length === 0) {
@@ -67,7 +60,7 @@ export function Sheet({
     const dialog = ref.current;
     if (!dialog) return;
     // Fallback light-dismiss for browsers without <dialog closedby> support (e.g. Safari).
-    if ('closedBy' in HTMLDialogElement.prototype) return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     const isInside =
@@ -83,7 +76,7 @@ export function Sheet({
       ref={ref}
       className="so-dialog"
       aria-labelledby={titleId}
-      {...({ closedby: 'any' } as Record<string, string>)}
+      {...({ closedby: "any" } as Record<string, string>)}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -91,7 +84,9 @@ export function Sheet({
       onClick={handleClick}
     >
       <div className="so-dialog-header">
-        <h3 id={titleId} className="so-dialog-title">{title}</h3>
+        <h3 id={titleId} className="so-dialog-title">
+          {title}
+        </h3>
         {!hideClose ? (
           <Button variant="soft" onClick={onClose} aria-label="Close modal">
             Done

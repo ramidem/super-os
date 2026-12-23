@@ -1,19 +1,13 @@
-import React from 'react';
-import { Alert } from './Alert';
-import { Button } from './Button';
-import { Card } from './Card';
-import { LayoutGridIcon } from './Icons';
-import { Skeleton } from './Skeleton';
+import React from "react";
+import { Alert } from "./Alert";
+import { Button } from "./Button";
+import { Card } from "./Card";
+import { LayoutGridIcon } from "./Icons";
+import { Skeleton } from "./Skeleton";
 
 function GoogleLogo({ size = 18 }: { size?: number }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      focusable="false"
-    >
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"
@@ -64,22 +58,16 @@ export function AuthSignInScreen({
         </div>
         <div className="so-auth-copy">
           <h1 className="so-auth-title">Sign in to Super OS</h1>
-          <p className="so-auth-subtitle">
-            Use your owner Google account to continue.
-          </p>
+          <p className="so-auth-subtitle">Use your owner Google account to continue.</p>
         </div>
         {error ? (
-          <div style={{ width: '100%', textAlign: 'left' }}>
+          <div style={{ width: "100%", textAlign: "left" }}>
             <Alert tone="danger" title="Sign-in error">
               {error}
             </Alert>
           </div>
         ) : null}
-        <Button
-          variant="soft"
-          className="so-auth-google-btn"
-          onClick={onSignIn}
-        >
+        <Button variant="soft" className="so-auth-google-btn" onClick={onSignIn}>
           <GoogleLogo size={18} />
           Continue with Google
         </Button>
@@ -102,14 +90,14 @@ export function AuthRestrictedScreen({
         <div className="so-auth-logo" aria-hidden="true">
           <LayoutGridIcon size={26} />
         </div>
-        <div style={{ width: '100%', textAlign: 'left' }}>
+        <div style={{ width: "100%", textAlign: "left" }}>
           <Alert tone="danger" title="Access restricted">
-            Signed in as {activeEmail ?? 'unknown'}, which is not the owner account.
+            Signed in as {activeEmail ?? "unknown"}, which is not the owner account.
           </Alert>
         </div>
         <Button
           variant="soft"
-          style={{ width: '100%', justifyContent: 'center' }}
+          style={{ width: "100%", justifyContent: "center" }}
           onClick={onSignOut}
         >
           Sign out

@@ -1,5 +1,5 @@
-import React from 'react';
-import { ChevronIcon } from './Icons';
+import React from "react";
+import { ChevronIcon } from "./Icons";
 
 export interface DisclosureProps {
   title: React.ReactNode;
@@ -8,12 +8,7 @@ export interface DisclosureProps {
   children: React.ReactNode;
 }
 
-export function Disclosure({
-  title,
-  trailing,
-  defaultOpen = false,
-  children,
-}: DisclosureProps) {
+export function Disclosure({ title, trailing, defaultOpen = false, children }: DisclosureProps) {
   return (
     <details className="so-disclosure" open={defaultOpen}>
       <summary>

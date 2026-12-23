@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 
 export interface ProgressBarProps {
   label?: string;
@@ -12,7 +12,7 @@ export function ProgressBar({
   label,
   valueLabel,
   percent,
-  color = 'var(--so-stand)',
+  color = "var(--so-stand)",
 }: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, percent));
   return (
@@ -30,10 +30,7 @@ export function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div
-          className="so-bar-fill"
-          style={{ width: `${clamped}%`, backgroundColor: color }}
-        />
+        <div className="so-bar-fill" style={{ width: `${clamped}%`, backgroundColor: color }} />
       </div>
     </div>
   );

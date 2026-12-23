@@ -1,10 +1,10 @@
-import React from 'react';
+import React from "react";
 
 export interface ListGroupProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
 }
 
-export function ListGroup({ className = '', children, ...props }: ListGroupProps) {
+export function ListGroup({ className = "", children, ...props }: ListGroupProps) {
   return (
     <div className={`so-list-group ${className}`.trim()} {...props}>
       {children}

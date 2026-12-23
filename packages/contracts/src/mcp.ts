@@ -1,21 +1,15 @@
-import type { BaseEntity } from './common';
+import type { BaseEntity } from "./common";
 
-export type McpKeyScope =
-  | 'health:read'
-  | 'ports:read'
-  | 'ports:write'
-  | 'tasks:read'
-  | 'tasks:write';
+export type McpKeyScope = "health:read" | "entries:read" | "entries:write";
 
 export const ALL_MCP_KEY_SCOPES: readonly McpKeyScope[] = [
-  'health:read',
-  'ports:read',
-  'ports:write',
-  'tasks:read',
-  'tasks:write',
+  "health:read",
+  "entries:read",
+  "entries:write",
 ];
 
 export interface McpKeyEntity extends BaseEntity {
+  userId: string;
   label: string;
   prefix: string;
   scopes: McpKeyScope[];

@@ -1,14 +1,11 @@
-import type { AppSettings, UpdateAppSettingsInput } from '@super-os/contracts';
-import { apiFetchJson } from './query';
+import type { AppSettings, UpdateAppSettingsInput } from "@super-os/contracts";
+import { apiFetchJson } from "./query";
 
-export function fetchSettings(
-  apiBase: string,
-  signal?: AbortSignal,
-): Promise<AppSettings> {
+export function fetchSettings(apiBase: string, signal?: AbortSignal): Promise<AppSettings> {
   return apiFetchJson<AppSettings>(
     `${apiBase}/settings`,
-    { signal, cache: 'no-store' },
-    'settings',
+    { signal, cache: "no-store" },
+    "settings",
   );
 }
 
@@ -19,9 +16,9 @@ export function updateSettings(
   return apiFetchJson<AppSettings>(
     `${apiBase}/settings`,
     {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(patch),
     },
-    'settings',
+    "settings",
   );
 }
