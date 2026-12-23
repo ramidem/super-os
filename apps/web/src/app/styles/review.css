@@ -48,6 +48,23 @@
   border-top: 1px solid var(--so-line);
 }
 
+.so-disclosure-body .tasks-review-reflection > .tasks-sheet-actions,
+.goal-scores-footer {
+  margin: 0 -0.95rem -0.9rem;
+  padding: 0.75rem 0.95rem;
+  border-top: 1px solid var(--so-line);
+}
+
+.tasks-review-reflection > .tasks-sheet-actions > a {
+  margin-inline-end: auto;
+}
+
+.so-disclosure-body > .tasks-review-reflection {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .tasks-reflection-grid {
   display: grid;
   gap: 1rem;
@@ -70,7 +87,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tasks-reflection-area {
+.so-input.tasks-reflection-area {
+  background: var(--so-card);
   resize: none;
   border: 1px solid var(--so-line);
   padding: 0.75rem 0.9rem;

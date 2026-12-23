@@ -33,8 +33,9 @@ export function WeeklyReviewPage({ week }: { week?: string }) {
         </div>
       ) : (
         <div className="tasks-stack">
-          <ReviewGoalScores apiBase={apiBase} week={targetWeek} />
-          <WeeklyReviewPanel week={targetWeek} board={board} />
+          <WeeklyReviewPanel week={targetWeek} board={board}>
+            <ReviewGoalScores apiBase={apiBase} week={targetWeek} />
+          </WeeklyReviewPanel>
         </div>
       )}
     </main>

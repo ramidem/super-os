@@ -18,6 +18,7 @@ export function ReflectionForm({
   initialImprove = "",
   submitLabel = "Save review",
   clearOnSubmit = false,
+  footerStart,
   onSave,
 }: {
   idPrefix: string;
@@ -26,6 +27,7 @@ export function ReflectionForm({
   initialImprove?: string;
   submitLabel?: string;
   clearOnSubmit?: boolean;
+  footerStart?: React.ReactNode;
   onSave: (values: ReflectionValues) => void;
 }) {
   const [wentWell, setWentWell] = useState(initialWell);
@@ -118,6 +120,7 @@ export function ReflectionForm({
         </div>
       </div>
       <div className="tasks-sheet-actions">
+        {footerStart}
         <Button type="submit" variant="accent" disabled={!hasContent || !isDirty}>
           {submitLabel}
         </Button>

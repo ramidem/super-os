@@ -6,10 +6,8 @@ import type { PutWeeklyReviewInput } from "@super-os/contracts";
 import {
   Badge,
   Button,
-  Card,
-  CheckIcon,
   ChevronIcon,
-  ProgressBar,
+  Disclosure,
   useMutation,
   useQuery,
   useQueryClient,
@@ -32,9 +30,12 @@ const DEFAULT_API_BASE = (
 export function WeeklyReviewPanel({
   week,
   board,
+  children,
 }: {
   week?: string;
   board: ReturnType<typeof useTaskBoardActions>;
+  /** Shown between the review steps and the reflection. */
+  children?: React.ReactNode;
 }) {
   const { tasks } = board;
   const { toast } = useToast();
@@ -42,7 +43,6 @@ export function WeeklyReviewPanel({
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
   const queryClient = useQueryClient();
   const currentWeek = week ?? getCurrentIsoWeek();
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep] = useState<ReviewStepId | null>(null);
 
   const reviewsQuery = useQuery({
@@ -58,9 +58,7 @@ export function WeeklyReviewPanel({
     },
   });
 
-  const steps = buildReviewSteps(tasks, checked);
-  const doneCount = steps.filter((s) => s.done).length;
-  const percent = (doneCount / steps.length) * 100;
+  const steps = buildReviewSteps(tasks);
   const currentStep = steps.find((s) => s.id === activeStep) ?? null;
 
   const handleSaveReflection = async (values: ReflectionValues) => {
@@ -78,44 +76,20 @@ export function WeeklyReviewPanel({
 
   return (
     <div className="tasks-stack">
-      <Card className="tasks-review-card">
-        <div className="tasks-row-top">
-          <div className="tasks-meta-icon">
-            <strong>Weekly Review</strong>
-            <Badge tone="accent">{currentWeek}</Badge>
-          </div>
-          <div className="tasks-meta-icon">
-            <Link
-              href="/past-reviews"
-              className="tasks-gtd-link so-secondary"
-              style={{ fontSize: "0.82rem" }}
-            >
-              Past reviews
-            </Link>
-            <Badge tone="muted">
-              {doneCount}/{steps.length}
-            </Badge>
-          </div>
-        </div>
-        <ProgressBar percent={percent} color="var(--so-accent)" />
+      <Disclosure
+        defaultOpen
+        title="Weekly Review"
+        trailing={<Badge tone="accent">{currentWeek}</Badge>}
+      >
         <div className="tasks-review-list">
           {steps.map((step) => (
             <div key={step.id} className="tasks-review-row">
               <button
                 type="button"
-                className={`tasks-check-btn ${step.done ? "tasks-check-done" : ""}`}
-                onClick={() => setChecked((prev) => ({ ...prev, [step.id]: !prev[step.id] }))}
-                aria-label={`Toggle ${step.label}`}
-                aria-pressed={step.done}
-              >
-                <CheckIcon size={14} />
-              </button>
-              <button
-                type="button"
                 className="tasks-review-trigger"
                 onClick={() => setActiveStep(step.id)}
               >
-                <span className={step.done ? "tasks-done-title" : undefined}>{step.label}</span>
+                <span>{step.label}</span>
                 <span className="so-secondary" style={{ fontSize: "0.8rem" }}>
                   {step.detail}
                 </span>
@@ -132,7 +106,11 @@ export function WeeklyReviewPanel({
             </div>
           ))}
         </div>
+      </Disclosure>
 
+      {children}
+
+      <Disclosure title="Reflection">
         <ReflectionForm
           idPrefix="current-review"
           initialWell={currentDraft?.wentWell ?? ""}
@@ -140,8 +118,14 @@ export function WeeklyReviewPanel({
           initialImprove={currentDraft?.toImprove ?? ""}
           submitLabel={currentDraft ? "Update review" : "Save review"}
           onSave={handleSaveReflection}
+          footerStart={
+            <Link href="/past-reviews" className="so-btn so-btn-soft">
+              Past reviews
+              <ChevronIcon size={14} />
+            </Link>
+          }
         />
-      </Card>
+      </Disclosure>
 
       <ReviewTriageSheet
         open={Boolean(currentStep)}
