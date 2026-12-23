@@ -62,10 +62,18 @@
 .reports-stuck-list {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
   margin-top: 0.85rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--so-line);
+}
+
+.reports-stuck-list > * {
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.6rem;
+}
+
+.reports-stuck-list > :nth-child(odd) {
+  background: color-mix(in srgb, var(--so-field) 55%, transparent);
 }
 
 .reports-stuck-row {
@@ -83,13 +91,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.reports-stuck-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-shrink: 0;
 }
 
 .reports-charts-grid {
@@ -154,15 +155,51 @@
   gap: 0.65rem;
 }
 
+button.reports-stuck-row {
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.reports-triage-meta {
+  color: var(--so-text-secondary);
+  font-size: 0.8rem;
+}
+
+.reports-triage-late {
+  color: var(--so-move);
+}
+
 .reports-triage-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  justify-content: flex-end;
   gap: 0.35rem;
+  padding-block: 0.35rem;
+}
+
+.reports-triage-footer {
+  display: flex;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--so-line);
+}
+
+.reports-triage-open {
+  margin-inline-start: auto;
 }
 
 .reports-card-head {
   padding-right: 1.65rem;
+}
+
+.reports-head-count {
+  vertical-align: middle;
 }
 
 .reports-link {

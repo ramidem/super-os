@@ -13,6 +13,7 @@ import { GTD_EMPTY_COPY, extractContextTags, filterGtdTasks } from "./gtdFilters
 import { TasksLegend } from "./TasksLegend";
 import { usePersistedGtdTab } from "./useTabNavigation";
 import { useTaskBoardActions } from "./useTaskBoardActions";
+import { useTriageFilter } from "./useTriageFilter";
 import { useUndoShortcut } from "./useTaskUndo";
 import { useUsers } from "./useUsers";
 
@@ -36,10 +37,12 @@ export function TasksBoard() {
   const [editingTask, setEditingTask] = useState<GtdTask | null>(null);
 
   const contextTags = useMemo(() => extractContextTags(tasks), [tasks]);
-  const visibleTasks = useMemo(
+  const tabTasks = useMemo(
     () => filterGtdTasks(tasks, tab, contextFilters),
     [tasks, tab, contextFilters],
   );
+  const triage = useTriageFilter(tasks);
+  const visibleTasks = triage?.tasks ?? tabTasks;
   const subtasksByParent = useMemo(() => {
     const map = new Map<string, typeof tasks>();
     for (const t of tasks) {
@@ -56,7 +59,7 @@ export function TasksBoard() {
     <main className="so-main">
       <AppShellHeader
         currentId="tasks"
-        statusPill={`${visibleTasks.length} ${tab}`}
+        statusPill={`${visibleTasks.length} ${triage?.label.toLowerCase() ?? tab}`}
         trailing={
           <Button
             variant="accent"
@@ -72,7 +75,17 @@ export function TasksBoard() {
 
       <div className="tasks-toolbar">
         <GtdTabsBar value={tab} tasks={tasks} onChange={setTab} />
-        <ContextFilterBar tags={contextTags} value={contextFilters} onChange={setContextFilters} />
+        {triage ? (
+          <Button variant="soft" onClick={() => setTab(tab)} aria-label="Clear filter">
+            {triage.label} ✕
+          </Button>
+        ) : (
+          <ContextFilterBar
+            tags={contextTags}
+            value={contextFilters}
+            onChange={setContextFilters}
+          />
+        )}
       </div>
 
       {loading ? (

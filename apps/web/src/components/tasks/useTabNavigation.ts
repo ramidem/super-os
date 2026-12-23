@@ -7,7 +7,7 @@ import { VALID_GTD_TABS, type GtdTab } from "./gtdFilters";
 const LAST_TAB_KEY = "super-os.tasks.lastTab";
 const LAST_PAGE_KEY = "super-os.tasks.lastPage";
 const BOOTED_KEY = "super-os.tasks.booted";
-const TAB_EVENT = "super-os-tab-change";
+export const TAB_EVENT = "super-os-tab-change";
 const VALID_PAGES = new Set(["/tasks", "/goals", "/reviews", "/past-reviews"]);
 
 function readQueryTab(): GtdTab | null {
@@ -87,7 +87,7 @@ export function usePersistedGtdTab(isBoardPage: boolean) {
         booted = true;
       }
 
-      if (!booted && !queryTab) {
+      if (!booted && !window.location.search) {
         try {
           const savedPage = window.localStorage.getItem(LAST_PAGE_KEY);
           if (savedPage && savedPage !== "/tasks" && VALID_PAGES.has(savedPage)) {

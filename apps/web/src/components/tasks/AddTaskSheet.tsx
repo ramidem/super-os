@@ -1,6 +1,7 @@
 "use client";
 
 import type { CreateEntryInput, UpdateEntryInput, UserEntity } from "@super-os/contracts";
+import type { ReactNode } from "react";
 import { Alert, Button, Sheet } from "@super-os/ui";
 import { EntryAttachments } from "./EntryAttachments";
 import type { GtdTask } from "./staticTasks";
@@ -16,6 +17,7 @@ export function AddTaskSheet({
   apiBase,
   users = [],
   childNotes = [],
+  actions,
   onClose,
   onAdd,
   onSave,
@@ -25,6 +27,7 @@ export function AddTaskSheet({
   apiBase?: string;
   users?: UserEntity[];
   childNotes?: GtdTask[];
+  actions?: ReactNode;
   onClose: () => void;
   onAdd: (input: AddGtdTaskInput) => Promise<unknown>;
   onSave?: (id: string, input: UpdateEntryInput) => Promise<unknown>;
@@ -48,6 +51,7 @@ export function AddTaskSheet({
         <TaskFormFields form={form} set={set} users={users} autoFocusTitle />
         {task && apiBase ? <EntryAttachments apiBase={apiBase} entryId={task.id} /> : null}
         {task ? <TaskMetadataSection task={task} notes={childNotes} /> : null}
+        {actions ? <div className="reports-triage-actions">{actions}</div> : null}
         <div className="tasks-sheet-actions">
           <Button type="button" variant="soft" onClick={handleClose}>
             Cancel
