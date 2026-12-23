@@ -17,8 +17,12 @@
 
 ## Do Soon — Daily Loop & Phone Deploy
 
+### Projects (`apps/tasks`)
+- [ ] **Dedicated project view & progress:** Support project detail cards/pages, creating sub-items directly under a project, and progress counts (`done / total` sub-items).
+- [ ] **Re-parenting (1-level max):** Allow assigning or changing `parentId` from `EditTaskSheet` to move tasks into or out of a project, enforcing 1 level of nesting (only root tasks can have sub-items).
+
 ### Reports (`apps/tasks/src/components/reports/ReportsView.tsx`)
-- [ ] **Stuck tasks warning:** Fetch open tasks in `ReportsView` and show the stuck alert when any open task has `moved >= 3`.
+- [x] **Stuck tasks & migration health:** Fetch tasks in `ReportsView`, show stuck alert (`moved >= 3`), total moved, overdue open, on-time rate, and `Done`/`Migrated`/`Dropped` ratio.
 - [ ] **Daily counts form:** Add a compact form wired to `PATCH /api/days/{YYYY-MM-DD}` for `applications`, `outreach`, `followups`, `freelance_outreach`, `dsa_min`, `money_actions`, `responses`, `interviews`, `offers`, `income_php`, and `note`.
 
 ### PWA, Ops & Cloud Run
