@@ -25,6 +25,26 @@ export interface TaskInstruction {
   reply: TaskInstructionReply | null;
 }
 
+export interface TaskAlarm {
+  at?: string | null;
+  location?: string | null;
+  offsetMinutes?: number | null;
+}
+
+export type TaskRecurrenceFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export interface TaskRecurrenceRule {
+  frequency: TaskRecurrenceFrequency;
+  interval?: number;
+  endDate?: string | null;
+}
+
+export interface TaskAttachment {
+  name: string;
+  url: string;
+  mimeType?: string | null;
+}
+
 export interface PendingInstruction extends TaskInstruction {
   taskId: string;
   title: string;
@@ -36,7 +56,15 @@ export interface TaskEntity extends BaseEntity {
   priority: TaskPriority;
   status: TaskStatus;
   notes?: string;
+  url?: string | null;
   due?: string | null;
+  startDate?: string | null;
+  flagged?: boolean;
+  tags?: string[];
+  alarms?: TaskAlarm[];
+  recurrenceRule?: TaskRecurrenceRule | null;
+  parentId?: string | null;
+  attachments?: TaskAttachment[];
   owner?: string | null;
   why?: string | null;
   note?: string | null;
@@ -56,7 +84,15 @@ export interface CreateTaskInput {
   folder?: string;
   priority?: TaskPriority;
   notes?: string;
+  url?: string | null;
   due?: string | null;
+  startDate?: string | null;
+  flagged?: boolean;
+  tags?: string[];
+  alarms?: TaskAlarm[];
+  recurrenceRule?: TaskRecurrenceRule | null;
+  parentId?: string | null;
+  attachments?: TaskAttachment[];
   owner?: string | null;
   why?: string | null;
   note?: string | null;
@@ -71,7 +107,15 @@ export interface UpdateTaskInput {
   priority?: TaskPriority;
   status?: TaskStatus;
   notes?: string;
+  url?: string | null;
   due?: string | null;
+  startDate?: string | null;
+  flagged?: boolean;
+  tags?: string[];
+  alarms?: TaskAlarm[];
+  recurrenceRule?: TaskRecurrenceRule | null;
+  parentId?: string | null;
+  attachments?: TaskAttachment[];
   owner?: string | null;
   why?: string | null;
   note?: string | null;

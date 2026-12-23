@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type {
   CreateTaskInput,
+  TaskAlarm,
+  TaskAttachment,
   TaskEntity,
   TaskInstruction,
   TaskPriority,
+  TaskRecurrenceRule,
   TaskStatus,
   UpdateTaskInput,
 } from '@super-os/contracts';
@@ -35,7 +38,24 @@ export class FirestoreTaskRepository
       priority: (data.priority as TaskPriority) ?? 'P2',
       status: (data.status as TaskStatus) ?? 'open',
       notes: typeof data.notes === 'string' ? data.notes : undefined,
+      url: typeof data.url === 'string' ? data.url : null,
       due: typeof data.due === 'string' ? data.due : null,
+      startDate: typeof data.startDate === 'string' ? data.startDate : null,
+      flagged: Boolean(data.flagged),
+      tags: Array.isArray(data.tags)
+        ? data.tags.filter((t): t is string => typeof t === 'string')
+        : [],
+      alarms: Array.isArray(data.alarms)
+        ? (data.alarms as TaskAlarm[])
+        : [],
+      recurrenceRule:
+        data.recurrenceRule && typeof data.recurrenceRule === 'object'
+          ? (data.recurrenceRule as TaskRecurrenceRule)
+          : null,
+      parentId: typeof data.parentId === 'string' ? data.parentId : null,
+      attachments: Array.isArray(data.attachments)
+        ? (data.attachments as TaskAttachment[])
+        : [],
       owner: typeof data.owner === 'string' ? data.owner : null,
       why: typeof data.why === 'string' ? data.why : null,
       note: typeof data.note === 'string' ? data.note : null,
@@ -60,7 +80,15 @@ export class FirestoreTaskRepository
       folder: input.folder ?? 'Inbox',
       priority: input.priority ?? 'P2',
       status: 'open' as TaskStatus,
+      url: input.url ?? null,
       due: input.due ?? null,
+      startDate: input.startDate ?? null,
+      flagged: Boolean(input.flagged),
+      tags: input.tags ?? [],
+      alarms: input.alarms ?? [],
+      recurrenceRule: input.recurrenceRule ?? null,
+      parentId: input.parentId ?? null,
+      attachments: input.attachments ?? [],
       owner: input.owner ?? null,
       why: input.why ?? null,
       note: input.note ?? null,
