@@ -205,3 +205,133 @@
   align-items: center;
   justify-content: center;
 }
+
+.goal-menu {
+  min-width: 9rem;
+  padding: 0.3rem;
+  border: 1px solid var(--so-line);
+  border-radius: var(--so-radius-card-compact);
+  background: var(--so-card-elevated, var(--so-card));
+  box-shadow: var(--so-shadow-card, 0 8px 24px rgb(0 0 0 / 0.16));
+  color: var(--so-text);
+}
+
+.goal-menu:popover-open {
+  display: grid;
+}
+
+.goal-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.goal-menu-item:hover {
+  background: var(--so-field);
+}
+
+.goal-menu-danger {
+  color: var(--so-danger);
+}
+
+@supports (position-area: block-end) {
+  .goal-menu {
+    inset: auto;
+    margin: 0.3rem 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+.goal-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.goal-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.75rem;
+  height: 3.75rem;
+  font-size: 0.95rem;
+}
+
+.goal-ring-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mask: radial-gradient(farthest-side, #0000 calc(100% - 0.4rem), #000 calc(100% - 0.35rem));
+}
+
+.goal-head-title {
+  display: grid;
+  justify-items: start;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.goal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.goal-weeks .so-bar-list {
+  row-gap: 0;
+}
+
+/* Widens the hover tint halfway to the card edge without moving the row content. */
+.goal-weeks .so-bar-row-button {
+  width: auto;
+  margin-inline: -0.72rem;
+  padding-inline: 0.72rem;
+}
+
+.goal-card {
+  padding: 0.5rem 0.4rem;
+}
+
+.goal-weeks {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.goal-weeks[hidden] {
+  display: none;
+}
+
+.goal-head-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.goal-icon-button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.goal-weeks-toggle[aria-expanded="true"] {
+  transform: rotate(180deg);
+}

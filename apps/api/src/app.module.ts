@@ -7,6 +7,7 @@ import { RequestTracingMiddleware } from "./logging/request-tracing.middleware";
 import { AttachmentsModule } from "./modules/attachments/attachments.module";
 import { CollectionsModule } from "./modules/collections/collections.module";
 import { EntriesModule } from "./modules/entries/entries.module";
+import { GoalsModule } from "./modules/goals/goals.module";
 import { McpModule } from "./modules/mcp/mcp.module";
 import { McpKeysModule } from "./modules/mcp-keys/mcp-keys.module";
 import { ReviewsModule } from "./modules/reviews/reviews.module";
@@ -22,6 +23,7 @@ import { UsersModule } from "./modules/users/users.module";
     UsersModule,
     EntriesModule,
     CollectionsModule,
+    GoalsModule,
     AttachmentsModule,
     ReviewsModule,
     SettingsModule,

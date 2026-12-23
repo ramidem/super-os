@@ -39,16 +39,6 @@
 - [ ] **Daily backups & owner-note hook (`apps/api`):** Add scheduled Firestore backup (14 kept) and an owner-note webhook replacing `SUPER_TASK_NOTE_HOOK`.
 - [ ] **Cloud Run verification (Step 4):** Confirm `OWNER_EMAIL` and Firebase/auth env vars in Cloud Run, verify unauthenticated requests return `401`, and test per-agent MCP tokens.
 
-### Goals (`apps/web` and `apps/api`)
-
-A goal is one result to reach by a set time (default 12 weeks), e.g. "Land 2 clients". Reviews stays as its own tab.
-
-- [ ] **Goal:** Title, start date and length in days, weeks or years (default 12 weeks), up to 3 active. Shows progress through it, e.g. "week 3 of 12".
-- [ ] **Link tasks:** A task can belong to one goal (optional).
-- [ ] **Weekly score:** Goal tasks planned at the start of the week that got done, out of all planned. Target 85%.
-- [ ] **Goals tab:** New tab listing each goal with its score.
-- [ ] **Scores in weekly review:** The review shows each goal's score.
-
 ---
 
 ## Optional — Brief, Checklists & SSR

@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Moon,
   MoreHorizontal,
+  MoreVertical,
   Pencil,
   Plus,
   Settings,
@@ -119,6 +120,7 @@ export function ArrowUpIcon({ size = 14 }: { size?: number }) {
   return <ArrowUp size={size} strokeWidth={2.4} aria-hidden="true" />;
 }
 
-export function MoreIcon({ size = 18 }: { size?: number }) {
-  return <MoreHorizontal size={size} strokeWidth={2} aria-hidden="true" />;
+export function MoreIcon({ size = 18, vertical }: { size?: number; vertical?: boolean }) {
+  const Dots = vertical ? MoreVertical : MoreHorizontal;
+  return <Dots size={size} strokeWidth={2} aria-hidden="true" />;
 }

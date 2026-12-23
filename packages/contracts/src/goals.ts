@@ -1,0 +1,49 @@
+import type { BaseEntity } from "./common";
+
+export interface GoalEntity extends BaseEntity {
+  userId: string;
+  title: string;
+  /** Tasks carrying any of these tags (without "#") count towards the goal. */
+  tags: string[];
+  startDate: string;
+  endDate: string;
+}
+
+export interface CreateGoalInput {
+  title: string;
+  tags: string[];
+  startDate: string;
+  endDate: string;
+}
+
+export type GoalTaskState = "done" | "migrated" | "dropped" | "open";
+
+export interface GoalTask {
+  id: string;
+  state: GoalTaskState;
+}
+
+export interface GoalCounts {
+  done: number;
+  planned: number;
+  /** Part of `planned` that was moved on instead of finished. */
+  migrated: number;
+  /** Dropped that week. Not part of `planned`. */
+  dropped: number;
+}
+
+export interface GoalWeekScore extends GoalCounts {
+  week: number;
+  /** The tasks behind the counts. */
+  tasks: GoalTask[];
+}
+
+export interface GoalReport extends GoalEntity {
+  currentWeek: number;
+  totalWeeks: number;
+  /** One score per started week, oldest first. */
+  weeks: GoalWeekScore[];
+}
+
+export const GOAL_TARGET_PERCENT = 85;
+export const GOAL_DEFAULT_DAYS = 84;

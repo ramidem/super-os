@@ -4,6 +4,9 @@ import { useEffect, useMemo } from "react";
 import { ActivityIcon, EmptyState, Skeleton, useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import { AppShellHeader, type HeaderPageId } from "../layout/AppShellHeader";
+import { GoalCard } from "../goals/GoalCard";
+import { GoalLegend } from "../goals/GoalLegend";
+import { useGoals } from "../goals/useGoals";
 import { useSettings } from "../settings/SettingsProvider";
 import { useTasks } from "../tasks/useTasks";
 import { TaskHealthSection } from "./TaskHealthSection";
@@ -21,6 +24,8 @@ export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageI
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
   const { tasks, loading, error, actTask, migrateTask } = useTasks(apiBase);
+
+  const { goals } = useGoals(apiBase);
 
   useEffect(() => {
     if (!error) return;
@@ -50,6 +55,10 @@ export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageI
         />
       ) : (
         <div className="tasks-stack">
+          {goals.length > 0 ? <GoalLegend /> : null}
+          {goals.map((goal) => (
+            <GoalCard key={goal.id} apiBase={apiBase} goal={goal} />
+          ))}
           <TaskHealthSection health={taskHealth} />
           <TaskTriageSection health={taskHealth} onAct={actTask} onMigrate={migrateTask} />
         </div>

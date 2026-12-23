@@ -24,7 +24,12 @@ export function useTasks(apiBase: string) {
     queryFn: ({ signal }) => fetchEntries(apiBase, "all", signal),
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: entriesKey });
+  // Goal scores are computed from tasks, so they go stale with them.
+  const invalidate = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: entriesKey }),
+      queryClient.invalidateQueries({ queryKey: ["goals", apiBase] }),
+    ]);
 
   const addMutation = useMutation({
     mutationFn: (input: CreateEntryInput) => createEntry(apiBase, input),

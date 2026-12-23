@@ -6,6 +6,7 @@ import {
   ATTACHMENT_REPOSITORY,
   COLLECTION_REPOSITORY,
   ENTRY_REPOSITORY,
+  GOAL_REPOSITORY,
   MCP_KEY_REPOSITORY,
   REVIEW_REPOSITORY,
   SETTINGS_REPOSITORY,
@@ -17,6 +18,8 @@ import { FirestoreCollectionRepository } from "../modules/collections/firestore-
 import { MemoryCollectionRepository } from "../modules/collections/memory-collection.repository";
 import { FirestoreEntryRepository } from "../modules/entries/firestore-entry.repository";
 import { MemoryEntryRepository } from "../modules/entries/memory-entry.repository";
+import { FirestoreGoalRepository } from "../modules/goals/firestore-goal.repository";
+import { MemoryGoalRepository } from "../modules/goals/memory-goal.repository";
 import { FirestoreMcpKeyRepository } from "../modules/mcp-keys/firestore-mcp-key.repository";
 import { MemoryMcpKeyRepository } from "../modules/mcp-keys/memory-mcp-key.repository";
 import { FirestoreReviewRepository } from "../modules/reviews/firestore-review.repository";
@@ -63,6 +66,7 @@ export class DatabaseModule {
           MemoryCollectionRepository,
           FirestoreCollectionRepository,
         ),
+        makeProvider(GOAL_REPOSITORY, MemoryGoalRepository, FirestoreGoalRepository),
         makeProvider(
           ATTACHMENT_REPOSITORY,
           MemoryAttachmentRepository,
@@ -78,6 +82,7 @@ export class DatabaseModule {
         USER_REPOSITORY,
         ENTRY_REPOSITORY,
         COLLECTION_REPOSITORY,
+        GOAL_REPOSITORY,
         ATTACHMENT_REPOSITORY,
         REVIEW_REPOSITORY,
         SETTINGS_REPOSITORY,

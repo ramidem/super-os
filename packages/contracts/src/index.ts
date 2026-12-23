@@ -1,6 +1,7 @@
 export * from "./common";
 export * from "./users";
 export * from "./entries";
+export * from "./goals";
 export * from "./settings";
 export * from "./mcp";
 

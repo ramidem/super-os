@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@super-os/ui";
+import { ReviewGoalScores } from "../goals/ReviewGoalScores";
 import { AppShellHeader } from "../layout/AppShellHeader";
 import { useSettings } from "../settings/SettingsProvider";
 import { getCurrentIsoWeek } from "./gtdFilters";
@@ -31,7 +32,10 @@ export function WeeklyReviewPage({ week }: { week?: string }) {
           <Skeleton height={64} />
         </div>
       ) : (
-        <WeeklyReviewPanel week={targetWeek} board={board} />
+        <div className="tasks-stack">
+          <ReviewGoalScores apiBase={apiBase} week={targetWeek} />
+          <WeeklyReviewPanel week={targetWeek} board={board} />
+        </div>
       )}
     </main>
   );

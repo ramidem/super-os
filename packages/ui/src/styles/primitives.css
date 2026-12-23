@@ -430,8 +430,36 @@ details[open] > summary > .so-chevron {
   font-size: 0.84rem;
 }
 
+/* One grid for all rows, so every bar starts and ends at the same place. */
+.so-bar-list {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem 0.75rem;
+}
+
+.so-bar-list > .so-bar-row {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.so-bar-row-button {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.so-bar-row-button:hover {
+  background: color-mix(in srgb, var(--so-field) 50%, transparent);
+}
+
 .so-bar-track {
-  height: 8px;
+  height: 10px;
   border-radius: var(--so-radius-pill);
   background: var(--so-field);
   overflow: hidden;
