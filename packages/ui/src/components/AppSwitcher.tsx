@@ -119,7 +119,7 @@ export function AppSwitcher({
             const props = {
               className: `so-app-menu-item${isActive ? ' is-active' : ''}`,
               'aria-current': isActive ? ('page' as const) : undefined,
-              onClick: () => close(false),
+              onClick: () => setOpen(false),
               children,
             };
             return (
