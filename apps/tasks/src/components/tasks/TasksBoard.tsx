@@ -10,24 +10,17 @@ import { GtdTabsBar } from './GtdTabsBar';
 import { GtdTaskRow } from './GtdTaskRow';
 import {
   GTD_EMPTY_COPY,
-  VALID_GTD_TABS,
   extractContextTags,
   filterGtdTasks,
-  type GtdTab,
 } from './gtdFilters';
 import { TasksLegend } from './TasksLegend';
+import { usePersistedGtdTab } from './useTabNavigation';
 import { useTaskBoardActions } from './useTaskBoardActions';
 import { WeeklyReviewPanel } from './WeeklyReviewPanel';
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
 ).replace(/\/$/, '');
-
-function readInitialTab(): GtdTab {
-  if (typeof window === 'undefined') return 'today';
-  const param = new URLSearchParams(window.location.search).get('tab') as GtdTab | null;
-  return param && VALID_GTD_TABS.has(param) ? param : 'today';
-}
 
 export function TasksBoard() {
   const { apiBaseUrl } = useSettings();
@@ -35,7 +28,7 @@ export function TasksBoard() {
   const { tasks, loading, onAdd, onDone, onMigrate, onSchedule, onDrop, onReopen } =
     useTaskBoardActions(apiBase);
 
-  const [tab, setTab] = useState<GtdTab>(readInitialTab);
+  const { tab, setTab } = usePersistedGtdTab(true);
   const [contextFilter, setContextFilter] = useState<string>('all');
   const [addOpen, setAddOpen] = useState(false);
 
@@ -44,6 +37,16 @@ export function TasksBoard() {
     () => filterGtdTasks(tasks, tab, contextFilter),
     [tasks, tab, contextFilter],
   );
+  const subtasksByParent = useMemo(() => {
+    const map = new Map<string, typeof tasks>();
+    for (const t of tasks) {
+      if (!t.parentId) continue;
+      const list = map.get(t.parentId) ?? [];
+      list.push(t);
+      map.set(t.parentId, list);
+    }
+    return map;
+  }, [tasks]);
   const emptyCopy = GTD_EMPTY_COPY[tab];
 
   return (
@@ -84,16 +87,16 @@ export function TasksBoard() {
       ) : (
         <div className="tasks-stack">
           {visibleTasks.map((task) => (
-            <div key={task.id} style={tab === 'projects' && task.parentId ? { paddingLeft: 20 } : undefined}>
-              <GtdTaskRow
-                task={task}
-                onDone={onDone}
-                onMigrate={onMigrate}
-                onSchedule={onSchedule}
-                onDrop={onDrop}
-                onReopen={onReopen}
-              />
-            </div>
+            <GtdTaskRow
+              key={task.id}
+              task={task}
+              subtasks={subtasksByParent.get(task.id) ?? []}
+              onDone={onDone}
+              onMigrate={onMigrate}
+              onSchedule={onSchedule}
+              onDrop={onDrop}
+              onReopen={onReopen}
+            />
           ))}
         </div>
       )}

@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AppHeader, createSuperOsHeaderItems } from '@super-os/ui';
+import { saveLastPage } from '../tasks/useTabNavigation';
 import { ThemeToggle } from './ThemeToggle';
 
 const DROPDOWN_APPS = createSuperOsHeaderItems({
   currentApp: 'tasks',
-  osUrl: process.env.NEXT_PUBLIC_OS_URL ?? 'http://localhost:3000',
-  portsUrl: process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001',
+  osUrl: process.env.NEXT_PUBLIC_OS_URL ?? 'http://localhost:5550',
+  portsUrl: process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:5551',
 });
 
 export function AppShellHeader({
@@ -37,6 +38,7 @@ export function AppShellHeader({
             href="/"
             className="so-header-link"
             aria-current={!isReports && !isReviews ? 'page' : undefined}
+            onClick={() => saveLastPage('/')}
           >
             Tasks
           </Link>
@@ -44,6 +46,7 @@ export function AppShellHeader({
             href="/reviews"
             className="so-header-link"
             aria-current={isReviews ? 'page' : undefined}
+            onClick={() => saveLastPage('/reviews')}
           >
             Reviews
           </Link>
@@ -51,6 +54,7 @@ export function AppShellHeader({
             href="/reports"
             className="so-header-link"
             aria-current={isReports ? 'page' : undefined}
+            onClick={() => saveLastPage('/reports')}
           >
             Reports
           </Link>

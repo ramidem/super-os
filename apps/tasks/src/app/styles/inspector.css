@@ -1,0 +1,226 @@
+.tasks-inspector {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tasks-inspector-section {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.tasks-inspector-heading {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--so-text-secondary);
+  padding-inline: 0.35rem;
+}
+
+.tasks-inspector-card {
+  border-radius: 0.9rem;
+  background: var(--so-field);
+  border: 1px solid var(--so-line);
+  overflow: hidden;
+}
+
+.tasks-inspector-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.7rem;
+  padding: 0.5rem 0.85rem;
+  border-top: 1px solid var(--so-line);
+}
+
+.tasks-inspector-row:first-child {
+  border-top: 0;
+}
+
+.tasks-inspector-subrow {
+  padding: 0 0.85rem 0.65rem;
+}
+
+.tasks-inspector-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--so-text);
+  flex-shrink: 0;
+}
+
+.tasks-inspector-icon {
+  display: inline-flex;
+  color: var(--so-text-secondary);
+}
+
+.tasks-inspector-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--so-text);
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.tasks-inspector-input-right {
+  text-align: right;
+  min-width: 0;
+  flex: 1;
+}
+
+.tasks-inspector-date {
+  width: auto;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.tasks-inspector-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.tasks-inspector-textarea {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--so-text);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  resize: none;
+  outline: none;
+}
+
+.tasks-inspector-select {
+  border: 0;
+  background: transparent;
+  color: var(--so-text-secondary);
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: right;
+  cursor: pointer;
+  outline: none;
+}
+
+.tasks-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tasks-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.tasks-switch-track {
+  width: 2.55rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--so-line);
+  padding: 0.14rem;
+  transition: background 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tasks-switch-thumb {
+  width: 1.22rem;
+  height: 1.22rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease;
+}
+
+.tasks-switch input:checked + .tasks-switch-track {
+  background: var(--so-accent);
+}
+
+.tasks-switch input:checked + .tasks-switch-track .tasks-switch-thumb {
+  transform: translateX(1.05rem);
+}
+
+.tasks-inspector-subvalue {
+  font-size: 0.78rem;
+  color: var(--so-accent);
+  line-height: 1.25;
+}
+
+.tasks-inspector-label-stack {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.tasks-daypicker {
+  padding: 0.35rem 0.65rem 0.65rem;
+  border-top: 1px solid var(--so-line);
+  --rdp-accent-color: var(--so-accent);
+  --rdp-accent-background-color: color-mix(in srgb, var(--so-accent) 14%, transparent);
+  --rdp-day_button-width: 2.1rem;
+  --rdp-day_button-height: 2.1rem;
+  --rdp-day-width: 2.2rem;
+  --rdp-day-height: 2.2rem;
+  font-size: 0.84rem;
+}
+
+.tasks-repeat-custom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 0 0.85rem 0.6rem;
+  font-size: 0.86rem;
+  color: var(--so-text-secondary);
+}
+
+.tasks-repeat-interval {
+  width: 3.25rem;
+  padding: 0.22rem 0.4rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--so-line);
+  background: var(--so-bg);
+  color: var(--so-text);
+  font: inherit;
+  text-align: center;
+}
+
+.tasks-dow-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  padding: 0 0.85rem 0.65rem;
+}
+
+.tasks-dom-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  padding: 0 0.85rem 0.65rem;
+}
+
+.tasks-grid-pill {
+  padding: 0.35rem 0;
+  border-radius: 0.45rem;
+  border: 1px solid var(--so-line);
+  background: var(--so-bg);
+  color: var(--so-text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.tasks-grid-pill.is-active {
+  background: var(--so-accent);
+  border-color: var(--so-accent);
+  color: #fff;
+  font-weight: 600;
+}

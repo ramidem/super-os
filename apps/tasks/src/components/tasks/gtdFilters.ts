@@ -75,6 +75,11 @@ export function extractContextTags(tasks: GtdTask[]): string[] {
   return Array.from(tags).sort();
 }
 
+function excludeNestedChildren(list: GtdTask[]): GtdTask[] {
+  const listIds = new Set(list.map((t) => t.id));
+  return list.filter((t) => !t.parentId || !listIds.has(t.parentId));
+}
+
 export function filterGtdTasks(
   tasks: GtdTask[],
   tab: GtdTab,
@@ -83,7 +88,7 @@ export function filterGtdTasks(
 ): GtdTask[] {
   if (tab === 'review') return [];
   if (tab === 'archive') {
-    return tasks.filter((task) => task.status !== 'open');
+    return excludeNestedChildren(tasks.filter((task) => task.status !== 'open'));
   }
 
   const todayIso = toLocalIsoDate(now);
@@ -122,12 +127,11 @@ export function filterGtdTasks(
   }
 
   if (contextFilter === 'flagged') {
-    return list.filter((t) => Boolean(t.flagged));
+    list = list.filter((t) => Boolean(t.flagged));
+  } else if (contextFilter !== 'all') {
+    list = list.filter((t) => t.tags?.includes(contextFilter));
   }
-  if (contextFilter !== 'all') {
-    return list.filter((t) => t.tags?.includes(contextFilter));
-  }
-  return list;
+  return excludeNestedChildren(list);
 }
 
 export function parseQuickCapture(raw: string): {

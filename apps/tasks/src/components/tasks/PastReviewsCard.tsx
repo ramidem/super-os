@@ -20,15 +20,14 @@ import {
 import { fetchReviews, saveReview, toFriendlyApiError } from '../../lib/api/tasks';
 import { AppShellHeader } from '../layout/AppShellHeader';
 import { useSettings } from '../settings/SettingsProvider';
-import { GtdTabsBar } from './GtdTabsBar';
-import { GtdTaskRow } from './GtdTaskRow';
 import { getCurrentIsoWeek } from './gtdFilters';
+import { GtdTaskRow } from './GtdTaskRow';
 import { ReflectionForm, type ReflectionValues } from './ReflectionForm';
 import type { GtdTask } from './staticTasks';
-import { useTasks } from './useTasks';
+import { useRememberPage } from './useTabNavigation';
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
 ).replace(/\/$/, '');
 
 export function ReviewsBoard() {
@@ -38,8 +37,8 @@ export function ReviewsBoard() {
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
   const queryClient = useQueryClient();
   const currentWeek = getCurrentIsoWeek();
+  useRememberPage('/reviews');
 
-  const { tasks } = useTasks(apiBase);
   const reviewsQuery = useQuery({
     queryKey: ['reviews', apiBase],
     queryFn: ({ signal }) => fetchReviews(apiBase, signal),
@@ -106,8 +105,6 @@ export function ReviewsBoard() {
           </Button>
         }
       />
-
-      <GtdTabsBar tasks={tasks as GtdTask[]} />
 
       {reviewsQuery.isLoading ? (
         <div className="tasks-stack" aria-busy="true">

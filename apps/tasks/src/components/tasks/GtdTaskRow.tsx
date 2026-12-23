@@ -1,15 +1,18 @@
 'use client';
 
-import { Badge, Button, Card, CheckIcon, ChevronIcon, CloseIcon } from '@super-os/ui';
+import { useState } from 'react';
+import { Badge, Card, CheckIcon, InfoIcon } from '@super-os/ui';
 import type { GtdTask } from './staticTasks';
-import { TaskDetailsDisclosure } from './TaskDetailsDisclosure';
+import { TaskDetailsBody, hasTaskDetails } from './TaskDetailsDisclosure';
 import { toLocalIsoDate } from './taskFilters';
-import { BellIcon, CalendarIcon, LinkIcon, ReopenIcon, RepeatIcon } from './TaskIcons';
+import { BellIcon, BranchIcon, LinkIcon, RepeatIcon } from './TaskIcons';
+import { TaskRowActions } from './TaskRowActions';
 
 export function GtdTaskRow({
   task,
   flat = false,
   readOnly = false,
+  subtasks = [],
   onDone,
   onMigrate,
   onSchedule,
@@ -19,12 +22,16 @@ export function GtdTaskRow({
   task: GtdTask;
   flat?: boolean;
   readOnly?: boolean;
+  subtasks?: GtdTask[];
   onDone?: (id: string) => void;
   onMigrate?: (id: string) => void;
   onSchedule?: (id: string) => void;
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
 }) {
+  const [showSubtasks, setShowSubtasks] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+  const showDetailsToggle = hasTaskDetails(task);
   const hasAlarm = Boolean(task.alarms && task.alarms.length > 0);
   const isOpen = task.status === 'open';
   const todayIso = toLocalIsoDate(new Date());
@@ -62,6 +69,18 @@ export function GtdTaskRow({
             {task.owner ? <Badge tone="exercise">@{task.owner}</Badge> : null}
           </div>
           <div className="tasks-gtd-meta so-secondary">
+            {showDetailsToggle ? (
+              <button
+                type="button"
+                className="tasks-details-icon-btn"
+                aria-expanded={showDetails}
+                onClick={() => setShowDetails((prev) => !prev)}
+                title="Details"
+                aria-label="Details"
+              >
+                <InfoIcon size={13} />
+              </button>
+            ) : null}
             {task.folder ? <span>{task.folder}</span> : null}
             {task.due ? <span className={isOverdue ? 'tasks-due-overdue' : undefined}>!{task.due}</span> : null}
             {hasAlarm ? (
@@ -95,56 +114,69 @@ export function GtdTaskRow({
                 <LinkIcon />
               </a>
             ) : null}
+            {subtasks.length > 0 ? (
+              <button
+                type="button"
+                className="tasks-subitems-pill"
+                aria-expanded={showSubtasks}
+                onClick={() => setShowSubtasks((prev) => !prev)}
+                title={`${subtasks.length} sub-item${subtasks.length === 1 ? '' : 's'}`}
+                aria-label={`${subtasks.length} sub-item${subtasks.length === 1 ? '' : 's'}`}
+              >
+                <BranchIcon />
+                <span>{subtasks.length}</span>
+              </button>
+            ) : null}
           </div>
-          <TaskDetailsDisclosure task={task} />
+          {showDetailsToggle && showDetails ? <TaskDetailsBody task={task} /> : null}
         </div>
       </div>
 
       {!readOnly ? (
-        <div className="tasks-gtd-actions">
-          {isOpen ? (
-            <>
-              <Button
-                variant="soft"
-                className="tasks-icon-circle-btn tasks-btn-migrate"
-                onClick={() => onMigrate?.(task.id)}
-                title="Migrate forward"
-                aria-label="Migrate forward"
-              >
-                <ChevronIcon size={16} />
-              </Button>
-              <Button
-                variant="soft"
-                className="tasks-icon-circle-btn tasks-btn-schedule"
-                onClick={() => onSchedule?.(task.id)}
-                title="Schedule"
-                aria-label="Schedule"
-              >
-                <CalendarIcon size={16} />
-              </Button>
-              <Button
-                variant="soft"
-                className="tasks-icon-circle-btn tasks-btn-drop"
-                onClick={() => onDrop?.(task.id)}
-                title="Drop"
-                aria-label="Drop"
-              >
-                <CloseIcon size={16} />
-              </Button>
-            </>
-          ) : (
-            <Button variant="soft" onClick={() => onReopen?.(task.id)} title="Reopen" aria-label="Reopen">
-              <ReopenIcon size={15} />
-            </Button>
-          )}
-        </div>
+        <TaskRowActions
+          taskId={task.id}
+          isOpen={isOpen}
+          onMigrate={onMigrate}
+          onSchedule={onSchedule}
+          onDrop={onDrop}
+          onReopen={onReopen}
+        />
       ) : null}
     </div>
   );
 
+  const subitemsBlock =
+    showSubtasks && subtasks.length > 0 ? (
+      <div className="tasks-subitems-list">
+        {subtasks.map((sub) => (
+          <GtdTaskRow
+            key={sub.id}
+            task={sub}
+            flat
+            readOnly={readOnly}
+            onDone={onDone}
+            onMigrate={onMigrate}
+            onSchedule={onSchedule}
+            onDrop={onDrop}
+            onReopen={onReopen}
+          />
+        ))}
+      </div>
+    ) : null;
+
   if (flat) {
-    return <div className={`tasks-gtd-flat${isOverdue ? ' tasks-gtd-overdue' : ''}`}>{content}</div>;
+    return (
+      <div className={`tasks-gtd-flat${isOverdue ? ' tasks-gtd-overdue' : ''}`}>
+        {content}
+        {subitemsBlock}
+      </div>
+    );
   }
 
-  return <Card className={`tasks-gtd-card${isOverdue ? ' tasks-gtd-overdue' : ''}`}>{content}</Card>;
+  return (
+    <Card className={`tasks-gtd-card${isOverdue ? ' tasks-gtd-overdue' : ''}`}>
+      {content}
+      {subitemsBlock}
+    </Card>
+  );
 }

@@ -19,14 +19,13 @@ import { fetchReviews, saveReview } from '../../lib/api/tasks';
 import { useSettings } from '../settings/SettingsProvider';
 import { getCurrentIsoWeek } from './gtdFilters';
 import { ReflectionForm, type ReflectionValues } from './ReflectionForm';
+import { buildReviewSteps, type ReviewStepId } from './reviewSteps';
 import { ReviewTriageSheet } from './ReviewTriageSheet';
 import type { GtdTask } from './staticTasks';
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
 ).replace(/\/$/, '');
-
-type ReviewStepId = 'inbox' | 'waiting' | 'migrated' | 'focus';
 
 export function WeeklyReviewPanel({
   tasks,
@@ -66,53 +65,7 @@ export function WeeklyReviewPanel({
     },
   });
 
-  const openTasks = tasks.filter((t) => t.status === 'open');
-  const inboxTasks = openTasks.filter(
-    (t) => (t.folder ?? 'Inbox').toLowerCase() === 'inbox',
-  );
-  const waitingTasks = openTasks.filter(
-    (t) => (t.folder ?? '').toLowerCase() === 'waiting' || Boolean(t.owner),
-  );
-  const migratedTasks = openTasks.filter((t) => (t.moved ?? 0) > 0);
-  const flaggedTasks = openTasks.filter((t) => Boolean(t.flagged));
-
-  const steps: {
-    id: ReviewStepId;
-    label: string;
-    detail: string;
-    items: GtdTask[];
-    done: boolean;
-  }[] = [
-    {
-      id: 'inbox',
-      label: 'Get Inbox to zero',
-      detail: `${inboxTasks.length} open in Inbox`,
-      items: inboxTasks,
-      done: inboxTasks.length === 0 || Boolean(checked.inbox),
-    },
-    {
-      id: 'waiting',
-      label: 'Follow up on Waiting For',
-      detail: `${waitingTasks.length} delegated`,
-      items: waitingTasks,
-      done: Boolean(checked.waiting),
-    },
-    {
-      id: 'migrated',
-      label: 'Review migrated items',
-      detail: `${migratedTasks.length} moved before`,
-      items: migratedTasks,
-      done: Boolean(checked.migrated),
-    },
-    {
-      id: 'focus',
-      label: 'Set next week focus',
-      detail: `${flaggedTasks.length} flagged`,
-      items: flaggedTasks,
-      done: Boolean(checked.focus),
-    },
-  ];
-
+  const steps = buildReviewSteps(tasks, checked);
   const doneCount = steps.filter((s) => s.done).length;
   const percent = (doneCount / steps.length) * 100;
   const currentStep = steps.find((s) => s.id === activeStep) ?? null;

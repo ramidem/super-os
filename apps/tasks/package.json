@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3002",
+    "dev": "next dev -p 5552",
     "build": "next build",
-    "start": "next start -p 3002",
+    "start": "next start -p 5552",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -13,6 +13,7 @@
     "@super-os/ui": "workspace:*",
     "next": "^15.3.0",
     "react": "^19.0.0",
+    "react-day-picker": "^10.0.3",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
