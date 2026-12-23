@@ -8,12 +8,14 @@
 - [x] **Task edit sheet (`AddTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
 - [x] **Task notes & instruction thread (`GtdTaskRow.tsx` + `TaskNotesThread.tsx`):** Add child `note` input (`POST /api/entries` with `parentId`), `↳` count badge, and inline `↳` reply list inside `Details`.
 
-### Undo for Task Actions (`@super-os/ui`, `apps/web`, `apps/api`)
+### Undo for Task Actions (`@super-os/ui`, `apps/web`)
 
-- [ ] **Toast action button (`packages/ui/src/components/ToastCard.tsx`):** Add optional `action?: { label: string; onClick: () => void }` to `ToastInput` and render an inline action button that dismisses the toast after running.
-- [ ] **Snapshot & toast-triggered undo (`useTaskBoardActions.ts` + `TaskTriageSection.tsx`):** Before `done`, `drop`, `skip`, `migrate`, or `schedule`, snapshot the task's prior `status`, `folder`, `due`, and `moved` count; on success, show a toast with an `Undo` button (5–8s window) that reverts the change.
-- [ ] **Exact state restore (`apps/api/src/modules/tasks`):** Support restoring prior `folder`, `due`, `status` (`open`), and `moved` count via `PATCH /api/tasks/:id` (or `reopen` + `PATCH`) so accidental `migrate` or `done` doesn't leave inflated `moved` counts or stale timestamps.
-- [ ] **Keyboard shortcut (`TasksBoard.tsx`):** Bind `Cmd+Z` / `Ctrl+Z` (when no input/textarea is focused) to pop and run the latest undoable task action.
+- [x] **Card buttons:** Calendar opens a date picker and schedules the chosen date. Migrate asks "Migrate this task?" first. Drop acts at once.
+- [x] **Undo toast:** Drop, migrate and schedule show a toast with `Undo` for 8s. A failed action shows an error and no `Undo`.
+- [x] **Exact restore (`PATCH /api/entries/:id`):** Drop restores `status`, `dropped`, `completedAt`; migrate restores `folder`, `moved`, `migratedFrom`; schedule restores `folder`, `due`. Other fields stay as they are.
+- [ ] **Done undo:** `Done` shows the same `Undo` toast, restoring `status` and `completedAt`.
+- [ ] **Reports triage (`TaskTriageSection.tsx`):** `Done`, `Drop` and `Today` show the same `Undo` toast.
+- [ ] **Keyboard shortcut (`TasksBoard.tsx`):** `Cmd+Z` / `Ctrl+Z`, outside inputs, runs the latest undo.
 
 ### MCP Tool Parity (`apps/api/src/modules/mcp/mcp.service.ts`)
 
