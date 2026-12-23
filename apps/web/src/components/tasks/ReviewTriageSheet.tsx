@@ -21,7 +21,7 @@ export function ReviewTriageSheet({
   onClose: () => void;
   onDone: (id: string) => void;
   onMigrate: (id: string) => void;
-  onSchedule: (id: string) => void;
+  onSchedule: (id: string, due: string) => void;
   onDrop: (id: string) => void;
   onReopen: (id: string) => void;
 }) {

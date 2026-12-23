@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, ChevronIcon, CloseIcon } from "@super-os/ui";
+import { useRef, useState } from "react";
+import { Button, ChevronIcon, CloseIcon, Sheet } from "@super-os/ui";
 import { CalendarIcon, ReopenIcon } from "./TaskIcons";
 
 export function TaskRowActions({
@@ -14,10 +15,13 @@ export function TaskRowActions({
   taskId: string;
   isOpen: boolean;
   onMigrate?: (id: string) => void;
-  onSchedule?: (id: string) => void;
+  onSchedule?: (id: string, due: string) => void;
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
 }) {
+  const dateRef = useRef<HTMLInputElement>(null);
+  const [confirmMigrate, setConfirmMigrate] = useState(false);
+
   return (
     <div className="tasks-gtd-actions">
       {isOpen ? (
@@ -25,21 +29,33 @@ export function TaskRowActions({
           <Button
             variant="soft"
             className="tasks-icon-circle-btn tasks-btn-migrate"
-            onClick={() => onMigrate?.(taskId)}
+            onClick={() => setConfirmMigrate(true)}
             title="Migrate forward"
             aria-label="Migrate forward"
           >
             <ChevronIcon size={16} />
           </Button>
-          <Button
-            variant="soft"
-            className="tasks-icon-circle-btn tasks-btn-schedule"
-            onClick={() => onSchedule?.(taskId)}
-            title="Schedule"
-            aria-label="Schedule"
-          >
-            <CalendarIcon size={16} />
-          </Button>
+          <span className="tasks-schedule-picker">
+            <Button
+              variant="soft"
+              className="tasks-icon-circle-btn tasks-btn-schedule"
+              onClick={() => dateRef.current?.showPicker()}
+              title="Schedule"
+              aria-label="Schedule"
+            >
+              <CalendarIcon size={16} />
+            </Button>
+            <input
+              ref={dateRef}
+              type="date"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => {
+                if (e.target.value) onSchedule?.(taskId, e.target.value);
+                e.target.value = "";
+              }}
+            />
+          </span>
           <Button
             variant="soft"
             className="tasks-icon-circle-btn tasks-btn-drop"
@@ -49,6 +65,30 @@ export function TaskRowActions({
           >
             <CloseIcon size={16} />
           </Button>
+          <Sheet
+            open={confirmMigrate}
+            onClose={() => setConfirmMigrate(false)}
+            title="Migrate this task?"
+            hideClose
+          >
+            <p className="so-secondary">
+              It moves forward and counts as moved. Inbox tasks go to Next.
+            </p>
+            <div className="tasks-sheet-actions">
+              <Button variant="soft" onClick={() => setConfirmMigrate(false)}>
+                Cancel
+              </Button>
+              <Button
+                variant="accent"
+                onClick={() => {
+                  setConfirmMigrate(false);
+                  onMigrate?.(taskId);
+                }}
+              >
+                Migrate
+              </Button>
+            </div>
+          </Sheet>
         </>
       ) : (
         <Button

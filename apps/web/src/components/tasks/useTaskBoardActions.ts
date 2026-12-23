@@ -6,7 +6,6 @@ import { useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import type { AddGtdTaskInput } from "./AddTaskSheet";
 import type { GtdTask } from "./staticTasks";
-import { toLocalIsoDate } from "./taskFilters";
 import { useTasks } from "./useTasks";
 
 export function useTaskBoardActions(apiBase: string) {
@@ -43,6 +42,23 @@ export function useTaskBoardActions(apiBase: string) {
     }
   };
 
+  const runWithUndo = (
+    id: string,
+    action: string,
+    change: () => Promise<unknown>,
+    done: string,
+    previous: (task: Extract<GtdTask, { type: "task" }>) => UpdateEntryInput,
+  ) => {
+    const task = tasks.find((t) => t.id === id);
+    if (task?.type !== "task") return;
+    const input = previous(task);
+    return run(async () => {
+      await change();
+      const undo = () => run(() => updateTask({ id, input }), "undo");
+      toast({ title: done, duration: 8000, action: { label: "Undo", onClick: undo } });
+    }, action);
+  };
+
   return {
     tasks,
     loading,
@@ -51,7 +67,6 @@ export function useTaskBoardActions(apiBase: string) {
       toast({ tone: "success", title: `Added to ${created.folder}`, description: created.title });
     },
     onDone: (id: string) => run(() => actTask({ id, action: "done" }), "mark task done"),
-    onDrop: (id: string) => run(() => actTask({ id, action: "drop" }), "drop task"),
     onReopen: (id: string) => run(() => actTask({ id, action: "reopen" }), "reopen task"),
     onAddNote: async (parentId: string, text: string, folder?: string) => {
       await addTask({ type: "note", title: text, parentId, folder: folder ?? "Inbox" });
@@ -59,19 +74,37 @@ export function useTaskBoardActions(apiBase: string) {
     },
     onUpdate: (id: string, input: UpdateEntryInput) =>
       run(() => updateTask({ id, input }), "update task"),
+    onDrop: (id: string) =>
+      runWithUndo(
+        id,
+        "drop task",
+        () => actTask({ id, action: "drop" }),
+        "Dropped",
+        (task) => ({
+          status: task.status,
+          dropped: task.dropped ?? null,
+          completedAt: task.completedAt ?? null,
+        }),
+      ),
     onMigrate: (id: string) =>
-      run(async () => {
-        await migrateTask({ id });
-        toast({ title: "Migrated forward" });
-      }, "migrate task"),
-    onSchedule: (id: string) => {
-      const todayIso = toLocalIsoDate(new Date());
-      const target = tasks.find((t) => t.id === id);
-      const due = target?.type === "task" ? target.due : undefined;
-      return run(async () => {
-        await updateTask({ id, input: { folder: "Scheduled", due: due ?? todayIso } });
-        toast({ title: "Moved to Scheduled" });
-      }, "schedule task");
-    },
+      runWithUndo(
+        id,
+        "migrate task",
+        () => migrateTask({ id }),
+        "Migrated forward",
+        (task) => ({
+          folder: task.folder,
+          moved: task.moved ?? 0,
+          migratedFrom: task.migratedFrom ?? null,
+        }),
+      ),
+    onSchedule: (id: string, due: string) =>
+      runWithUndo(
+        id,
+        "schedule task",
+        () => updateTask({ id, input: { folder: "Scheduled", due } }),
+        `Scheduled for ${due}`,
+        (task) => ({ folder: task.folder, due: task.due ?? null }),
+      ),
   };
 }

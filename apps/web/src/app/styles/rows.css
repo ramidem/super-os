@@ -265,6 +265,21 @@
   flex-shrink: 0;
 }
 
+.tasks-schedule-picker {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Kept rendered so showPicker() can anchor the calendar under the button. */
+.tasks-schedule-picker input {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tasks-icon-circle-btn {
   width: 2rem;
   height: 2rem;

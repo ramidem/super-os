@@ -19,7 +19,7 @@ interface GtdTaskRowProps {
   subtasks?: GtdTask[];
   onDone?: (id: string) => void;
   onMigrate?: (id: string) => void;
-  onSchedule?: (id: string) => void;
+  onSchedule?: (id: string, due: string) => void;
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
   onUpdate?: (id: string, input: UpdateEntryInput) => void;
