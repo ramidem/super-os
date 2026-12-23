@@ -1,24 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import type { UpdateEntryInput } from "@super-os/contracts";
+import type { TaskEntry, UpdateEntryInput } from "@super-os/contracts";
 import { useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import type { AddGtdTaskInput } from "./AddTaskSheet";
 import type { GtdTask } from "./staticTasks";
 import { useTasks } from "./useTasks";
+import { useTaskUndo } from "./useTaskUndo";
 
 export function useTaskBoardActions(apiBase: string) {
   const { toast } = useToast();
-  const {
-    tasks: rawTasks,
-    loading,
-    error,
-    addTask,
-    actTask,
-    updateTask,
-    migrateTask,
-  } = useTasks(apiBase);
+  const { tasks: rawTasks, loading, error, addTask, actTask, updateTask } = useTasks(apiBase);
   const tasks = rawTasks as GtdTask[];
 
   useEffect(() => {
@@ -30,33 +23,10 @@ export function useTaskBoardActions(apiBase: string) {
     });
   }, [error, toast]);
 
-  const run = async (fn: () => Promise<unknown>, action: string) => {
-    try {
-      await fn();
-    } catch (err) {
-      toast({
-        tone: "danger",
-        title: `Could not ${action}`,
-        description: toFriendlyApiError(err, action),
-      });
-    }
-  };
-
-  const runWithUndo = (
-    id: string,
-    action: string,
-    change: () => Promise<unknown>,
-    done: string,
-    previous: (task: Extract<GtdTask, { type: "task" }>) => UpdateEntryInput,
-  ) => {
+  const { run, ...undoable } = useTaskUndo(apiBase);
+  const withTask = (id: string, fn: (task: TaskEntry) => unknown) => {
     const task = tasks.find((t) => t.id === id);
-    if (task?.type !== "task") return;
-    const input = previous(task);
-    return run(async () => {
-      await change();
-      const undo = () => run(() => updateTask({ id, input }), "undo");
-      toast({ title: done, duration: 8000, action: { label: "Undo", onClick: undo } });
-    }, action);
+    if (task?.type === "task") void fn(task);
   };
 
   return {
@@ -66,41 +36,12 @@ export function useTaskBoardActions(apiBase: string) {
       const created = await addTask({ ...input, folder: input.folder ?? "Inbox" });
       toast({ tone: "success", title: `Added to ${created.folder}`, description: created.title });
     },
-    onDone: (id: string) => run(() => actTask({ id, action: "done" }), "mark task done"),
+    onDone: (id: string) => withTask(id, undoable.done),
     onReopen: (id: string) => run(() => actTask({ id, action: "reopen" }), "reopen task"),
     onUpdate: (id: string, input: UpdateEntryInput) =>
       run(() => updateTask({ id, input }), "update task"),
-    onDrop: (id: string) =>
-      runWithUndo(
-        id,
-        "drop task",
-        () => actTask({ id, action: "drop" }),
-        "Dropped",
-        (task) => ({
-          status: task.status,
-          dropped: task.dropped ?? null,
-          completedAt: task.completedAt ?? null,
-        }),
-      ),
-    onMigrate: (id: string) =>
-      runWithUndo(
-        id,
-        "migrate task",
-        () => migrateTask({ id }),
-        "Migrated forward",
-        (task) => ({
-          folder: task.folder,
-          moved: task.moved ?? 0,
-          migratedFrom: task.migratedFrom ?? null,
-        }),
-      ),
-    onSchedule: (id: string, due: string) =>
-      runWithUndo(
-        id,
-        "schedule task",
-        () => updateTask({ id, input: { folder: "Scheduled", due } }),
-        `Scheduled for ${due}`,
-        (task) => ({ folder: task.folder, due: task.due ?? null }),
-      ),
+    onDrop: (id: string) => withTask(id, undoable.drop),
+    onMigrate: (id: string) => withTask(id, (task) => undoable.migrate(task)),
+    onSchedule: (id: string, due: string) => withTask(id, (task) => undoable.schedule(task, due)),
   };
 }

@@ -2,17 +2,16 @@
 
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import type { EntryAction, TaskEntry } from "@super-os/contracts";
-import { Badge, Button, Card, InfoTip, useToast } from "@super-os/ui";
-import { toFriendlyApiError } from "../../lib/api/tasks";
+import type { TaskEntry } from "@super-os/contracts";
+import { Badge, Button, Card, InfoTip } from "@super-os/ui";
+import { useTaskUndo } from "../tasks/useTaskUndo";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
 
 type TriageAction = "done" | "drop" | "today";
 
 interface TaskTriageSectionProps {
   health: TaskHealthSummary;
-  onAct: (args: { id: string; action: EntryAction }) => Promise<unknown>;
-  onMigrate: (args: { id: string; input?: { folder?: string } }) => Promise<unknown>;
+  apiBase: string;
 }
 
 interface TriageCardProps {
@@ -58,8 +57,8 @@ function TriageCard({ title, tipLabel, tipText, link, tasks, renderActions }: Tr
   );
 }
 
-export function TaskTriageSection({ health, onAct, onMigrate }: TaskTriageSectionProps) {
-  const { toast } = useToast();
+export function TaskTriageSection({ health, apiBase }: TaskTriageSectionProps) {
+  const undoable = useTaskUndo(apiBase);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const hasAny =
@@ -72,21 +71,10 @@ export function TaskTriageSection({ health, onAct, onMigrate }: TaskTriageSectio
 
   const runAction = async (task: TaskEntry, action: TriageAction) => {
     setBusyId(task.id);
-    try {
-      if (action === "today") {
-        await onMigrate({ id: task.id, input: { folder: "Today" } });
-      } else {
-        await onAct({ id: task.id, action });
-      }
-    } catch (err) {
-      toast({
-        tone: "danger",
-        title: "Task update failed",
-        description: toFriendlyApiError(err, "update task"),
-      });
-    } finally {
-      setBusyId(null);
-    }
+    if (action === "today") await undoable.migrate(task, "Today");
+    else if (action === "drop") await undoable.drop(task);
+    else await undoable.done(task);
+    setBusyId(null);
   };
 
   const actionButton = (task: TaskEntry, action: TriageAction, label: string) => (

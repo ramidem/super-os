@@ -13,6 +13,7 @@ import { GTD_EMPTY_COPY, extractContextTags, filterGtdTasks } from "./gtdFilters
 import { TasksLegend } from "./TasksLegend";
 import { usePersistedGtdTab } from "./useTabNavigation";
 import { useTaskBoardActions } from "./useTaskBoardActions";
+import { useUndoShortcut } from "./useTaskUndo";
 import { useUsers } from "./useUsers";
 
 const DEFAULT_API_BASE = (
@@ -27,6 +28,7 @@ export function TasksBoard() {
   const { tasks, loading, onAdd, onDone, onMigrate, onSchedule, onDrop, onReopen, onUpdate } =
     useTaskBoardActions(apiBase);
   const { users } = useUsers(apiBase);
+  useUndoShortcut();
 
   const { tab, setTab } = usePersistedGtdTab(true);
   const [contextFilters, setContextFilters] = useState<string[]>([]);
