@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Alert, Card, DonutChart, InfoTip, TrendChart } from "@super-os/ui";
+import { Alert, Card, DonutChart, InfoTip, Reveal, TrendChart } from "@super-os/ui";
 import { TaskHealthHero } from "./TaskHealthHero";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
 import { useTaskHealthCharts } from "./useTaskHealthCharts";
@@ -64,55 +64,61 @@ export function TaskHealthSection({ health }: TaskHealthSectionProps) {
 
   return (
     <div className="tasks-stack">
-      <TaskHealthHero ringRows={ringRows} rings={rings} stats={stats} />
-
-      <div className="reports-charts-grid">
+      <Reveal>
         <ChartCard
-          title="Task outcomes"
-          tipLabel="About Task outcomes"
-          tipText="Breakdown of completed tasks, tasks moved at least once, and intentionally dropped tasks."
+          title="7-day flow"
+          tipLabel="About 7-day flow"
+          tipText="Tasks completed and created each day over the last 7 days. Backlog is created minus completed and dropped. Cycle is the median days from creation to completion for urgent (P0–P1) vs normal (P2+) tasks."
+          meta={netLabel}
         >
-          <DonutChart
-            segments={outcomeSegments}
-            centerValue={String(health.doneCount + health.migratedCount + health.droppedCount)}
-            centerLabel="events"
-            label="Task outcomes breakdown"
-          />
+          <div style={{ marginBottom: "0.75rem" }}>
+            <Alert tone={flowMessage.tone}>{flowMessage.message}</Alert>
+          </div>
+          <TrendChart data={flowData} series={FLOW_SERIES} label="Completed and created per day" />
+          <p className="so-secondary reports-flow-note">
+            Cycle P0–P1: {formatDays(health.urgentMedianDays)} · P2+:{" "}
+            {formatDays(health.normalMedianDays)}
+          </p>
         </ChartCard>
+      </Reveal>
 
-        <ChartCard
-          title="Open by folder"
-          tipLabel="About Open by folder"
-          tipText="Where currently open tasks sit across your GTD folders."
-        >
-          <DonutChart
-            segments={
-              folderSegments.length > 0
-                ? folderSegments
-                : [{ label: "None", value: 0, color: "var(--so-field)" }]
-            }
-            centerValue={String(health.openCount)}
-            centerLabel="open"
-            label="Open tasks by GTD folder"
-          />
-        </ChartCard>
-      </div>
+      <Reveal>
+        <TaskHealthHero ringRows={ringRows} rings={rings} stats={stats} />
+      </Reveal>
 
-      <ChartCard
-        title="7-day flow"
-        tipLabel="About 7-day flow"
-        tipText="Tasks completed and created each day over the last 7 days. Backlog is created minus completed and dropped. Cycle is the median days from creation to completion for urgent (P0–P1) vs normal (P2+) tasks."
-        meta={netLabel}
-      >
-        <div style={{ marginBottom: "0.75rem" }}>
-          <Alert tone={flowMessage.tone}>{flowMessage.message}</Alert>
+      <Reveal>
+        <div className="reports-charts-grid">
+          <ChartCard
+            title="Task outcomes"
+            tipLabel="About Task outcomes"
+            tipText="Breakdown of completed tasks, tasks moved at least once, and intentionally dropped tasks."
+          >
+            <DonutChart
+              segments={outcomeSegments}
+              centerValue={String(health.doneCount + health.migratedCount + health.droppedCount)}
+              centerLabel="events"
+              label="Task outcomes breakdown"
+            />
+          </ChartCard>
+
+          <ChartCard
+            title="Open by folder"
+            tipLabel="About Open by folder"
+            tipText="Where currently open tasks sit across your GTD folders."
+          >
+            <DonutChart
+              segments={
+                folderSegments.length > 0
+                  ? folderSegments
+                  : [{ label: "None", value: 0, color: "var(--so-field)" }]
+              }
+              centerValue={String(folderSegments.reduce((sum, s) => sum + s.value, 0))}
+              centerLabel="open"
+              label="Open tasks by GTD folder"
+            />
+          </ChartCard>
         </div>
-        <TrendChart data={flowData} series={FLOW_SERIES} label="Completed and created per day" />
-        <p className="so-secondary reports-flow-note">
-          Cycle P0–P1: {formatDays(health.urgentMedianDays)} · P2+:{" "}
-          {formatDays(health.normalMedianDays)}
-        </p>
-      </ChartCard>
+      </Reveal>
     </div>
   );
 }

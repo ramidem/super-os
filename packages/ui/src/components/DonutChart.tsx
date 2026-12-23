@@ -1,4 +1,11 @@
+"use client";
+
 import React from "react";
+import { Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
+import { tooltipStyle } from "./chartTooltip";
+
+const RING = { innerRadius: "64%", outerRadius: "84%", stroke: "none" };
+const TRACK = [{ value: 1, fill: "var(--so-field)" }];
 
 export interface DonutSegment {
   label: string;
@@ -22,44 +29,24 @@ export function DonutChart({
   label = "Breakdown donut chart",
 }: DonutChartProps) {
   const total = segments.reduce((sum, s) => sum + Math.max(0, s.value), 0) || 1;
-  const r = 52;
-  const cx = 70;
-  const cy = 70;
-  const circumference = 2 * Math.PI * r;
-  const arcs = segments.reduce<
-    Array<{ seg: DonutSegment; dash: number; gap: number; offset: number }>
-  >((acc, seg) => {
-    const prevCumulative = acc.length > 0 ? acc[acc.length - 1].offset / -circumference : 0;
-    const prevFraction = acc.length > 0 ? acc[acc.length - 1].dash / circumference : 0;
-    const start = prevCumulative + prevFraction;
-    const fraction = Math.max(0, seg.value) / total;
-    const dash = fraction * circumference;
-    const gap = circumference - dash;
-    const offset = -start * circumference;
-    acc.push({ seg, dash, gap, offset });
-    return acc;
-  }, []);
+  const slices = segments.map((s) => ({ name: s.label, value: s.value, fill: s.color }));
 
   return (
     <div className="so-donut-wrap">
       <div className="so-donut-frame" style={{ width: size, height: size }}>
-        <svg className="so-donut-svg" viewBox="0 0 140 140" role="img" aria-label={label}>
-          <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--so-field)" strokeWidth="14" />
-          {arcs.map(({ seg, dash, gap, offset }) => (
-            <circle
-              key={seg.label}
-              className="so-donut-seg"
-              cx={cx}
-              cy={cy}
-              r={r}
-              fill="none"
-              stroke={seg.color}
-              strokeWidth="14"
-              strokeDasharray={`${dash} ${gap}`}
-              strokeDashoffset={offset}
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart title={label}>
+            <Pie
+              {...RING}
+              data={TRACK}
+              dataKey="value"
+              tooltipType="none"
+              isAnimationActive={false}
             />
-          ))}
-        </svg>
+            <Pie {...RING} data={slices} dataKey="value" startAngle={90} endAngle={-270} />
+            <Tooltip contentStyle={tooltipStyle} wrapperStyle={{ zIndex: 1 }} />
+          </PieChart>
+        </ResponsiveContainer>
         <div className="so-donut-center">
           <span className="so-donut-val">{centerValue}</span>
           <span className="so-stat-label">{centerLabel}</span>

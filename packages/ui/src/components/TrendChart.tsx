@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { tooltipStyle } from "./chartTooltip";
 
 export interface TrendSeries {
   key: string;
@@ -42,15 +43,7 @@ export function TrendChart({
         <CartesianGrid vertical={false} stroke="var(--so-field)" />
         <XAxis dataKey={xKey} tick={tick} tickLine={false} axisLine={false} />
         <YAxis width={28} tick={tick} tickLine={false} axisLine={false} allowDecimals={false} />
-        <Tooltip
-          contentStyle={{
-            background: "var(--so-field)",
-            border: 0,
-            borderRadius: "0.6rem",
-            color: "inherit",
-            fontSize: "0.82rem",
-          }}
-        />
+        <Tooltip contentStyle={tooltipStyle} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: "0.82rem" }} />
         {series.map((s) => (
           <Area

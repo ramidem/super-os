@@ -245,6 +245,7 @@
   --so-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --so-duration-fast: 150ms;
   --so-duration-med: 260ms;
+  --so-draw: 1.5s ease;
   font-size: 14px;
 }
 

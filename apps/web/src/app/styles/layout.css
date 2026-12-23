@@ -312,7 +312,29 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  mask: radial-gradient(farthest-side, #0000 calc(100% - 0.4rem), #000 calc(100% - 0.35rem));
+  mask:
+    radial-gradient(farthest-side, #0000 calc(100% - 0.4rem), #000 calc(100% - 0.35rem)),
+    conic-gradient(#000 var(--goal-sweep), #0000 0);
+  mask-composite: intersect;
+  animation: goal-sweep var(--so-draw);
+}
+
+@property --goal-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
+@keyframes goal-sweep {
+  from {
+    --goal-sweep: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .goal-ring-track {
+    animation: none;
+  }
 }
 
 .goal-head-title {

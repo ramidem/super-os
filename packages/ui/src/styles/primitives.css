@@ -58,6 +58,13 @@
   stroke-width: 11;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: so-draw-ring var(--so-draw);
+}
+
+@keyframes so-draw-ring {
+  from {
+    stroke-dashoffset: 100;
+  }
 }
 
 /* Stat Grid */
@@ -471,6 +478,16 @@ details[open] > summary > .so-chevron {
   display: flex;
 }
 
+.so-bar-track > div {
+  animation: so-grow var(--so-draw);
+}
+
+@keyframes so-grow {
+  from {
+    width: 0;
+  }
+}
+
 .so-bar-fill {
   height: 100%;
   border-radius: var(--so-radius-pill);
@@ -815,6 +832,7 @@ details[open] > summary > .so-chevron {
 .so-stat-tile {
   position: relative;
   display: grid;
+  align-content: space-between;
   gap: 0.35rem;
   background: var(--so-card);
   border-radius: var(--so-radius-card);

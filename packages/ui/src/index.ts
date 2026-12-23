@@ -113,6 +113,7 @@ export type { InfoTipProps } from "./components/InfoTip";
 export { Toggle } from "./components/Toggle";
 export type { ToggleProps } from "./components/Toggle";
 
+export { Reveal } from "./components/Reveal";
 export { TrendChart } from "./components/TrendChart";
 export type { TrendChartProps, TrendSeries } from "./components/TrendChart";
 export { BarChart, DonutChart, LineChart, Sparkline } from "./components/Charts";

@@ -48,12 +48,12 @@ const FOLDER_COLORS: Record<string, string> = {
   Inbox: "var(--so-accent)",
   Today: "var(--so-move)",
   Next: "var(--so-exercise)",
+  Scheduled: "var(--so-stand)",
   Waiting: "var(--so-warn)",
-  Collections: "var(--so-stand)",
   Someday: "var(--so-purple)",
 };
 
-const FOLDER_ORDER = ["Inbox", "Today", "Next", "Waiting", "Collections", "Someday"];
+const FOLDER_ORDER = ["Inbox", "Today", "Next", "Scheduled", "Waiting", "Someday"];
 
 function toIsoDate(date: Date): string {
   const year = date.getFullYear();
@@ -150,8 +150,8 @@ export function computeTaskHealth(
 
   const folderMap = new Map<string, number>();
   for (const t of openTasks) {
-    const normalized = t.folder === "Projects" ? "Collections" : t.folder;
-    const key = FOLDER_ORDER.includes(normalized) ? normalized : "Other";
+    if (t.folder === "Collections" || t.folder === "Projects") continue;
+    const key = FOLDER_ORDER.includes(t.folder) ? t.folder : "Other";
     folderMap.set(key, (folderMap.get(key) ?? 0) + 1);
   }
   const folderCounts: FolderCount[] = [...FOLDER_ORDER, "Other"]

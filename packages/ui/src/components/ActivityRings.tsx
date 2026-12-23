@@ -33,9 +33,8 @@ export function ActivityRings({
     >
       {rings.slice(0, 3).map((ring, idx) => {
         const r = radii[idx];
-        const circumference = 2 * Math.PI * r;
         const clamped = Math.max(0, Math.min(1, ring.progress));
-        const offset = circumference * (1 - clamped);
+        const offset = 100 * (1 - clamped);
         return (
           <g key={ring.id}>
             <circle
@@ -51,7 +50,8 @@ export function ActivityRings({
               cy={center}
               r={r}
               stroke={ring.color}
-              strokeDasharray={circumference}
+              pathLength={100}
+              strokeDasharray={100}
               strokeDashoffset={offset}
             />
           </g>

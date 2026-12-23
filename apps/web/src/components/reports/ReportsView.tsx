@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { ActivityIcon, EmptyState, Skeleton, useToast } from "@super-os/ui";
+import { ActivityIcon, EmptyState, Reveal, Skeleton, useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import { AppShellHeader, type HeaderPageId } from "../layout/AppShellHeader";
 import { GoalsCard } from "../goals/GoalsCard";
@@ -39,7 +39,9 @@ export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageI
       <AppShellHeader currentId={currentId} />
 
       <div className="tasks-stack" aria-busy={loading}>
-        <GoalsCard apiBase={apiBase} />
+        <Reveal>
+          <GoalsCard apiBase={apiBase} />
+        </Reveal>
         {loading ? (
           <Skeleton height={180} />
         ) : taskHealth.totalTasks === 0 ? (
