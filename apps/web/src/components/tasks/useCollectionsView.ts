@@ -6,7 +6,6 @@ import { useSettings } from "../settings/SettingsProvider";
 import { filterEntriesByCollection } from "./collectionFilters";
 import type { GtdTask } from "./staticTasks";
 import { useCollections } from "./useCollections";
-import { useRememberPage } from "./useTabNavigation";
 import { useTaskBoardActions } from "./useTaskBoardActions";
 import { useUsers } from "./useUsers";
 
@@ -53,7 +52,6 @@ const DEFAULT_API_BASE = (
 ).replace(/\/$/, "");
 
 export function useCollectionsView() {
-  useRememberPage("/collections");
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
   const taskActions = useTaskBoardActions(apiBase);

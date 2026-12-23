@@ -151,7 +151,7 @@ export function TaskTriageSection({ health, onAct, onMigrate }: TaskTriageSectio
         title="Stalled collections (0 open sub-items)"
         tipLabel="About Stalled collections"
         tipText="Open root collections that have no open sub-items to move them forward."
-        link={{ href: "/tasks?tab=collections", label: "Open Collections" }}
+        link={{ href: "/collections", label: "Open Collections" }}
         tasks={health.stalledProjects}
         renderActions={(task) => <Badge>{task.priority}</Badge>}
       />

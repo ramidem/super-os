@@ -49,7 +49,7 @@ export function CollectionsView() {
   return (
     <main className="so-main">
       <AppShellHeader
-        currentId="tasks"
+        currentId="collections"
         statusPill={`${collections.length} collections`}
         trailing={
           <Button

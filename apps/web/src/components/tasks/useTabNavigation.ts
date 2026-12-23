@@ -8,7 +8,7 @@ const LAST_TAB_KEY = "super-os.tasks.lastTab";
 const LAST_PAGE_KEY = "super-os.tasks.lastPage";
 const BOOTED_KEY = "super-os.tasks.booted";
 const TAB_EVENT = "super-os-tab-change";
-const VALID_PAGES = new Set(["/tasks", "/reviews", "/past-reviews", "/collections"]);
+const VALID_PAGES = new Set(["/tasks", "/reviews", "/past-reviews"]);
 
 function readQueryTab(): GtdTab | null {
   if (typeof window === "undefined") return null;
@@ -64,7 +64,7 @@ export function saveLastPage(page: string): void {
   }
 }
 
-export function useRememberPage(page: "/reviews" | "/past-reviews" | "/collections"): void {
+export function useRememberPage(page: "/reviews" | "/past-reviews"): void {
   useEffect(() => {
     saveLastPage(page);
   }, [page]);

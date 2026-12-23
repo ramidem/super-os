@@ -1,5 +1,5 @@
 import type { AppHeaderItem } from "./AppHeader";
-import { CheckIcon, LayoutGridIcon, SettingsIcon } from "./Icons";
+import { CheckIcon, FolderIcon, LayoutGridIcon, SettingsIcon } from "./Icons";
 
 export interface SuperOsHeaderItemsOptions {
   currentApp?: "os" | "web" | "tasks";
@@ -25,6 +25,13 @@ export function createSuperOsHeaderItems(
       description: "Tasks, notes & reviews",
       icon: <CheckIcon size={17} />,
       separatorBefore: true,
+    },
+    {
+      id: "collections",
+      label: "Super Collections",
+      href: "/collections",
+      description: "Grouped tasks & filters",
+      icon: <FolderIcon size={17} />,
     },
     {
       id: "settings",
