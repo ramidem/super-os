@@ -32,6 +32,8 @@ export interface TaskRecurrenceRule {
   frequency: TaskRecurrenceFrequency;
   interval?: number;
   endDate?: string | null;
+  daysOfWeek?: number[];
+  daysOfMonth?: number[];
 }
 
 export interface TaskAttachment {

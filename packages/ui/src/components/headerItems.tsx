@@ -18,9 +18,9 @@ const stripTrailingSlash = (url: string) => url.replace(/\/$/, '');
 
 export function createSuperOsHeaderItems({
   currentApp,
-  osUrl = 'http://localhost:3000',
-  portsUrl = 'http://localhost:3001',
-  tasksUrl = 'http://localhost:3002',
+  osUrl = 'http://localhost:5550',
+  portsUrl = 'http://localhost:5551',
+  tasksUrl = 'http://localhost:5552',
 }: SuperOsHeaderItemsOptions): AppHeaderItem[] {
   const osBase = stripTrailingSlash(osUrl);
   const portsBase = stripTrailingSlash(portsUrl);
