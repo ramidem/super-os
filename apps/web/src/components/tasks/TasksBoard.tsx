@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, EmptyState, PlusIcon, Skeleton, SparklesIcon } from "@super-os/ui";
+import { Button, EmptyState, PlusIcon, Reveal, Skeleton, SparklesIcon } from "@super-os/ui";
 import type { GtdTask } from "./staticTasks";
 import { AppShellHeader } from "../layout/AppShellHeader";
 import { useSettings } from "../settings/SettingsProvider";
@@ -57,36 +57,40 @@ export function TasksBoard() {
 
   return (
     <main className="so-main">
-      <AppShellHeader
-        currentId="tasks"
-        statusPill={`${visibleTasks.length} ${triage?.label.toLowerCase() ?? tab}`}
-        trailing={
-          <Button
-            variant="accent"
-            onClick={() => setAddOpen(true)}
-            aria-label="Add task"
-            title="Add task"
-          >
-            <PlusIcon size={15} />
-            Add
-          </Button>
-        }
-      />
+      <Reveal>
+        <AppShellHeader
+          currentId="tasks"
+          statusPill={`${visibleTasks.length} ${triage?.label.toLowerCase() ?? tab}`}
+          trailing={
+            <Button
+              variant="accent"
+              onClick={() => setAddOpen(true)}
+              aria-label="Add task"
+              title="Add task"
+            >
+              <PlusIcon size={15} />
+              Add
+            </Button>
+          }
+        />
+      </Reveal>
 
-      <div className="tasks-toolbar">
-        <GtdTabsBar value={tab} tasks={tasks} onChange={setTab} />
-        {triage ? (
-          <Button variant="soft" onClick={() => setTab(tab)} aria-label="Clear filter">
-            {triage.label} ✕
-          </Button>
-        ) : (
-          <ContextFilterBar
-            tags={contextTags}
-            value={contextFilters}
-            onChange={setContextFilters}
-          />
-        )}
-      </div>
+      <Reveal>
+        <div className="tasks-toolbar">
+          <GtdTabsBar value={tab} tasks={tasks} onChange={setTab} />
+          {triage ? (
+            <Button variant="soft" onClick={() => setTab(tab)} aria-label="Clear filter">
+              {triage.label} ✕
+            </Button>
+          ) : (
+            <ContextFilterBar
+              tags={contextTags}
+              value={contextFilters}
+              onChange={setContextFilters}
+            />
+          )}
+        </div>
+      </Reveal>
 
       {loading ? (
         <div className="tasks-stack" aria-busy="true">
@@ -102,23 +106,26 @@ export function TasksBoard() {
       ) : (
         <div className="tasks-stack">
           {visibleTasks.map((task) => (
-            <GtdTaskRow
-              key={task.id}
-              task={task}
-              subtasks={subtasksByParent.get(task.id) ?? []}
-              onDone={onDone}
-              onMigrate={onMigrate}
-              onSchedule={onSchedule}
-              onDrop={onDrop}
-              onReopen={onReopen}
-              onUpdate={onUpdate}
-              onEdit={setEditingTask}
-            />
+            <Reveal key={task.id}>
+              <GtdTaskRow
+                task={task}
+                subtasks={subtasksByParent.get(task.id) ?? []}
+                onDone={onDone}
+                onMigrate={onMigrate}
+                onSchedule={onSchedule}
+                onDrop={onDrop}
+                onReopen={onReopen}
+                onUpdate={onUpdate}
+                onEdit={setEditingTask}
+              />
+            </Reveal>
           ))}
         </div>
       )}
 
-      <TasksLegend />
+      <Reveal>
+        <TasksLegend />
+      </Reveal>
 
       <AddTaskSheet open={addOpen} users={users} onClose={() => setAddOpen(false)} onAdd={onAdd} />
       <AddTaskSheet
