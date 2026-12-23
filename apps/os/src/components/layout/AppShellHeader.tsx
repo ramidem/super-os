@@ -9,8 +9,8 @@ export type HeaderPageId = AppId | 'settings';
 
 export const SUPER_OS_DROPDOWN_APPS = createSuperOsHeaderItems({
   currentApp: 'os',
-  portsUrl: process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001',
-  tasksUrl: process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002',
+  portsUrl: process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:5551',
+  tasksUrl: process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:5552',
 });
 
 export function AppShellHeader({

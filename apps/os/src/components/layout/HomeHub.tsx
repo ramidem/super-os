@@ -10,8 +10,8 @@ import {
 } from '@super-os/ui';
 import { ACCENT_OPTIONS, useSettings, type AppId } from '../settings/SettingsProvider';
 
-const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:3001').replace(/\/$/, '');
-const TASKS_URL = (process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002').replace(/\/$/, '');
+const PORTS_URL = (process.env.NEXT_PUBLIC_PORTS_URL ?? 'http://localhost:5551').replace(/\/$/, '');
+const TASKS_URL = (process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:5552').replace(/\/$/, '');
 
 const APPS: Array<{
   id: AppId;

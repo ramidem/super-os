@@ -6,8 +6,8 @@ import { ThemeToggle } from './ThemeToggle';
 
 const DROPDOWN_APPS = createSuperOsHeaderItems({
   currentApp: 'ports',
-  osUrl: process.env.NEXT_PUBLIC_OS_URL ?? 'http://localhost:3000',
-  tasksUrl: process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:3002',
+  osUrl: process.env.NEXT_PUBLIC_OS_URL ?? 'http://localhost:5550',
+  tasksUrl: process.env.NEXT_PUBLIC_TASKS_URL ?? 'http://localhost:5552',
 });
 
 export function AppShellHeader({

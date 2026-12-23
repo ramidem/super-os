@@ -15,7 +15,7 @@
       "executor": "nx:run-commands",
       "options": {
         "cwd": "apps/os",
-        "command": "next dev -p 3000"
+        "command": "next dev -p 5550"
       }
     },
     "typecheck": {

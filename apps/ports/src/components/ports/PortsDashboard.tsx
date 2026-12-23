@@ -14,7 +14,7 @@ import { usePortForm } from './usePortForm';
 import { usePortsMonitor } from './usePortsMonitor';
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
 ).replace(/\/$/, '');
 
 export function PortsDashboard() {

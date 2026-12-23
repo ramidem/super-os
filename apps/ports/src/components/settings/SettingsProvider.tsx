@@ -11,7 +11,7 @@ const STORAGE_PORTS_REFRESH = 'super-os-ports-refresh-sec';
 const DEFAULT_ACCENT = 'green';
 const DEFAULT_REFRESH_SEC = 600;
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api'
+  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
 ).replace(/\/$/, '');
 
 type ThemeMode = 'system' | 'light' | 'dark';
