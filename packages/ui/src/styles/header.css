@@ -1,0 +1,322 @@
+/* Super OS App Header (Super Review style bar + app switcher dropdown) */
+.so-app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--so-card);
+  border: 1px solid var(--so-line);
+  border-radius: 18px;
+  padding: 0.65rem 0.9rem 0.65rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.so-app-header-trailing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.so-app-header-sub {
+  display: contents;
+}
+
+/* Keep status pill + trailing pinned right even when center slot is omitted. */
+@media (min-width: 681px) {
+  .so-app-header-sub > .so-app-status-pill:first-child,
+  .so-app-header-sub > .so-app-header-trailing:first-child {
+    margin-inline-start: auto;
+  }
+}
+
+.so-app-header-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  margin-inline-start: auto;
+}
+
+.so-app-switcher {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+}
+
+.so-app-trigger {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--so-text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  margin-inline-start: -0.35rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--so-duration-fast) var(--so-ease);
+}
+
+.so-app-trigger-icon {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+  background: var(--so-wash);
+  color: var(--so-tint);
+  display: grid;
+  place-items: center;
+}
+
+.so-app-header-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  gap: 0.35rem;
+}
+
+@media (max-width: 680px) {
+  .so-app-header {
+    flex-wrap: wrap;
+    gap: 0.6rem 0.75rem;
+  }
+
+  .so-app-header-toggle {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  .so-app-header-sub {
+    order: 3;
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--so-line);
+  }
+
+  .so-app-status-pill {
+    order: 1;
+    flex: 0 0 auto;
+    margin-inline-end: auto;
+  }
+
+  .so-app-header-center {
+    order: 2;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  .so-app-status-pill + .so-app-header-center {
+    margin-inline-start: 0;
+  }
+
+  .so-app-header-trailing {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .so-app-header-sub .so-app-status-pill,
+  .so-app-header-sub .so-header-link,
+  .so-app-header-sub .so-btn {
+    min-height: 2.25rem;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.88rem;
+    line-height: 1.2;
+    box-sizing: border-box;
+  }
+}
+
+.so-header-link[aria-current="page"] {
+  background: var(--so-field);
+  color: var(--so-text);
+}
+
+.so-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--so-radius-pill);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--so-text-secondary);
+  text-decoration: none;
+  transition:
+    background var(--so-duration-fast) var(--so-ease),
+    color var(--so-duration-fast) var(--so-ease);
+}
+
+.so-header-link:hover,
+.so-header-link:focus-visible {
+  background: var(--so-field);
+  color: var(--so-text);
+  outline: none;
+}
+
+.so-header-link:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 2px;
+}
+
+.so-icon-btn {
+  appearance: none;
+  border: 0;
+  background: var(--so-field);
+  color: var(--so-text);
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--so-radius-pill);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition:
+    background var(--so-duration-fast) var(--so-ease),
+    color var(--so-duration-fast) var(--so-ease),
+    transform var(--so-duration-fast) var(--so-ease);
+}
+
+.so-icon-btn:hover {
+  background: var(--so-wash);
+  color: var(--so-tint);
+}
+
+.so-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.so-icon-btn:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 2px;
+}
+
+.so-app-trigger:hover {
+  background: var(--so-field);
+}
+
+.so-app-trigger:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 2px;
+}
+
+.so-app-caret {
+  color: var(--so-text-secondary);
+  transition: transform var(--so-duration-fast) var(--so-ease);
+}
+
+.so-app-trigger[aria-expanded="true"] .so-app-caret {
+  transform: rotate(180deg);
+}
+
+.so-app-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: -0.45rem;
+  min-width: 15.5rem;
+  background: var(--so-card);
+  border: 1px solid var(--so-line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  padding: 0.35rem;
+  display: grid;
+  gap: 0.15rem;
+  z-index: 200;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity var(--so-duration-fast) var(--so-ease),
+    transform var(--so-duration-fast) var(--so-ease);
+}
+
+@starting-style {
+  .so-app-menu {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+}
+
+.so-app-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--so-text);
+  transition: background var(--so-duration-fast) var(--so-ease);
+}
+
+.so-app-menu-item:hover,
+.so-app-menu-item:focus-visible {
+  background: var(--so-field);
+  outline: none;
+}
+
+.so-app-menu-item.is-active {
+  background: var(--so-wash);
+}
+
+.so-app-menu-icon {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 8px;
+  background: var(--so-field);
+  display: grid;
+  place-items: center;
+  color: var(--so-text);
+}
+
+.so-app-menu-text {
+  display: grid;
+  gap: 0.08rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.so-app-menu-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.so-app-menu-desc {
+  font-size: 0.75rem;
+  color: var(--so-text-secondary);
+  line-height: 1.25;
+}
+
+.so-app-menu-check {
+  flex: none;
+  color: var(--so-accent);
+  display: inline-flex;
+}
+
+.so-app-menu-divider {
+  height: 1px;
+  background: var(--so-line);
+  margin: 0.25rem 0.45rem;
+}
+
+.so-app-header-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}

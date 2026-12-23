@@ -1,0 +1,370 @@
+/* Modal Sheet (native <dialog> with @starting-style & discrete exit transitions) */
+.so-dialog {
+  width: min(92vw, 28rem);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--so-card);
+  color: var(--so-text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: auto;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: var(--so-duration-med);
+  transition-timing-function: var(--so-ease);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .so-dialog {
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+.so-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.so-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: var(--so-duration-med);
+  transition-timing-function: var(--so-ease);
+  transition-behavior: allow-discrete;
+}
+
+.so-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.95) translateY(8px);
+    }
+  }
+}
+
+.so-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+}
+
+
+/* Toast Notifications (popover="manual" on stack container so toasts stay sized to stack) */
+.so-toast-stack {
+  position: fixed;
+  inset-block-start: max(1rem, env(safe-area-inset-top, 0px));
+  inset-block-end: auto;
+  inset-inline: 0;
+  margin-block: 0;
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  z-index: 1000;
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: auto;
+  transition: height var(--so-duration-fast) var(--so-ease);
+}
+
+.so-toast-stack[data-open="false"] {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .so-toast-stack {
+    inset-inline: 0.75rem;
+    width: auto;
+  }
+}
+
+.so-toast {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: var(--so-card);
+  color: var(--so-text);
+  border-radius: var(--so-radius-card-compact);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  padding: 0.55rem 0.65rem 0.55rem 0.75rem;
+  display: grid;
+  pointer-events: auto;
+  transform-origin: center top;
+  opacity: 1;
+  transform:
+    translateY(calc(var(--toast-index, 0) * 0.55rem))
+    scale(calc(1 - var(--toast-index, 0) * 0.05));
+  transition:
+    opacity var(--so-duration-fast) var(--so-ease),
+    transform var(--so-duration-fast) var(--so-ease);
+}
+
+.so-toast[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.so-toast-stack[data-expanded="true"] .so-toast {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(var(--toast-offset, 0px)) scale(1);
+}
+
+@starting-style {
+  .so-toast {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.96);
+  }
+}
+
+.so-toast-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.so-toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex: none;
+}
+
+.so-toast-icon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--so-field);
+  color: var(--so-text);
+}
+
+.so-toast-info .so-toast-icon {
+  background: color-mix(in srgb, var(--so-stand) 18%, transparent);
+  color: var(--so-stand);
+}
+
+.so-toast-success .so-toast-icon {
+  background: color-mix(in srgb, var(--so-exercise) 18%, transparent);
+  color: var(--so-exercise);
+}
+
+.so-toast-warn .so-toast-icon {
+  background: color-mix(in srgb, var(--so-warn) 20%, transparent);
+  color: var(--so-warn);
+}
+
+.so-toast-danger .so-toast-icon {
+  background: color-mix(in srgb, var(--so-danger) 18%, transparent);
+  color: var(--so-danger);
+}
+
+.so-toast-accent .so-toast-icon {
+  background: color-mix(in srgb, var(--so-accent) 18%, transparent);
+  color: var(--so-accent);
+}
+
+.so-toast-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.so-toast[data-expanded="true"] .so-toast-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.so-toast-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--so-duration-fast) var(--so-ease);
+}
+
+.so-toast[data-expanded="true"] .so-toast-details {
+  grid-template-rows: 1fr;
+}
+
+.so-toast-details-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.so-toast-desc {
+  display: block;
+  padding: 0.45rem 0.25rem 0.15rem 2rem;
+  font-size: 0.8rem;
+  color: var(--so-text-secondary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.so-toast-chevron {
+  transform: rotate(180deg);
+  transition: transform var(--so-duration-fast) var(--so-ease);
+}
+
+.so-toast[data-expanded="true"] .so-toast-chevron {
+  transform: rotate(0deg);
+}
+
+.so-toast-toggle,
+.so-toast-close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--so-text-secondary);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.so-toast-toggle:hover,
+.so-toast-close:hover {
+  background: var(--so-field);
+  color: var(--so-text);
+}
+
+.so-toast-toggle:focus-visible,
+.so-toast-close:focus-visible {
+  outline: 2px solid var(--so-accent);
+  outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-toast,
+  .so-toast-details,
+  .so-toast-chevron {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+
+/* Auth Gate (Centered Sign-In) */
+.so-auth-screen {
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.so-auth-card {
+  width: min(100%, 24rem);
+  padding: 2rem 1.75rem;
+  display: grid;
+  gap: 1.25rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.so-auth-logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  background: var(--so-wash);
+  color: var(--so-tint);
+  border: 1px solid color-mix(in srgb, var(--so-tint) 24%, transparent);
+  display: grid;
+  place-items: center;
+}
+
+.so-auth-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.so-auth-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--so-text);
+}
+
+.so-auth-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--so-text-secondary);
+}
+
+.so-auth-google-btn {
+  width: 100%;
+  min-height: 2.75rem;
+  justify-content: center;
+  gap: 0.6rem;
+  background: var(--so-field);
+  color: var(--so-text);
+  border: 1px solid var(--so-line);
+}
+
+.so-auth-google-btn:hover {
+  background: color-mix(in srgb, var(--so-text) 8%, var(--so-field));
+}
+
+.so-auth-foot {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--so-text-secondary);
+}
+
+.so-app-status-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--so-line);
+  background: transparent;
+  color: var(--so-text-secondary);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .so-app-trigger,
+  .so-app-caret,
+  .so-app-menu,
+  .so-app-menu-item {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}

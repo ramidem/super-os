@@ -1,0 +1,96 @@
+/* Visually hidden helper */
+.so-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+
+/* Reduced Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+  .so-dialog,
+  .so-dialog::backdrop {
+    transition-duration: 100ms;
+  }
+
+  .so-ring-fill,
+  .so-bar-fill,
+  .so-switch,
+  .so-switch-knob,
+  .so-btn,
+  .so-chevron,
+  .so-check,
+  .so-nav-pills button,
+  .so-folder::details-content,
+  .so-disclosure::details-content {
+    transition-duration: 0.01ms !important;
+  }
+
+  .so-skeleton,
+  .so-enter {
+    animation: none !important;
+  }
+}
+
+.so-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.1rem 0.75rem;
+  border-bottom: 1px solid var(--so-line);
+}
+
+.so-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.so-dialog-body {
+  padding: 1rem 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.so-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.1rem 1rem;
+  border-top: 1px solid var(--so-line);
+}
+
+/* Forced Colors Mode (Windows High Contrast) */
+@media (forced-colors: active) {
+  .so-card,
+  .so-card-compact,
+  .so-card-flush,
+  .so-card-flush-compact,
+  .so-list-group,
+  .so-stat-tile,
+  .so-disclosure,
+  .so-empty,
+  .so-pill,
+  .so-alert,
+  .so-btn,
+  .so-input,
+  .so-dialog {
+    border: 1px solid CanvasText;
+  }
+
+  .so-input:focus-visible,
+  .so-btn:focus-visible,
+  .so-switch:focus-visible,
+  .so-check:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,303 @@
+/*
+ * Super OS Design System Tokens
+ * Synthesized from Super Finance (Apple Fitness) and Super Task (Apple Notes).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces & Neutrals (Apple grouped canvas) */
+  --so-bg: #f2f2f7;
+  --so-card: #ffffff;
+  --so-field: #e5e5ea;
+  --so-field-notes: #e4e4e9;
+  --so-line: rgba(60, 60, 67, 0.14);
+  --so-line-strong: rgba(60, 60, 67, 0.16);
+  --so-text: #1c1c1e;
+  --so-text-secondary: #59595e;
+
+  /* Super Task — Apple Notes Accent */
+  --so-accent: #ffcc00;
+  --so-tint: #8a5f00;
+  --so-wash: rgba(255, 204, 0, 0.22);
+
+  /* Super Finance — Apple Fitness Activity Palette */
+  --so-move: #fa114f;
+  --so-move-text: #b80033;
+  --so-move-wash: rgba(250, 17, 79, 0.12);
+  --so-exercise: #28cd41;
+  --so-exercise-text: #156e23;
+  --so-exercise-wash: rgba(40, 205, 65, 0.14);
+  --so-stand: #00c7be;
+  --so-stand-text: #006b66;
+  --so-stand-wash: rgba(0, 199, 190, 0.14);
+  --so-warn: #ff9500;
+  --so-warn-text: #944e00;
+  --so-warn-wash: rgba(255, 149, 0, 0.16);
+  --so-purple: #af52de;
+  --so-purple-text: #7b26a8;
+  --so-purple-wash: rgba(175, 82, 222, 0.14);
+  --so-danger: #ff3b30;
+  --so-danger-text: #b31910;
+  --so-danger-wash: rgba(255, 59, 48, 0.12);
+
+  /* On-color foregrounds */
+  --so-on-accent: #1c1c1e;
+  --so-on-exercise: #000000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --so-bg: #000000;
+    --so-card: #1c1c1e;
+    --so-field: #2c2c2e;
+    --so-field-notes: #1c1c1e;
+    --so-line: rgba(84, 84, 88, 0.55);
+    --so-line-strong: rgba(84, 84, 88, 0.6);
+    --so-text: #f2f2f7;
+    --so-text-secondary: #98989f;
+
+    --so-accent: #ffd60a;
+    --so-tint: #ffd60a;
+    --so-wash: rgba(255, 214, 10, 0.16);
+
+    --so-move: #fa114f;
+    --so-move-text: #ff6482;
+    --so-move-wash: rgba(250, 17, 79, 0.2);
+    --so-exercise: #92e82a;
+    --so-exercise-text: #92e82a;
+    --so-exercise-wash: rgba(146, 232, 42, 0.18);
+    --so-stand: #00f5ea;
+    --so-stand-text: #00f5ea;
+    --so-stand-wash: rgba(0, 245, 234, 0.18);
+    --so-warn: #ff9f0a;
+    --so-warn-text: #ffb340;
+    --so-warn-wash: rgba(255, 159, 10, 0.2);
+    --so-purple: #bf5af2;
+    --so-purple-text: #da8fff;
+    --so-purple-wash: rgba(191, 90, 242, 0.2);
+    --so-danger: #ff453a;
+    --so-danger-text: #ff6961;
+    --so-danger-wash: rgba(255, 69, 58, 0.2);
+  }
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="light"])),
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root:where(:has(> head > meta[name="color-scheme"][content="dark"])),
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* True-black OLED dark mode */
+  --so-bg: #000000;
+  --so-card: #1c1c1e;
+  --so-field: #2c2c2e;
+  --so-field-notes: #1c1c1e;
+  --so-line: rgba(84, 84, 88, 0.55);
+  --so-line-strong: rgba(84, 84, 88, 0.6);
+  --so-text: #f2f2f7;
+  --so-text-secondary: #98989f;
+
+  /* Super Task — Apple Notes Accent (dark) */
+  --so-accent: #ffd60a;
+  --so-tint: #ffd60a;
+  --so-wash: rgba(255, 214, 10, 0.16);
+
+  /* Super Finance — Apple Fitness Activity Palette (dark) */
+  --so-move: #fa114f;
+  --so-move-text: #ff6482;
+  --so-move-wash: rgba(250, 17, 79, 0.2);
+  --so-exercise: #92e82a;
+  --so-exercise-text: #92e82a;
+  --so-exercise-wash: rgba(146, 232, 42, 0.18);
+  --so-stand: #00f5ea;
+  --so-stand-text: #00f5ea;
+  --so-stand-wash: rgba(0, 245, 234, 0.18);
+  --so-warn: #ff9f0a;
+  --so-warn-text: #ffb340;
+  --so-warn-wash: rgba(255, 159, 10, 0.2);
+  --so-purple: #bf5af2;
+  --so-purple-text: #da8fff;
+  --so-purple-wash: rgba(191, 90, 242, 0.2);
+  --so-danger: #ff453a;
+  --so-danger-text: #ff6961;
+  --so-danger-wash: rgba(255, 69, 58, 0.2);
+
+  --so-on-accent: #1c1c1e;
+  --so-on-exercise: #000000;
+}
+
+/* Per-app accent color theme overrides */
+:root[data-app-accent="yellow"] {
+  --so-accent: #ffcc00;
+  --so-tint: #8a5f00;
+  --so-wash: rgba(255, 204, 0, 0.22);
+  --so-on-accent: #1c1c1e;
+}
+:root[data-app-accent="green"] {
+  --so-accent: #28cd41;
+  --so-tint: #156e23;
+  --so-wash: rgba(40, 205, 65, 0.16);
+  --so-on-accent: #000000;
+}
+:root[data-app-accent="cyan"] {
+  --so-accent: #00c7be;
+  --so-tint: #006b66;
+  --so-wash: rgba(0, 199, 190, 0.16);
+  --so-on-accent: #000000;
+}
+:root[data-app-accent="pink"] {
+  --so-accent: #fa114f;
+  --so-tint: #b80033;
+  --so-wash: rgba(250, 17, 79, 0.14);
+  --so-on-accent: #ffffff;
+}
+:root[data-app-accent="orange"] {
+  --so-accent: #ff9500;
+  --so-tint: #944e00;
+  --so-wash: rgba(255, 149, 0, 0.18);
+  --so-on-accent: #1c1c1e;
+}
+:root[data-app-accent="purple"] {
+  --so-accent: #af52de;
+  --so-tint: #7b26a8;
+  --so-wash: rgba(175, 82, 222, 0.16);
+  --so-on-accent: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-app-accent="yellow"] {
+    --so-accent: #ffd60a;
+    --so-tint: #ffd60a;
+    --so-wash: rgba(255, 214, 10, 0.18);
+  }
+  :root:not([data-theme="light"])[data-app-accent="green"] {
+    --so-accent: #92e82a;
+    --so-tint: #92e82a;
+    --so-wash: rgba(146, 232, 42, 0.2);
+  }
+  :root:not([data-theme="light"])[data-app-accent="cyan"] {
+    --so-accent: #00f5ea;
+    --so-tint: #00f5ea;
+    --so-wash: rgba(0, 245, 234, 0.2);
+  }
+  :root:not([data-theme="light"])[data-app-accent="pink"] {
+    --so-accent: #fa114f;
+    --so-tint: #ff6482;
+    --so-wash: rgba(250, 17, 79, 0.22);
+  }
+  :root:not([data-theme="light"])[data-app-accent="orange"] {
+    --so-accent: #ff9f0a;
+    --so-tint: #ffb340;
+    --so-wash: rgba(255, 159, 10, 0.22);
+  }
+  :root:not([data-theme="light"])[data-app-accent="purple"] {
+    --so-accent: #bf5af2;
+    --so-tint: #da8fff;
+    --so-wash: rgba(191, 90, 242, 0.22);
+  }
+}
+
+:root[data-theme="dark"][data-app-accent="yellow"] {
+  --so-accent: #ffd60a;
+  --so-tint: #ffd60a;
+  --so-wash: rgba(255, 214, 10, 0.18);
+}
+:root[data-theme="dark"][data-app-accent="green"] {
+  --so-accent: #92e82a;
+  --so-tint: #92e82a;
+  --so-wash: rgba(146, 232, 42, 0.2);
+}
+:root[data-theme="dark"][data-app-accent="cyan"] {
+  --so-accent: #00f5ea;
+  --so-tint: #00f5ea;
+  --so-wash: rgba(0, 245, 234, 0.2);
+}
+:root[data-theme="dark"][data-app-accent="pink"] {
+  --so-accent: #fa114f;
+  --so-tint: #ff6482;
+  --so-wash: rgba(250, 17, 79, 0.22);
+}
+:root[data-theme="dark"][data-app-accent="orange"] {
+  --so-accent: #ff9f0a;
+  --so-tint: #ffb340;
+  --so-wash: rgba(255, 159, 10, 0.22);
+}
+:root[data-theme="dark"][data-app-accent="purple"] {
+  --so-accent: #bf5af2;
+  --so-tint: #da8fff;
+  --so-wash: rgba(191, 90, 242, 0.22);
+}
+
+/* Radii, Typography, Motion & Layout Tokens */
+:root {
+  --so-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+  --so-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
+  --so-radius-card: 18px;
+  --so-radius-card-compact: 14px;
+  --so-radius-input: 12px;
+  --so-radius-pill: 999px;
+  --so-container-max: 68rem;
+  --so-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --so-duration-fast: 150ms;
+  --so-duration-med: 260ms;
+  font-size: 14px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  touch-action: pan-y;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--so-bg);
+  color: var(--so-text);
+  font-family: var(--so-font);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--so-tint);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.so-main {
+  max-inline-size: var(--so-container-max);
+  margin-inline: auto;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 1.5rem)
+    calc(env(safe-area-inset-bottom, 0px) + 4rem);
+  padding-inline: 1rem;
+}
+
+.so-heading-lg {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.so-heading-section {
+  margin: 0 0.25rem 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.so-secondary {
+  color: var(--so-text-secondary);
+}
+
+.so-mono {
+  font-family: var(--so-font-mono);
+}
