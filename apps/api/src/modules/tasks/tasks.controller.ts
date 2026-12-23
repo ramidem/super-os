@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import type {
   CreateTaskInput,
+  MigrateTaskInput,
   TaskNoteInput,
   TaskStateFilter,
   UpdateTaskInput,
@@ -69,6 +70,16 @@ export class TasksController {
   @Post(':id/reopen')
   reopen(@Param('id') id: string) {
     return this.tasksService.act(id, 'reopen');
+  }
+
+  @Post(':id/migrate')
+  migrate(@Param('id') id: string, @Body() input?: MigrateTaskInput) {
+    return this.tasksService.migrate(id, input);
+  }
+
+  @Post('reminders/check')
+  checkReminders(@Body() body?: { webhookUrl?: string }) {
+    return this.tasksService.fireDueReminders(body?.webhookUrl);
   }
 
   @Post(':id/note')

@@ -21,6 +21,7 @@ export class MemoryTaskRepository
     return {
       id: input.id ?? id,
       title: input.title,
+      entryType: input.entryType ?? 'task',
       folder: input.folder ?? 'Inbox',
       priority: input.priority ?? 'P2',
       status: 'open',
@@ -42,6 +43,7 @@ export class MemoryTaskRepository
       weight: input.weight ?? 0,
       skipped: null,
       moved: 0,
+      migratedFrom: input.migratedFrom ?? null,
       completed: null,
       dropped: null,
       instructions: [],

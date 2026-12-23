@@ -4,6 +4,7 @@ import type {
   TaskAlarm,
   TaskAttachment,
   TaskEntity,
+  TaskEntryType,
   TaskInstruction,
   TaskPriority,
   TaskRecurrenceRule,
@@ -34,6 +35,7 @@ export class FirestoreTaskRepository
     return {
       id,
       title: String(data.title ?? ''),
+      entryType: (data.entryType as TaskEntryType) ?? 'task',
       folder: String(data.folder ?? 'Inbox'),
       priority: (data.priority as TaskPriority) ?? 'P2',
       status: (data.status as TaskStatus) ?? 'open',
@@ -64,6 +66,8 @@ export class FirestoreTaskRepository
       weight: typeof data.weight === 'number' ? data.weight : 0,
       skipped: typeof data.skipped === 'string' ? data.skipped : null,
       moved: typeof data.moved === 'number' ? data.moved : 0,
+      migratedFrom:
+        typeof data.migratedFrom === 'string' ? data.migratedFrom : null,
       completed: typeof data.completed === 'string' ? data.completed : null,
       dropped: typeof data.dropped === 'string' ? data.dropped : null,
       instructions: Array.isArray(data.instructions)
@@ -77,6 +81,7 @@ export class FirestoreTaskRepository
   override async create(input: CreateTaskInput): Promise<TaskEntity> {
     const payload = {
       ...input,
+      entryType: input.entryType ?? ('task' as TaskEntryType),
       folder: input.folder ?? 'Inbox',
       priority: input.priority ?? 'P2',
       status: 'open' as TaskStatus,
@@ -97,6 +102,7 @@ export class FirestoreTaskRepository
       weight: input.weight ?? 0,
       skipped: null,
       moved: 0,
+      migratedFrom: input.migratedFrom ?? null,
       completed: null,
       dropped: null,
       instructions: [] as TaskInstruction[],

@@ -22,6 +22,7 @@ export function AppShellHeader({
 }) {
   const pathname = usePathname();
   const isReports = pathname?.startsWith('/reports') ?? false;
+  const isReviews = pathname?.startsWith('/reviews') ?? false;
 
   return (
     <AppHeader
@@ -35,9 +36,16 @@ export function AppShellHeader({
           <Link
             href="/"
             className="so-header-link"
-            aria-current={!isReports ? 'page' : undefined}
+            aria-current={!isReports && !isReviews ? 'page' : undefined}
           >
             Tasks
+          </Link>
+          <Link
+            href="/reviews"
+            className="so-header-link"
+            aria-current={isReviews ? 'page' : undefined}
+          >
+            Reviews
           </Link>
           <Link
             href="/reports"

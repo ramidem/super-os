@@ -1,12 +1,19 @@
 'use client';
 
-import type { CreateTaskInput, TaskAction } from '@super-os/contracts';
+import type {
+  CreateTaskInput,
+  MigrateTaskInput,
+  TaskAction,
+  UpdateTaskInput,
+} from '@super-os/contracts';
 import { useMutation, useQuery, useQueryClient } from '@super-os/ui';
 import {
   actOnTask,
   createTask,
   fetchBrief,
   fetchTasks,
+  migrateTask,
+  updateTask,
 } from '../../lib/api/tasks';
 
 export function useTasks(apiBase: string) {
@@ -41,6 +48,18 @@ export function useTasks(apiBase: string) {
     onSuccess: invalidate,
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: UpdateTaskInput }) =>
+      updateTask(apiBase, id, input),
+    onSuccess: invalidate,
+  });
+
+  const migrateMutation = useMutation({
+    mutationFn: ({ id, input }: { id: string; input?: MigrateTaskInput }) =>
+      migrateTask(apiBase, id, input),
+    onSuccess: invalidate,
+  });
+
   const error = tasksQuery.error
     ? tasksQuery.error instanceof Error
       ? tasksQuery.error.message
@@ -57,5 +76,7 @@ export function useTasks(apiBase: string) {
     error,
     addTask: addMutation.mutateAsync,
     actTask: actionMutation.mutateAsync,
+    updateTask: updateMutation.mutateAsync,
+    migrateTask: migrateMutation.mutateAsync,
   };
 }

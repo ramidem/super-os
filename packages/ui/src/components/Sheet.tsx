@@ -9,9 +9,17 @@ export interface SheetProps {
   title: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  hideClose?: boolean;
 }
 
-export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  hideClose = false,
+}: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -84,9 +92,11 @@ export function Sheet({ open, onClose, title, children, footer }: SheetProps) {
     >
       <div className="so-dialog-header">
         <h3 id={titleId} className="so-dialog-title">{title}</h3>
-        <Button variant="soft" onClick={onClose} aria-label="Close modal">
-          Done
-        </Button>
+        {!hideClose ? (
+          <Button variant="soft" onClick={onClose} aria-label="Close modal">
+            Done
+          </Button>
+        ) : null}
       </div>
       <div className="so-dialog-body">{children}</div>
       {footer && <div className="so-dialog-footer">{footer}</div>}

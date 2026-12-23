@@ -3,9 +3,13 @@ import type {
   BriefResponse,
   CreateTaskInput,
   MetricsResponse,
+  MigrateTaskInput,
+  PutWeeklyReviewInput,
   TaskAction,
   TaskEntity,
   TaskStateFilter,
+  UpdateTaskInput,
+  WeeklyReviewEntity,
 } from '@super-os/contracts';
 
 export function fetchMetrics(
@@ -68,6 +72,62 @@ export function actOnTask(
   return apiFetchJson<TaskEntity>(
     `${apiBase}/tasks/${encodeURIComponent(id)}/${action}`,
     { method: 'POST' },
+    'tasks',
+  );
+}
+
+export function updateTask(
+  apiBase: string,
+  id: string,
+  input: UpdateTaskInput,
+): Promise<TaskEntity> {
+  return apiFetchJson<TaskEntity>(
+    `${apiBase}/tasks/${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(input),
+    },
+    'tasks',
+  );
+}
+
+export function migrateTask(
+  apiBase: string,
+  id: string,
+  input?: MigrateTaskInput,
+): Promise<TaskEntity> {
+  return apiFetchJson<TaskEntity>(
+    `${apiBase}/tasks/${encodeURIComponent(id)}/migrate`,
+    {
+      method: 'POST',
+      body: JSON.stringify(input ?? {}),
+    },
+    'tasks',
+  );
+}
+
+export function fetchReviews(
+  apiBase: string,
+  signal?: AbortSignal,
+): Promise<WeeklyReviewEntity[]> {
+  return apiFetchJson<WeeklyReviewEntity[]>(
+    `${apiBase}/reviews`,
+    { signal, cache: 'no-store' },
+    'tasks',
+  );
+}
+
+export function saveReview(
+  apiBase: string,
+  week: string,
+  input: PutWeeklyReviewInput,
+): Promise<WeeklyReviewEntity> {
+  return apiFetchJson<WeeklyReviewEntity>(
+    `${apiBase}/reviews/${encodeURIComponent(week)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    },
     'tasks',
   );
 }

@@ -13,15 +13,20 @@ import type {
   CreateTaskInput,
   DayCountsInput,
   MetricsResponse,
+  MigrateTaskInput,
   PutBriefInput,
+  PutWeeklyReviewInput,
   PendingInstruction,
+  ReminderWebhookPayload,
   TaskAction,
   TaskEntity,
   TaskInstruction,
   TaskNoteInput,
   TaskPriority,
+  TaskRecurrenceRule,
   TaskStateFilter,
   UpdateTaskInput,
+  WeeklyReviewEntity,
 } from '@super-os/contracts';
 import { TASK_REPOSITORY } from '../../database/tokens';
 import type { TaskRepository } from './task.repository';
@@ -49,6 +54,38 @@ function periodKey(scope: ChecklistScope, isoDate: string): string {
 
 function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+function addRecurrence(isoDate: string, rule: TaskRecurrenceRule): string {
+  const base = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
+  const step = Math.max(1, rule.interval ?? 1);
+  if (rule.frequency === 'daily') base.setUTCDate(base.getUTCDate() + step);
+  else if (rule.frequency === 'weekly')
+    base.setUTCDate(base.getUTCDate() + step * 7);
+  else if (rule.frequency === 'monthly')
+    base.setUTCMonth(base.getUTCMonth() + step);
+  else if (rule.frequency === 'yearly')
+    base.setUTCFullYear(base.getUTCFullYear() + step);
+  return base.toISOString().slice(0, 10);
+}
+
+function isoWeekRange(weekKey: string): { start: string; end: string } {
+  const match = /^(\d{4})-W(\d{2})$/.exec(weekKey);
+  if (!match) throw new BadRequestException(`Invalid week key: ${weekKey}`);
+  const year = Number(match[1]);
+  const week = Number(match[2]);
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4Day = jan4.getUTCDay() || 7;
+  const mondayW1 = new Date(jan4);
+  mondayW1.setUTCDate(jan4.getUTCDate() - (jan4Day - 1));
+  const start = new Date(mondayW1);
+  start.setUTCDate(mondayW1.getUTCDate() + (week - 1) * 7);
+  const end = new Date(start);
+  end.setUTCDate(start.getUTCDate() + 6);
+  return {
+    start: start.toISOString().slice(0, 10),
+    end: end.toISOString().slice(0, 10),
+  };
 }
 
 function compareTasks(a: TaskEntity, b: TaskEntity): number {
@@ -127,6 +164,8 @@ export class TasksService {
     } else if (action === 'skip' && task.skipped !== today) {
       patch.skipped = today;
       patch.moved = (task.moved ?? 0) + 1;
+    } else if (action === 'migrate') {
+      return this.migrate(id);
     } else if (action === 'reopen') {
       patch.status = 'open';
       patch.completed = null;
@@ -138,7 +177,66 @@ export class TasksService {
     }
 
     if (Object.keys(patch).length === 0) return task;
+    const updated = await this.update(id, patch);
+
+    if (action === 'done' && task.status !== 'done' && task.recurrenceRule) {
+      await this.spawnNextRecurrence(task, today);
+    }
+
+    return updated;
+  }
+
+  async migrate(id: string, input?: MigrateTaskInput): Promise<TaskEntity> {
+    const task = await this.findById(id);
+    const nextFolder =
+      input?.folder?.trim() ||
+      ((task.folder ?? 'Inbox').toLowerCase() === 'inbox'
+        ? 'Next'
+        : task.folder);
+    const patch: UpdateTaskInput = {
+      folder: nextFolder,
+      moved: (task.moved ?? 0) + 1,
+      migratedFrom: task.migratedFrom ?? task.due ?? task.folder ?? null,
+    };
+    if (input?.due !== undefined) {
+      patch.due = input.due;
+    }
     return this.update(id, patch);
+  }
+
+  private async spawnNextRecurrence(
+    task: TaskEntity,
+    today: string,
+  ): Promise<void> {
+    const rule = task.recurrenceRule;
+    if (!rule) return;
+    const baseDue = task.due ?? today;
+    const nextDue = addRecurrence(baseDue, rule);
+    if (rule.endDate && nextDue > rule.endDate) return;
+    const nextStart = task.startDate
+      ? addRecurrence(task.startDate, rule)
+      : null;
+
+    await this.tasks.create({
+      title: task.title,
+      entryType: task.entryType ?? 'task',
+      folder: task.folder,
+      priority: task.priority,
+      notes: task.notes,
+      url: task.url ?? null,
+      due: nextDue,
+      startDate: nextStart,
+      flagged: task.flagged,
+      tags: task.tags ?? [],
+      alarms: task.alarms ?? [],
+      recurrenceRule: rule,
+      parentId: task.parentId ?? null,
+      owner: task.owner ?? null,
+      why: task.why ?? null,
+      details: task.details ?? null,
+      source: task.source ?? null,
+      weight: task.weight ?? 0,
+    });
   }
 
   async addNote(id: string, input: TaskNoteInput): Promise<TaskInstruction> {
@@ -294,6 +392,95 @@ export class TasksService {
     const next = { ...current, ...counts };
     await this.tasks.putDoc('days', { ...days, [day]: next });
     return next;
+  }
+
+  async listReviews(): Promise<WeeklyReviewEntity[]> {
+    const doc = await this.tasks.getDoc('reviews');
+    const items = Object.values(doc).filter(
+      (v): v is WeeklyReviewEntity =>
+        Boolean(v && typeof v === 'object' && 'week' in v),
+    );
+    return items.sort((a, b) => b.week.localeCompare(a.week));
+  }
+
+  async putReview(
+    week: string,
+    input: PutWeeklyReviewInput,
+  ): Promise<WeeklyReviewEntity> {
+    const { start, end } = isoWeekRange(week);
+    const allTasks = await this.tasks.findAll();
+    const linkedTasks = allTasks.filter((task) => {
+      if (task.completed && task.completed >= start && task.completed <= end) {
+        return true;
+      }
+      if (task.dropped && task.dropped >= start && task.dropped <= end) {
+        return true;
+      }
+      const updatedDay = task.updatedAt.slice(0, 10);
+      if (
+        (task.moved ?? 0) > 0 &&
+        updatedDay >= start &&
+        updatedDay <= end
+      ) {
+        return true;
+      }
+      return false;
+    });
+
+    const entry: WeeklyReviewEntity = {
+      id: week,
+      week,
+      savedAt: new Date().toISOString().slice(0, 10),
+      wentWell: input.wentWell ?? '',
+      wentWrong: input.wentWrong ?? '',
+      toImprove: input.toImprove ?? '',
+      linkedTasks,
+    };
+
+    const doc = await this.tasks.getDoc('reviews');
+    await this.tasks.putDoc('reviews', { ...doc, [week]: entry });
+    return entry;
+  }
+
+  async fireDueReminders(
+    webhookUrl?: string,
+  ): Promise<{ sent: number; taskIds: string[] }> {
+    const targetUrl = (
+      webhookUrl?.trim() ||
+      process.env.REMINDER_WEBHOOK_URL ||
+      ''
+    ).trim();
+    if (!targetUrl) return { sent: 0, taskIds: [] };
+
+    const now = Date.now();
+    const today = todayIso();
+    const open = await this.findAll(undefined, 'open');
+    const dueTasks = open.filter((task) => {
+      const hasAlarmDue = (task.alarms ?? []).some(
+        (alarm) => alarm.at && Date.parse(alarm.at) <= now,
+      );
+      if (hasAlarmDue) return true;
+      return Boolean(task.due && task.due <= today && (task.alarms?.length ?? 0) > 0);
+    });
+
+    const sentIds: string[] = [];
+    for (const task of dueTasks) {
+      const payload: ReminderWebhookPayload = {
+        id: task.id,
+        title: task.title,
+        due: task.due ?? null,
+        alarms: task.alarms ?? [],
+        url: task.url ?? null,
+      };
+      const res = await fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) sentIds.push(task.id);
+    }
+
+    return { sent: sentIds.length, taskIds: sentIds };
   }
 
   async remove(id: string): Promise<{ deleted: true }> {

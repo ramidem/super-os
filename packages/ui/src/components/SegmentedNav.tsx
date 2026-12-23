@@ -3,6 +3,7 @@ import React from 'react';
 export interface SegmentedOption<T extends string = string> {
   value: T;
   label: string;
+  badge?: React.ReactNode;
 }
 
 export interface SegmentedNavProps<T extends string = string> {
@@ -31,6 +32,7 @@ export function SegmentedNav<T extends string = string>({
             onClick={() => onChange(opt.value)}
           >
             {opt.label}
+            {opt.badge}
           </button>
         );
       })}
