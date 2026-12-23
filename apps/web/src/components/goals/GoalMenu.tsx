@@ -36,7 +36,7 @@ export function GoalMenu({
       >
         <MoreIcon size={16} vertical />
       </button>
-      <div id={id} popover="auto" className="goal-menu">
+      <div id={id} popover="auto" className="goal-popover goal-menu">
         {item("Edit", <PencilIcon size={15} />, onEdit)}
         {item("Delete", <TrashIcon size={15} />, onDelete, "goal-menu-danger")}
       </div>

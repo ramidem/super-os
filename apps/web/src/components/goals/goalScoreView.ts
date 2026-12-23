@@ -1,7 +1,17 @@
-import type { GoalCounts, GoalWeekScore } from "@super-os/contracts";
+import { GOAL_TARGET_PERCENT, type GoalCounts, type GoalWeekScore } from "@super-os/contracts";
 
 export const percentOf = ({ done, planned }: GoalCounts) =>
   planned ? Math.round((done / planned) * 100) : null;
+
+const CLOSE_PERCENT = 60;
+
+export function grade(score: GoalCounts) {
+  const percent = percentOf(score);
+  if (percent === null) return { tone: "none", label: "Nothing to score yet" };
+  if (percent >= GOAL_TARGET_PERCENT) return { tone: "pass", label: "On track" };
+  if (percent >= CLOSE_PERCENT) return { tone: "close", label: "Close" };
+  return { tone: "behind", label: "Behind" };
+}
 
 export const STATES = [
   { key: "done", label: "Done", color: "var(--so-exercise)" },
@@ -45,10 +55,4 @@ export function ringGradient(score: GoalCounts): string {
     return `${color} ${start}% ${end}%`;
   });
   return `conic-gradient(${[...stops, `var(--so-field) ${end}% 100%`].join(", ")})`;
-}
-
-export function thisWeek(score: GoalWeekScore | undefined) {
-  if (!score) return "not started yet";
-  if (!score.planned) return "nothing this week";
-  return `${score.done} of ${score.planned} this week`;
 }

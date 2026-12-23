@@ -206,9 +206,7 @@
   justify-content: center;
 }
 
-.goal-menu {
-  min-width: 9rem;
-  padding: 0.3rem;
+.goal-popover {
   border: 1px solid var(--so-line);
   border-radius: var(--so-radius-card-compact);
   background: var(--so-card-elevated, var(--so-card));
@@ -216,8 +214,20 @@
   color: var(--so-text);
 }
 
-.goal-menu:popover-open {
+.goal-popover:popover-open {
   display: grid;
+}
+
+.goal-menu {
+  min-width: 9rem;
+  padding: 0.3rem;
+}
+
+.goal-tip {
+  gap: 0.35rem;
+  max-width: 16rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.8rem;
 }
 
 .goal-menu-item {
@@ -242,11 +252,15 @@
 }
 
 @supports (position-area: block-end) {
-  .goal-menu {
+  .goal-popover {
     inset: auto;
     margin: 0.3rem 0;
     position-area: block-end span-inline-start;
     position-try-fallbacks: flip-block;
+  }
+
+  .goal-tip {
+    position-area: block-end span-inline-end;
   }
 }
 
@@ -263,7 +277,35 @@
   flex-shrink: 0;
   width: 3.75rem;
   height: 3.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  font: inherit;
   font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.goal-ring sup {
+  font-size: 0.75em;
+  line-height: 0;
+  margin-left: 0.05em;
+}
+
+.goal-ring-none {
+  background: var(--so-field);
+}
+
+.goal-ring-pass {
+  background: color-mix(in srgb, var(--so-exercise) 18%, transparent);
+}
+
+.goal-ring-close {
+  background: color-mix(in srgb, var(--so-warn) 18%, transparent);
+}
+
+.goal-ring-behind {
+  background: color-mix(in srgb, var(--so-danger) 16%, transparent);
 }
 
 .goal-ring-track {
@@ -284,18 +326,40 @@
 .goal-tags {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.35rem;
 }
 
-.goal-weeks .so-bar-list {
+.goal-meta {
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.goal-weeks .so-bar-list,
+.goal-scores.so-bar-list {
   row-gap: 0;
+  margin-bottom: 0.75rem;
 }
 
 /* Widens the hover tint halfway to the card edge without moving the row content. */
-.goal-weeks .so-bar-row-button {
+.goal-weeks .so-bar-row-button,
+.goal-scores .so-bar-row-button {
   width: auto;
   margin-inline: -0.72rem;
   padding-inline: 0.72rem;
+}
+
+.goal-linked {
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  animation: goal-flash 3s ease-out;
+}
+
+@keyframes goal-flash {
+  15% {
+    outline-color: var(--so-accent);
+  }
 }
 
 .goal-card {

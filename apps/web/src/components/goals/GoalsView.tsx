@@ -7,9 +7,14 @@ import { GoalCard } from "./GoalCard";
 import { GoalLegend } from "./GoalLegend";
 import { GoalSheet } from "./GoalSheet";
 import { useGoalsView } from "./useGoalsView";
+import { useOpenGoal } from "./useOpenGoal";
+import { useRingHint } from "./useRingHint";
 
 export function GoalsView() {
   const view = useGoalsView();
+  const ready = !view.loading && view.goals.length > 0;
+  const { openId, linkedId, toggle } = useOpenGoal(ready);
+  useRingHint(ready);
 
   return (
     <main className="so-main">
@@ -51,6 +56,9 @@ export function GoalsView() {
               key={goal.id}
               apiBase={view.apiBase}
               goal={goal}
+              expanded={openId === goal.id}
+              linked={linkedId === goal.id}
+              onToggle={() => toggle(goal.id)}
               onEdit={() => view.openSheet(goal)}
               onDelete={() => view.handleDelete(goal.id, goal.title)}
             />

@@ -1,10 +1,10 @@
-import { GOAL_TARGET_PERCENT, type GoalReport } from "@super-os/contracts";
+import type { GoalReport } from "@super-os/contracts";
 import { Badge, BarRow, Card, ChevronDownIcon } from "@super-os/ui";
 import { GoalMenu } from "./GoalMenu";
 import { GoalRing } from "./GoalRing";
 import { GoalWeekSheet } from "./GoalWeekSheet";
 import { goalPosition, shortDate } from "./goalDates";
-import { barParts, countsLabel, percentOf, statesDetail, thisWeek } from "./goalScoreView";
+import { barParts, countsLabel, percentOf, statesDetail } from "./goalScoreView";
 import { useGoalCard } from "./useGoalCard";
 
 const WEEKS_SHOWN = 8;
@@ -12,63 +12,64 @@ const WEEKS_SHOWN = 8;
 export function GoalCard({
   apiBase,
   goal,
+  expanded,
+  linked,
+  onToggle,
   onEdit,
   onDelete,
 }: {
   apiBase: string;
   goal: GoalReport;
+  /** Without onToggle the weeks always show. */
+  expanded?: boolean;
+  linked?: boolean;
+  onToggle?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
 }) {
-  const { score, total, weeksId, showWeeks, toggleWeeks, selected, openWeek, closeWeek } =
-    useGoalCard(goal);
+  const { total, weeksId, selected, openWeek, closeWeek } = useGoalCard(goal);
+  const showWeeks = !onToggle || expanded;
 
   return (
-    <Card>
+    <Card id={`goal-${goal.id}`} className={linked ? "goal-linked" : ""}>
       <div className="goal-card">
         <div className="goal-head">
-          <GoalRing score={total} />
+          <GoalRing score={total} week={goal.weeks.at(-1)} />
           <div className="goal-head-title">
             <h2 className="so-heading-section" style={{ margin: 0 }}>
               {goal.title}
             </h2>
             <div className="goal-tags">
+              <span className="so-secondary goal-meta">
+                {total.done} of {total.planned} done
+              </span>
               {goal.tags.map((tag) => (
                 <Badge key={tag} tone="accent" className="tasks-tag-badge">
                   #{tag}
                 </Badge>
               ))}
             </div>
-            <div>
-              <strong>
-                {total.done} of {total.planned} done
-              </strong>
-              <span className="so-secondary">
-                {" "}
-                · {goalPosition(goal.startDate, goal.endDate)} · ends {shortDate(goal.endDate)}
-              </span>
-            </div>
+            <span className="so-secondary goal-meta">
+              {goalPosition(goal.startDate, goal.endDate)} · ends {shortDate(goal.endDate)}
+            </span>
           </div>
-          <div className="goal-head-actions">
-            {onEdit && onDelete ? (
+          {onEdit && onDelete ? (
+            <div className="goal-head-actions">
               <GoalMenu title={goal.title} onEdit={onEdit} onDelete={onDelete} />
-            ) : null}
-            <button
-              type="button"
-              className="goal-icon-button goal-weeks-toggle"
-              aria-expanded={showWeeks}
-              aria-controls={weeksId}
-              aria-label={`Weekly progress for ${goal.title}`}
-              onClick={toggleWeeks}
-            >
-              <ChevronDownIcon />
-            </button>
-          </div>
+              <button
+                type="button"
+                className="goal-icon-button goal-weeks-toggle"
+                aria-expanded={showWeeks}
+                aria-controls={weeksId}
+                aria-label={`Weekly progress for ${goal.title}`}
+                onClick={onToggle}
+              >
+                <ChevronDownIcon />
+              </button>
+            </div>
+          ) : null}
         </div>
         <div id={weeksId} className="goal-weeks" hidden={!showWeeks}>
-          <span className="so-secondary">
-            {thisWeek(score)} · target {GOAL_TARGET_PERCENT}%
-          </span>
           <div className="so-bar-list">
             {goal.weeks.slice(-WEEKS_SHOWN).map((week) => (
               <BarRow
