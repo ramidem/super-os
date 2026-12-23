@@ -1,85 +1,38 @@
 # Requirements
 
-## Super Task Architecture (`gtd` + `bullet journal` + `apple reminders`)
+## Do Now — Core Usability & Bot Parity
 
-```mermaid
-flowchart LR
-  Capture["Capture (Inbox)"] --> Clarify{"Actionable?"}
-  Clarify -->|"No"| Ref["Drop / Someday"]
-  Clarify -->|"Yes, < 2m"| DoNow["Do now"]
-  Clarify -->|"Delegate"| Wait["Waiting For (owner)"]
-  Clarify -->|"Defer"| Organize["Next / Scheduled / Project"]
-  Organize --> Engage["Today / Now"]
-  Engage -->|"Unfinished"| Migrate["Migrate (>, <, drop)"]
-  Migrate --> Organize
-  Organize --> Review["Weekly Review"]
-```
+### Task Details, Edit, Notes & Skipped (`apps/tasks`)
+- [ ] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `details`, `why`, `note`, clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
+- [ ] **Task edit sheet (`EditTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `details` via `PATCH /api/tasks/:id`.
+- [ ] **Task notes & instruction thread (`GtdTaskRow.tsx` + `lib/api/tasks.ts`):** Add `Note` input (`POST /api/tasks/:id/note`), `waiting` / `replied` badge, and inline `↳ reply` list inside `Details`.
+- [ ] **Skipped tasks (`TasksBoard.tsx` + `gtdFilters.ts`):** Add `Skip` action (`POST /api/tasks/:id/skip`) on open tasks and a `Skipped` group/filter (`skipped === today`) with `Reopen`.
 
-### Core Concepts
-
-- **Bullet journal types (`entryType`):**
-  - `task` (`•`): actionable item (`open` | `done` | `dropped` | `migrated`)
-  - `event` (`o`): time-bound item (`startDate` + `due` / `alarms`)
-  - `note` (`-`): context/reference attached to a task or daily log
-- **Bullet journal migration (`migrate`):**
-  - `>` migrate forward (move unfinished task to tomorrow, next week, or next month; increments `moved`)
-  - `<` schedule (assign `startDate` / `due` / `alarms` into `Scheduled` or `Reminders`)
-  - `×` drop (not worth doing; moves to `Archive`)
-- **GTD buckets (`folder` / `list`):**
-  - `Inbox`: fast capture, zero friction, clarify daily
-  - `Next`: concrete next actions (`@context` in `tags`, `flagged` for today's picks)
-  - `Waiting`: delegated (`owner` set)
-  - `Scheduled`: upcoming `due` / `startDate` / `recurrenceRule`
-  - `Projects`: parent tasks (`parentId` links subtasks)
-  - `Someday`: parked ideas, reviewed weekly
-  - `Archive`: `done` and `dropped` items
-- **Reminders (`alarms` + `recurrenceRule`):**
-  - Time or location `alarms` for things that must fire at a moment
-  - `recurrenceRule` (`daily` | `weekly` | `monthly` | `yearly`) auto-spawns or resets on `done`
+### MCP Tool Parity (`apps/api/src/modules/mcp/mcp.service.ts`)
+- [ ] **Task lifecycle & notes:** Register `tasks_act` (`done`, `drop`, `skip`, `reopen`, `migrate`), `tasks_next`, and `tasks_note`.
+- [ ] **Brief, checklists & instructions:** Register `brief_get`, `brief_put`, `checklists_mark`, `instructions_list`, and `instructions_reply`.
+- [ ] **Metrics & reviews:** Register `metrics_get`, `days_patch`, `reviews_list`, and `reviews_put`.
 
 ---
 
-## Current State & Needed Changes (`apps/tasks`, `apps/api`, `packages/contracts`)
+## Do Soon — Daily Loop & Phone Deploy
 
-### Done in UI (Static / LocalStorage)
+### Reports (`apps/tasks/src/components/reports/ReportsView.tsx`)
+- [ ] **Stuck tasks warning:** Fetch open tasks in `ReportsView` and show the stuck alert when any open task has `moved >= 3`.
+- [ ] **Daily counts form:** Add a compact form wired to `PATCH /api/days/{YYYY-MM-DD}` for `applications`, `outreach`, `followups`, `freelance_outreach`, `dsa_min`, `money_actions`, `responses`, `interviews`, `offers`, `income_php`, and `note`.
 
-- [x] **GTD + BuJo board layout (`TasksBoard.tsx`, `GtdTaskRow.tsx`, `gtdFilters.ts`):** `Inbox`, `Today`, `Next`, `Scheduled`, `Waiting`, `Archive`, and `Weekly Review` tabs (`?tab=` URL sync), context `@tag` + `flagged` filters, BuJo type markers (`•`, `o`, `-`), and `>` / `<` / `×` row actions.
-- [x] **Add task sheet (`AddTaskSheet.tsx`):** BuJo type, GTD list, priority, due date, flagged, tags, owner, and reminder alarm fields.
-- [x] **Weekly Review + `/reviews` (`WeeklyReviewPanel.tsx`, `ReviewTriageSheet.tsx`, `PastReviewsCard.tsx`, `ReflectionForm.tsx`):** 4-step review checklist with triage sheets, shared 3-box 500-char reflection form, collapsible past review cards with `Linked tasks` toggle, and `+ Review` navigation.
-- [x] **Reports page (`/reports`):** Wired to `GET /api/metrics` via `useMetrics`.
-
-### Needed Changes
-
-- [x] **Wire `TasksBoard` to `apps/api`:** Replace `INITIAL_STATIC_TASKS` and local `useState` mutations in `TasksBoard.tsx` with `useTasks(apiBase)` so create, done, migrate, schedule, drop, and reopen persist to Firestore/API.
-- [x] **BuJo & migration contracts + API (`packages/contracts`, `apps/api`):**
-  - Add `entryType?: 'task' | 'event' | 'note'` and `migratedFrom?: string | null` to `TaskEntity`, `CreateTaskInput`, and `UpdateTaskInput`.
-  - Add `'migrate'` to `TaskAction` and implement `POST /api/tasks/:id/migrate` (increments `moved`, updates `due` / `folder`).
-  - On `POST /api/tasks/:id/done` when `recurrenceRule` is set, compute next `due` / `startDate` and spawn the next open task.
-- [x] **Quick capture bar (`QuickCaptureBar.tsx`):** Mount `QuickCaptureBar` in `TasksBoard.tsx` and add single-line `#tag`, `@owner`, and `!due` parsing straight into `Inbox`.
-- [x] **Weekly reviews API persistence:** Replace `localStorage` (`REVIEWS_STORAGE_KEY`), `INITIAL_PAST_REVIEWS`, and hardcoded `'2026-W52'` with API endpoints (`GET /api/reviews`, `PUT /api/reviews/:week`), dynamic ISO week calculation, and automatic Mon–Sun `linkedTasks` snapshotting (completed, migrated, or dropped tasks for that week).
-- [x] **Projects (`parentId`) & Someday buckets:** Add subtask grouping/nesting via `parentId` and `Someday` bucket support in filters and add/edit flows.
-- [x] **Reminder webhook hook:** Use one OpenBot webhook routine as the single reminder hook; when `alarms` or `due` fires, `apps/api` `POST`s `{ id, title, due, alarms, url }` to the webhook URL.
+### PWA, Ops & Cloud Run
+- [ ] **PWA support (`apps/tasks`):** Add `manifest.json`, icons (`180`, `192`, `512`), service worker (`sw.js`), offline shell, and no-zoom viewport settings.
+- [ ] **Daily backups & owner-note hook (`apps/api`):** Add scheduled Firestore backup (14 kept) and an owner-note webhook replacing `SUPER_TASK_NOTE_HOOK`.
+- [ ] **Cloud Run verification (Step 4):** Confirm `OWNER_EMAIL` and Firebase/auth env vars in Cloud Run, verify unauthenticated requests return `401`, and test per-agent MCP tokens.
 
 ---
 
-## API & MCP (Auth & Cloud Run)
+## Optional — Brief, Checklists & SSR
 
-- [ ] **Step 4 — Cloud Run verification:** Confirm `OWNER_EMAIL` and Firebase/auth env vars are set in Cloud Run, verify unauthenticated requests return `401`, and test connecting OpenBot/Cursor/n8n with separate per-agent tokens.
-
-## Frontend Architecture
-
-- [ ] **Server Components + `server-only`:** Fetch initial data on the server in `page.tsx` via `server-only` helpers and pass props down.
-
-## Super Task Parity (`apps/tasks` & `apps/api`)
-
-- [ ] **Checklists:** Render `Today`, `This week`, and `This month` interactive checkboxes (`POST /api/checklists/{scope}`).
-- [ ] **Task Details disclosure:** Add collapsible Details showing `details`, `why`, `note`, source link/origin, created date, overdue highlighting, and `moved ×N` stuck warning.
-- [ ] **Task notes & bot instructions:** Add task note input (`POST /api/tasks/{id}/note`), waiting/replied badge, and instruction thread replies (`GET /api/instructions`, `POST /api/instructions/{noteId}/reply`).
-- [ ] **Brief footer notes:** Render `notes`, `positioning`, `stop`, and collapsible Friday `review`.
-- [ ] **Folders & closed groups:** Add collapsible folder groups plus separate `Skipped`, `Done`, and `Dropped` lists.
-- [ ] **Stuck counter & day count input:** Show stuck count warning on `/reports` and add UI form to update daily counts (`PATCH /api/days/{YYYY-MM-DD}`).
-- [ ] **Task edit UI:** Add inline/sheet editing for priority, due date, owner, folder, and details (`PATCH /api/tasks/{id}`).
+### Brief & Checklists (`apps/tasks`)
+- [ ] **Mount Brief & Checklists:** Wire `DailyBriefHeader` (goal, yesterday verdict, footer `notes` / `positioning` / `stop` / `review`) and interactive `Today` / `This week` / `This month` checklists (`POST /api/checklists/{scope}`).
 - [ ] **Historical brief view:** Add date picker wired to `GET /api/brief?on=YYYY-MM-DD` for past checklist ticks.
-- [ ] **MCP parity:** Add MCP tools for `skip`, `reopen`, `note`, `next`, `brief`, `checklists`, `instructions`, and `metrics`.
-- [ ] **PWA support:** Add `manifest.json`, icons, service worker (`sw.js`), offline shell, and no-zoom viewport settings.
-- [ ] **Daily backups & note hook:** Add Firestore/data backup schedule (14 kept) and an equivalent hook for owner-saved notes (replacing `SUPER_TASK_NOTE_HOOK`).
+
+### Server Components (`apps/tasks`)
+- [ ] **SSR initial data:** Fetch initial tasks, brief, reviews, and metrics on the server in `page.tsx`, `reviews/page.tsx`, and `reports/page.tsx` via `server-only` helpers and pass props down.
