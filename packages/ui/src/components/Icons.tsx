@@ -10,6 +10,7 @@ import {
   ChevronUp,
   Folder,
   Info,
+  ListFilter,
   LayoutGrid,
   Moon,
   MoreHorizontal,
@@ -39,6 +40,10 @@ export function ChevronUpIcon({ size = 16 }: { size?: number }) {
   return (
     <ChevronUp className="so-toast-chevron" size={size} strokeWidth={2.2} aria-hidden="true" />
   );
+}
+
+export function FilterIcon({ size = 16 }: { size?: number }) {
+  return <ListFilter size={size} strokeWidth={2.2} aria-hidden="true" />;
 }
 
 export function FolderIcon({ size = 16 }: { size?: number }) {

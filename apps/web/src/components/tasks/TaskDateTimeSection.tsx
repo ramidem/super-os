@@ -29,6 +29,12 @@ export function toLocalIso(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+function addDaysIso(baseIso: string, days: number): string {
+  const base = parseIsoDate(baseIso) ?? new Date();
+  const next = new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+  return toLocalIso(next);
+}
+
 export function InspectorSwitch({
   checked,
   onChange,
@@ -97,9 +103,26 @@ export function TaskDateTimeSection({
         </div>
         {hasDue ? (
           <div className="tasks-daypicker">
+            <div className="tasks-daypicker-presets">
+              {[
+                { label: "Today", iso: todayIso },
+                { label: "Tomorrow", iso: addDaysIso(todayIso, 1) },
+                { label: "Next week", iso: addDaysIso(todayIso, 7) },
+              ].map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  className={`tasks-filter-chip${due === preset.iso ? " tasks-filter-chip-active" : ""}`}
+                  onClick={() => onChangeDue(preset.iso)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
             <DayPicker
               mode="single"
               selected={parseIsoDate(due)}
+              defaultMonth={parseIsoDate(due)}
               onSelect={(date) => onChangeDue(date ? toLocalIso(date) : "")}
             />
           </div>

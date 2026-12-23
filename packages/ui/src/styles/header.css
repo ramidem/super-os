@@ -226,7 +226,8 @@
   position: absolute;
   inset-block-start: calc(100% + 0.5rem);
   inset-inline-start: -0.45rem;
-  min-width: 15.5rem;
+  min-width: 16.5rem;
+  max-width: calc(100vw - 2rem);
   background: var(--so-card);
   border: 1px solid var(--so-line);
   border-radius: 14px;

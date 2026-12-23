@@ -41,6 +41,27 @@ export function toLocalIsoDate(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+export function formatRelativeDue(due: string, now: Date = new Date()): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(due);
+  if (!match) return due;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const targetUtc = Date.UTC(year, month - 1, day);
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((targetUtc - todayUtc) / 86_400_000);
+
+  if (Math.abs(diffDays) <= 6) {
+    return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(diffDays, "day");
+  }
+
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    ...(year !== now.getFullYear() ? { year: "numeric" } : {}),
+  }).format(new Date(year, month - 1, day));
+}
+
 export function getTaskSummaryCounts(
   entries: EntryEntity[],
   now: Date = new Date(),

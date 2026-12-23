@@ -2,8 +2,7 @@ import type { SegmentedOption } from "@super-os/ui";
 import type { BuJoType, GtdTask } from "./staticTasks";
 import { toLocalIsoDate } from "./taskFilters";
 
-export type GtdTab =
-  "inbox" | "today" | "next" | "scheduled" | "waiting" | "collections" | "someday" | "archive";
+export type GtdTab = "inbox" | "today" | "next" | "scheduled" | "waiting" | "someday" | "archive";
 
 export const VALID_GTD_TABS = new Set<GtdTab>([
   "inbox",
@@ -11,7 +10,6 @@ export const VALID_GTD_TABS = new Set<GtdTab>([
   "next",
   "scheduled",
   "waiting",
-  "collections",
   "someday",
   "archive",
 ]);
@@ -39,7 +37,6 @@ export function buildGtdTabs(): SegmentedOption<GtdTab>[] {
     { value: "next", label: "Next" },
     { value: "scheduled", label: "Scheduled" },
     { value: "waiting", label: "Waiting" },
-    { value: "collections", label: "Collections" },
     { value: "someday", label: "Someday" },
     { value: "archive", label: "Archive" },
   ];
@@ -51,10 +48,6 @@ export const GTD_EMPTY_COPY: Record<GtdTab, { title: string; description: string
   next: { title: "No next actions", description: "Clarify items from Inbox into Next." },
   scheduled: { title: "Nothing scheduled", description: "Items with dates or alarms appear here." },
   waiting: { title: "Nothing waiting", description: "Delegated items with an owner appear here." },
-  collections: {
-    title: "No collections",
-    description: "Tasks in Collections or with subtasks appear here.",
-  },
   someday: { title: "Someday is empty", description: "Park ideas here for weekly review." },
   archive: { title: "Archive is empty", description: "Done and dropped items appear here." },
 };
@@ -76,17 +69,15 @@ function excludeNestedChildren(list: GtdTask[]): GtdTask[] {
 export function filterGtdTasks(
   tasks: GtdTask[],
   tab: GtdTab,
-  contextFilter: string,
+  contextFilters: string[],
   now: Date = new Date(),
 ): GtdTask[] {
-  if (tab === "archive") {
-    return excludeNestedChildren(
-      tasks.filter((task) => task.type === "task" && task.status !== "open"),
-    );
-  }
-
   const todayIso = toLocalIsoDate(now);
-  let list = tasks.filter((task) => task.type !== "task" || task.status === "open");
+  let list = tasks.filter((task) =>
+    tab === "archive"
+      ? task.type === "task" && task.status !== "open"
+      : task.type !== "task" || task.status === "open",
+  );
 
   if (tab === "inbox") {
     list = list.filter((t) => (t.folder ?? "Inbox").toLowerCase() === "inbox");
@@ -109,25 +100,16 @@ export function filterGtdTasks(
     );
   } else if (tab === "waiting") {
     list = list.filter((t) => (t.folder ?? "").toLowerCase() === "waiting" || Boolean(t.owner));
-  } else if (tab === "collections") {
-    const parentIds = new Set(
-      list.map((t) => t.parentId).filter((id): id is string => Boolean(id)),
-    );
-    list = list.filter(
-      (t) =>
-        (t.folder ?? "").toLowerCase() === "collections" ||
-        (t.folder ?? "").toLowerCase() === "projects" ||
-        Boolean(t.parentId) ||
-        parentIds.has(t.id),
-    );
   } else if (tab === "someday") {
     list = list.filter((t) => (t.folder ?? "").toLowerCase() === "someday");
   }
 
-  if (contextFilter === "flagged") {
+  if (contextFilters.includes("flagged")) {
     list = list.filter((t) => Boolean(t.flagged));
-  } else if (contextFilter !== "all") {
-    list = list.filter((t) => t.tags?.includes(contextFilter));
+  }
+  const tagFilters = contextFilters.filter((f) => f !== "flagged");
+  if (tagFilters.length > 0) {
+    list = list.filter((t) => t.tags?.some((tag) => tagFilters.includes(tag)));
   }
   return excludeNestedChildren(list);
 }

@@ -24,6 +24,7 @@ export function AppShellHeader({
   const isTasks = currentId === "tasks";
   const isReviews =
     (pathname?.startsWith("/reviews") || pathname?.startsWith("/past-reviews")) ?? false;
+  const isCollections = pathname?.startsWith("/collections") ?? false;
 
   return (
     <AppHeader
@@ -35,7 +36,7 @@ export function AppShellHeader({
             <Link
               href="/tasks"
               className="so-header-link"
-              aria-current={!isReviews ? "page" : undefined}
+              aria-current={!isReviews && !isCollections ? "page" : undefined}
               onClick={() => saveLastPage("/tasks")}
             >
               Tasks
@@ -47,6 +48,14 @@ export function AppShellHeader({
               onClick={() => saveLastPage("/reviews")}
             >
               Reviews
+            </Link>
+            <Link
+              href="/collections"
+              className="so-header-link"
+              aria-current={isCollections ? "page" : undefined}
+              onClick={() => saveLastPage("/collections")}
+            >
+              Collections
             </Link>
           </nav>
         ) : undefined

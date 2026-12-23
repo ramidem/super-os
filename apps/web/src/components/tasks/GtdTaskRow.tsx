@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { UpdateEntryInput } from "@super-os/contracts";
-import { Badge, Card, CheckIcon } from "@super-os/ui";
+import { Card, CheckIcon } from "@super-os/ui";
 import type { GtdTask } from "./staticTasks";
 import { TaskDetailsBody, hasTaskDetails } from "./TaskDetailsDisclosure";
 import { toLocalIsoDate } from "./taskFilters";
@@ -21,6 +21,7 @@ interface GtdTaskRowProps {
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
   onUpdate?: (id: string, input: UpdateEntryInput) => void;
+  onAddNote?: (parentId: string, text: string, folder?: string) => Promise<void>;
   onEdit?: (task: GtdTask) => void;
 }
 
@@ -36,6 +37,7 @@ export function GtdTaskRow({
   onDrop,
   onReopen,
   onUpdate,
+  onAddNote,
   onEdit,
 }: GtdTaskRowProps) {
   const [showSubtasks, setShowSubtasks] = useState(false);
@@ -43,11 +45,14 @@ export function GtdTaskRow({
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(task.title);
 
+  const todayIso = toLocalIsoDate(new Date());
   const isOpen = task.type !== "task" || task.status === "open";
   const canInlineEdit = !readOnly && isOpen && Boolean(onUpdate);
   const due = task.type === "task" ? task.due : null;
-  const isOverdue = isOpen && Boolean(due && due < toLocalIsoDate(new Date()));
-  const showDetailsBody = ((!readOnly && Boolean(onEdit)) || hasTaskDetails(task)) && showDetails;
+  const isOverdue = isOpen && Boolean(due && due < todayIso);
+  const childNotes = subtasks.filter((s) => s.type === "note");
+  const editMode = !readOnly && Boolean(onEdit);
+  const showDetailsBody = !editMode && hasTaskDetails(task, childNotes.length) && showDetails;
 
   const commitTitle = () => {
     const next = draftTitle.trim();
@@ -69,7 +74,7 @@ export function GtdTaskRow({
           {isOpen ? (
             <button
               type="button"
-              className="tasks-check-btn"
+              className={`tasks-check-btn${task.flagged ? " tasks-check-flagged" : ""}`}
               disabled={readOnly}
               onClick={() => onDone?.(task.id)}
               aria-label={`Mark "${task.title}" done`}
@@ -116,10 +121,8 @@ export function GtdTaskRow({
                   {task.title}
                 </button>
               ) : (
-                <strong className={!isOpen ? "tasks-done-title" : undefined}>{task.title}</strong>
+                <span className={!isOpen ? "tasks-done-title" : undefined}>{task.title}</span>
               )}
-              {task.flagged && <Badge tone="move">Flagged</Badge>}
-              {task.owner && <Badge tone="exercise">@{task.owner}</Badge>}
             </div>
             <TaskRowMeta
               task={task}
@@ -127,6 +130,7 @@ export function GtdTaskRow({
               isOverdue={isOverdue}
               readOnly={readOnly}
               subtaskCount={subtasks.length}
+              noteCount={childNotes.length}
               showDetails={showDetails}
               showSubtasks={showSubtasks}
               onEdit={onEdit}
@@ -134,7 +138,15 @@ export function GtdTaskRow({
               onToggleSubtasks={() => setShowSubtasks((prev) => !prev)}
             />
             {showDetailsBody && (
-              <TaskDetailsBody task={task} apiBase={apiBase} readOnly={readOnly} />
+              <TaskDetailsBody
+                task={task}
+                apiBase={apiBase}
+                readOnly={readOnly}
+                childNotes={childNotes}
+                onAddNote={
+                  onAddNote ? (parentId, text) => onAddNote(parentId, text, task.folder) : undefined
+                }
+              />
             )}
           </div>
         </div>
@@ -166,6 +178,7 @@ export function GtdTaskRow({
               onDrop={onDrop}
               onReopen={onReopen}
               onUpdate={onUpdate}
+              onAddNote={onAddNote}
               onEdit={onEdit}
             />
           ))}

@@ -161,15 +161,72 @@
 }
 
 .tasks-daypicker {
-  padding: 0.35rem 0.65rem 0.65rem;
+  padding: 0.55rem 0.75rem 0.75rem;
   border-top: 1px solid var(--so-line);
+  display: grid;
+  gap: 0.55rem;
+  justify-items: center;
+}
+
+.tasks-daypicker-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.tasks-daypicker .rdp-root {
   --rdp-accent-color: var(--so-accent);
   --rdp-accent-background-color: color-mix(in srgb, var(--so-accent) 14%, transparent);
-  --rdp-day_button-width: 2.1rem;
-  --rdp-day_button-height: 2.1rem;
-  --rdp-day-width: 2.2rem;
-  --rdp-day-height: 2.2rem;
+  --rdp-day_button-width: 2.15rem;
+  --rdp-day_button-height: 2.15rem;
+  --rdp-day-width: 2.35rem;
+  --rdp-day-height: 2.35rem;
+  --rdp-nav_button-width: 1.9rem;
+  --rdp-nav_button-height: 1.9rem;
   font-size: 0.84rem;
+}
+
+.tasks-daypicker .rdp-month_caption {
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding-inline: 0.25rem;
+}
+
+.tasks-daypicker .rdp-weekday {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--so-text-secondary);
+}
+
+.tasks-daypicker .rdp-day_button {
+  border-radius: 999px;
+  font-size: 0.84rem;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.tasks-daypicker .rdp-day_button:hover {
+  background: var(--so-wash);
+}
+
+.tasks-daypicker .rdp-today:not(.rdp-selected) .rdp-day_button {
+  color: var(--so-accent);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--so-accent) 12%, transparent);
+}
+
+.tasks-daypicker .rdp-selected .rdp-day_button {
+  background: var(--so-accent);
+  color: #fff;
+  border: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.tasks-daypicker .rdp-chevron {
+  fill: var(--so-text-secondary);
 }
 
 .tasks-repeat-custom {

@@ -64,6 +64,11 @@
   background: var(--so-exercise-wash);
 }
 
+.tasks-check-flagged {
+  border-color: var(--so-move);
+  background: var(--so-move-wash);
+}
+
 .tasks-check-done {
   border-color: var(--so-exercise);
   background: var(--so-exercise-wash);
@@ -88,19 +93,22 @@
 
 .tasks-gtd-title-line {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
   line-height: 1.35;
 }
 
 .tasks-title-edit-btn {
+  display: block;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-weight: 700;
+  font-weight: 400;
   text-align: left;
   cursor: text;
 }
@@ -112,15 +120,26 @@
 }
 
 .tasks-inline-input {
+  flex: 1;
   width: 100%;
   min-width: 0;
   padding: 0;
   border: 0;
+  border-radius: 0;
   outline: none;
+  box-shadow: none;
+  appearance: none;
   background: transparent;
   color: var(--so-text);
   font: inherit;
-  font-weight: 700;
+  font-weight: 400;
+}
+
+.tasks-inline-input:focus,
+.tasks-inline-input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
 }
 
 .tasks-done-title {
@@ -290,18 +309,65 @@
   padding-top: 0.25rem;
 }
 
-.tasks-collections-bar {
+.tasks-collection-groups {
   display: grid;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
 }
 
-.tasks-collection-active-meta {
+.tasks-collection-group {
+  border-top: 1px solid var(--so-line);
+}
+
+.tasks-collection-group:first-child {
+  border-top: 0;
+}
+
+.tasks-collection-group-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: wrap;
+  padding: 0.65rem 0;
+}
+
+.tasks-collection-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0.25rem 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tasks-collection-group-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks-collection-group-count {
+  font-size: 0.8rem;
+  color: var(--so-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasks-collection-group-body {
+  display: grid;
+  gap: 0.65rem;
+  padding-bottom: 1rem;
+}
+
+.tasks-collection-group-note,
+.tasks-collection-group-empty {
+  margin: 0;
+  font-size: 0.84rem;
 }
 
 .tasks-collection-actions {
@@ -436,4 +502,35 @@
 .tasks-mention-option-active,
 .tasks-mention-option:hover {
   background: var(--so-field);
+}
+
+.tasks-notes-thread {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.tasks-notes-thread-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.tasks-notes-thread-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.tasks-notes-arrow {
+  color: var(--so-text-secondary);
+}
+
+.tasks-notes-thread-form {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
 }

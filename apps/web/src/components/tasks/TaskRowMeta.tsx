@@ -3,6 +3,7 @@
 import { Badge, InfoIcon } from "@super-os/ui";
 import type { GtdTask } from "./staticTasks";
 import { hasTaskDetails } from "./TaskDetailsDisclosure";
+import { formatRelativeDue } from "./taskFilters";
 import { BellIcon, BranchIcon, LinkIcon, RepeatIcon } from "./TaskIcons";
 
 interface TaskRowMetaProps {
@@ -11,6 +12,7 @@ interface TaskRowMetaProps {
   isOverdue: boolean;
   readOnly: boolean;
   subtaskCount: number;
+  noteCount?: number;
   showDetails: boolean;
   showSubtasks: boolean;
   onEdit?: (task: GtdTask) => void;
@@ -24,6 +26,7 @@ export function TaskRowMeta({
   isOverdue,
   readOnly,
   subtaskCount,
+  noteCount = 0,
   showDetails,
   showSubtasks,
   onEdit,
@@ -31,7 +34,7 @@ export function TaskRowMeta({
   onToggleSubtasks,
 }: TaskRowMetaProps) {
   const editMode = !readOnly && Boolean(onEdit);
-  const showDetailsToggle = editMode || hasTaskDetails(task);
+  const showDetailsToggle = editMode || hasTaskDetails(task, noteCount);
   const movedCount = task.type === "task" ? (task.moved ?? 0) : 0;
   const due = task.type === "task" ? task.due : null;
   const alarms = task.type === "note" ? undefined : task.alarms;
@@ -53,8 +56,25 @@ export function TaskRowMeta({
           <InfoIcon size={13} />
         </button>
       )}
-      {task.folder && <span>{task.folder}</span>}
-      {due && <span className={isOverdue ? "tasks-due-overdue" : undefined}>!{due}</span>}
+      {due && (
+        <span className={isOverdue ? "tasks-due-overdue" : undefined} title={due}>
+          {formatRelativeDue(due)}
+        </span>
+      )}
+      {isStuck ? (
+        <Badge
+          tone="stand"
+          title={`Migrated ${movedCount} times — consider breaking down or dropping`}
+        >
+          Stuck ×{movedCount}
+        </Badge>
+      ) : (
+        movedCount > 0 && (
+          <span className="tasks-count-circle" title={`Migrated ${movedCount} times`}>
+            ×{movedCount}
+          </span>
+        )
+      )}
       {task.tags?.map((tag) => (
         <Badge key={tag} tone="accent" className="tasks-tag-badge">
           #{tag}
@@ -73,20 +93,6 @@ export function TaskRowMeta({
         <span className="tasks-meta-icon" title={`Repeats ${recurrenceRule.frequency}`}>
           <RepeatIcon /> {recurrenceRule.frequency}
         </span>
-      )}
-      {isStuck ? (
-        <Badge
-          tone="stand"
-          title={`Migrated ${movedCount} times — consider breaking down or dropping`}
-        >
-          Stuck ×{movedCount}
-        </Badge>
-      ) : (
-        movedCount > 0 && (
-          <span className="tasks-count-circle" title={`Migrated ${movedCount} times`}>
-            ×{movedCount}
-          </span>
-        )
       )}
       {task.url && (
         <a

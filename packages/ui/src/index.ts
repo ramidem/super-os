@@ -69,6 +69,7 @@ export {
   ChevronUpIcon,
   CloseIcon,
   DangerIcon,
+  FilterIcon,
   FolderIcon,
   LayoutGridIcon,
   InfoIcon,

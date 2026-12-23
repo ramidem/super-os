@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { SegmentedNav } from "@super-os/ui";
 import { buildGtdTabs, getInboxCount, type GtdTab } from "./gtdFilters";
 import type { GtdTask } from "./staticTasks";
+import { ScrollRow } from "./ScrollRow";
 
 export function GtdTabsBar({
   value = "" as GtdTab,
@@ -28,7 +29,7 @@ export function GtdTabsBar({
   );
 
   return (
-    <div className="tasks-tabs">
+    <ScrollRow>
       <SegmentedNav
         options={options}
         value={value}
@@ -37,6 +38,6 @@ export function GtdTabsBar({
         }
         ariaLabel="GTD views"
       />
-    </div>
+    </ScrollRow>
   );
 }

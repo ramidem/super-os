@@ -22,7 +22,7 @@ export function createSuperOsHeaderItems(
       id: "tasks",
       label: "Super Tasks",
       href: "/tasks",
-      description: "Prioritized tasks & reviews",
+      description: "Tasks, notes & reviews",
       icon: <CheckIcon size={17} />,
       separatorBefore: true,
     },

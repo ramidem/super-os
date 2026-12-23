@@ -1,136 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import type { CreateEntryInput, UpdateEntryInput, UserEntity } from "@super-os/contracts";
-import { Alert, Button, Sheet } from "@super-os/ui";
+import { Alert, Button, Disclosure, Sheet } from "@super-os/ui";
 import { EntryAttachments } from "./EntryAttachments";
 import type { GtdTask } from "./staticTasks";
-import { buildRecurrenceRule } from "./repeatRule";
-import { INITIAL_TASK_FORM, TaskFormFields, type TaskFormState } from "./TaskFormFields";
+import { TaskFormFields } from "./TaskFormFields";
+import { TaskNotesThread } from "./TaskNotesThread";
+import { useAddTaskSheet } from "./useAddTaskSheet";
 
 export type AddGtdTaskInput = CreateEntryInput;
-
-function toLocalDateTimeInput(iso?: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function taskToFormState(task: GtdTask): TaskFormState {
-  const alarms = task.type === "note" ? undefined : task.alarms;
-  const atAlarm = alarms?.find((a) => "at" in a && a.at);
-  const offsetAlarm = alarms?.find((a) => "offsetMinutes" in a && a.offsetMinutes !== undefined);
-  const rule = task.type === "note" ? undefined : task.recurrenceRule;
-  return {
-    ...INITIAL_TASK_FORM,
-    title: task.title,
-    note: task.note ?? "",
-    url: task.url ?? "",
-    entryType: task.type,
-    folder: task.folder ?? "Inbox",
-    priority: task.type === "task" ? task.priority : "P2",
-    due: task.type === "task" ? (task.due ?? "") : "",
-    startDate: task.type === "note" ? "" : (task.startDate ?? ""),
-    alarmAt: toLocalDateTimeInput(atAlarm && "at" in atAlarm ? atAlarm.at : null),
-    earlyReminderMinutes:
-      offsetAlarm && "offsetMinutes" in offsetAlarm && typeof offsetAlarm.offsetMinutes === "number"
-        ? offsetAlarm.offsetMinutes
-        : "",
-    repeatPreset: rule ? "custom" : "",
-    repeatFrequency: rule?.frequency ?? "weekly",
-    repeatInterval: rule?.interval ?? 1,
-    repeatDaysOfWeek: rule?.daysOfWeek ?? [],
-    repeatDaysOfMonth: rule?.daysOfMonth ?? [],
-    repeatEndDate: rule?.endDate ?? "",
-    tagsRaw: (task.tags ?? []).join(", "),
-    owner: task.owner ?? "",
-    flagged: Boolean(task.flagged),
-  };
-}
 
 export function AddTaskSheet({
   open,
   task = null,
   apiBase,
   users = [],
+  childNotes = [],
   onClose,
   onAdd,
   onSave,
+  onAddNote,
 }: {
   open: boolean;
   task?: GtdTask | null;
   apiBase?: string;
   users?: UserEntity[];
+  childNotes?: GtdTask[];
   onClose: () => void;
   onAdd: (input: AddGtdTaskInput) => Promise<unknown>;
   onSave?: (id: string, input: UpdateEntryInput) => Promise<unknown>;
+  onAddNote?: (parentId: string, text: string, folder?: string) => Promise<void>;
 }) {
-  const isEdit = Boolean(task);
-  const [form, setForm] = useState<TaskFormState>(INITIAL_TASK_FORM);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    setForm(task ? taskToFormState(task) : INITIAL_TASK_FORM);
-    setError(null);
-  }, [open, task]);
-
-  const set = <K extends keyof TaskFormState>(key: K, value: TaskFormState[K]) =>
-    setForm((prev) => ({ ...prev, [key]: value }));
-
-  const handleClose = () => {
-    setForm(INITIAL_TASK_FORM);
-    setError(null);
-    onClose();
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const title = form.title.trim();
-    if (!title) return;
-    setSubmitting(true);
-    setError(null);
-    const owner = form.owner.trim() || null;
-    const alarms = [
-      ...(form.alarmAt ? [{ at: new Date(form.alarmAt).toISOString() }] : []),
-      ...(form.earlyReminderMinutes !== "" ? [{ offsetMinutes: form.earlyReminderMinutes }] : []),
-    ];
-    const payload = {
-      title,
-      note: form.note.trim() || null,
-      type: form.entryType,
-      folder: owner && form.folder === "Inbox" ? "Waiting" : form.folder,
-      priority: form.priority,
-      due: form.due.trim() || null,
-      startDate: form.startDate.trim() || null,
-      owner,
-      alarms,
-      url: form.url.trim() || null,
-      tags: form.tagsRaw
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean),
-      flagged: form.flagged,
-      recurrenceRule: buildRecurrenceRule(form),
-    };
-    try {
-      if (task && onSave) {
-        await onSave(task.id, payload);
-      } else {
-        await onAdd(payload);
-      }
-      handleClose();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : isEdit ? "Could not save task" : "Could not add task",
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const { isEdit, form, set, submitting, error, handleClose, handleSubmit } = useAddTaskSheet({
+    open,
+    task,
+    onClose,
+    onAdd,
+    onSave,
+  });
 
   return (
     <Sheet open={open} onClose={handleClose} title={isEdit ? "Edit task" : "Add task"} hideClose>
@@ -141,7 +48,57 @@ export function AddTaskSheet({
           </Alert>
         ) : null}
         <TaskFormFields form={form} set={set} users={users} autoFocusTitle />
-        {task && apiBase ? <EntryAttachments apiBase={apiBase} entryId={task.id} /> : null}
+        {task ? (
+          <Disclosure title="Metadata & notes">
+            <div className="tasks-details-body so-secondary">
+              {task.createdAt ? (
+                <p>
+                  <strong>Created:</strong> {task.createdAt.slice(0, 10)}
+                </p>
+              ) : null}
+              {task.updatedAt ? (
+                <p>
+                  <strong>Updated:</strong> {task.updatedAt.slice(0, 10)}
+                </p>
+              ) : null}
+              {task.source ? (
+                <p>
+                  <strong>Source:</strong>{" "}
+                  {/^https?:\/\//i.test(task.source) ? (
+                    <a
+                      href={task.source}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="tasks-gtd-link"
+                    >
+                      {task.source}
+                    </a>
+                  ) : (
+                    task.source
+                  )}
+                </p>
+              ) : null}
+              {task.type === "task" && task.migratedFrom ? (
+                <p>
+                  <strong>Migrated from:</strong> {task.migratedFrom}
+                </p>
+              ) : null}
+              {task.type === "task" && task.moved ? (
+                <p>
+                  <strong>Moved:</strong> ×{task.moved}
+                </p>
+              ) : null}
+              <TaskNotesThread
+                parentId={task.id}
+                notes={childNotes}
+                onAddNote={
+                  onAddNote ? (parentId, text) => onAddNote(parentId, text, task.folder) : undefined
+                }
+              />
+              {apiBase ? <EntryAttachments apiBase={apiBase} entryId={task.id} /> : null}
+            </div>
+          </Disclosure>
+        ) : null}
         <div className="tasks-sheet-actions">
           <Button type="button" variant="soft" onClick={handleClose}>
             Cancel

@@ -2,21 +2,11 @@
 
 ## Do Now — Core Usability & Bot Parity
 
-### Data Model Alignment (`docs/data-model.md`)
-
-- [x] **Contracts (`packages/contracts`):** Replace `TaskEntity` with `EntryBase`, `TaskEntry`, `NoteEntry`, `EventEntry`, and `EntryEntity` (`type: 'task' | 'note' | 'event'`), dropping `notes`/`why`/`details`/`completed`/`instructions`. Add `UserEntity` (`id`, `email`, `username`, `name`), `CollectionEntity` (`filterRules`, `entryIds`), and `AttachmentEntity` (`entryId`).
-- [x] **Contracts — settings, reviews & MCP (`packages/contracts`):** Update `WeeklyReviewEntity` (`linkedTasks` -> `linkedEntries`, `id` = `${userId}_${week}`), `AppSettings` (`userId` key, `appAccents: web, design`, drop `portsRefreshSec`), and `McpKeyScope` (`entries:read`, `entries:write`, `health:read`).
-- [x] **API — multi-user & entries (`apps/api`):** Migrate `tasks` -> `entries` with `userId` scoping, event fields (`endDate`, `allDay`, `location`), and `parentId` nesting (`task | note | event` -> `task | note`). Add `users`, `collections`, and `attachments` modules/repositories.
-- [x] **API — cleanup (`apps/api`):** Remove unused `ports` module, `brief.controller.ts`, and `instructions.controller.ts` (child `note` entries replace instructions; `reviews` replaces brief).
-- [x] **Web — entries & API client (`apps/web`):** Switch `lib/api/`, `TasksBoard`, `GtdTaskRow`, `AddTaskSheet`, `ReportsView`, and `Reviews` to `EntryEntity`; add `collections`, `attachments`, and `users` API client helpers.
-- [x] **Web — collections, attachments & `@username` UI (`apps/web`):** Wire `Collections` (`filterRules` + `entryIds`), `Attachments` (`entryId` upload/list), and `@username` mention autocomplete in the UI.
-
-### Task Details, Edit, Notes & Skipped (`apps/tasks`)
+### Task Details, Edit & Notes (`apps/tasks`)
 
 - [x] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `note` (single field replacing `details`/`why`/context), clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
 - [x] **Task edit sheet (`AddTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
-- [ ] **Task notes & instruction thread (`GtdTaskRow.tsx` + `lib/api/tasks.ts`):** Add `Note` input (`POST /api/tasks/:id/note`), `waiting` / `replied` badge, and inline `↳ reply` list inside `Details`.
-- [ ] **Skipped tasks (`TasksBoard.tsx` + `gtdFilters.ts`):** Add `Skip` action (`POST /api/tasks/:id/skip`) on open tasks and a `Skipped` group/filter (`skipped === today`) with `Reopen`.
+- [x] **Task notes & instruction thread (`GtdTaskRow.tsx` + `TaskNotesThread.tsx`):** Add child `note` input (`POST /api/entries` with `parentId`), `↳` count badge, and inline `↳` reply list inside `Details`.
 
 ### Undo for Task Actions (`@super-os/ui`, `apps/web`, `apps/api`)
 
@@ -59,3 +49,20 @@
 ### Server Components (`apps/tasks`)
 
 - [ ] **SSR initial data:** Fetch initial tasks, brief, reviews, and metrics on the server in `page.tsx`, `reviews/page.tsx`, and `reports/page.tsx` via `server-only` helpers and pass props down.
+
+---
+
+## Native Mobile (`apps/ios` & Future `apps/android`)
+
+### Monorepo Layout & Conventions
+
+- [ ] **iOS peer app (`apps/ios/`):** Native SwiftUI (iOS 17+) app with no `package.json` (ignored by pnpm). Generate `.xcodeproj` via XcodeGen (`project.yml`) or Tuist instead of committing `.pbxproj`. Organize as `Config/` (`.xcconfig` per env), `App/`, `Core/` (networking, auth, keychain, tokens), `Features/` (Tasks, Brief, Ports, Settings), `Tests/`, and `Resources/`.
+- [ ] **Android peer app later (`apps/android/`):** Kotlin + Jetpack Compose (Gradle) with no `package.json`, following the same `Core/` + `Features/` layout. Introduce Kotlin Multiplatform (KMP) only if shared logic duplication becomes costly.
+- [ ] **Shared contracts & tokens:** Export an OpenAPI spec from `apps/api` to generate TypeScript, Swift (`Codable`), and Kotlin models from one source of truth. Share design tokens (colors, spacing, radii) as JSON later if exact parity is needed; keep UI views native.
+- [ ] **Secrets & env isolation:** Keep `GoogleService-Info.plist` (and future `google-services.json`) out of git; store API base URLs and flags in per-env config files.
+
+### iOS Rollout
+
+- [ ] **Prerequisites:** Install full Xcode (`xcode-select -s /Applications/Xcode.app/Contents/Developer`), register the iOS app in Firebase, and add Firebase iOS SDK via Swift Package Manager.
+- [ ] **Auth & API smoke test:** Implement Firebase Auth sign-in/out and a thin `APIClient` attaching `Authorization: Bearer <ID token>`; verify `GET /health` and `GET /api/auth/session` against local `apps/api` (Simulator) and Tailscale HTTPS (device).
+- [ ] **First vertical slice:** Build Daily Brief header, Tasks list (`Now`/`Week`/etc.), and Add/Edit Task sheet, then expand to Ports and Settings.
