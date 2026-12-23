@@ -1,6 +1,6 @@
 "use client";
 
-import type { EntryPriority, UserEntity } from "@super-os/contracts";
+import { TASK_TITLE_MAX, type EntryPriority, type UserEntity } from "@super-os/contracts";
 import { MentionTextField } from "./MentionInput";
 import { RepeatSection } from "./RepeatSection";
 import type { RepeatSectionState } from "./repeatRule";
@@ -69,6 +69,7 @@ export function TaskFormFields({
             onChange={(val) => set("title", val)}
             users={users}
             required
+            maxLength={TASK_TITLE_MAX}
             autoFocus={autoFocusTitle}
           />
         </div>

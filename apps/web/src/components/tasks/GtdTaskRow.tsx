@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import type { UpdateEntryInput } from "@super-os/contracts";
+import { TASK_TITLE_MAX, type UpdateEntryInput } from "@super-os/contracts";
 import { Card, CheckIcon } from "@super-os/ui";
 import type { GtdTask } from "./staticTasks";
 import { TaskDetailsBody, hasTaskDetails } from "./TaskDetailsDisclosure";
 import { toLocalIsoDate } from "./taskFilters";
 import { TaskRowActions } from "./TaskRowActions";
 import { TaskRowMeta } from "./TaskRowMeta";
+import { TaskRowTitle } from "./TaskRowTitle";
+import { useTapExpand } from "./useTapExpand";
 
 interface GtdTaskRowProps {
   task: GtdTask;
@@ -42,8 +44,7 @@ export function GtdTaskRow({
 }: GtdTaskRowProps) {
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draftTitle, setDraftTitle] = useState(task.title);
+  const tap = useTapExpand();
 
   const todayIso = toLocalIsoDate(new Date());
   const isOpen = task.type !== "task" || task.status === "open";
@@ -54,21 +55,11 @@ export function GtdTaskRow({
   const editMode = !readOnly && Boolean(onEdit);
   const showDetailsBody = !editMode && hasTaskDetails(task, childNotes.length) && showDetails;
 
-  const commitTitle = () => {
-    const next = draftTitle.trim();
-    setEditing(false);
-    if (!next || next === task.title) {
-      setDraftTitle(task.title);
-      return;
-    }
-    onUpdate?.(task.id, { title: next });
-  };
-
   const Wrapper = flat ? "div" : Card;
-  const wrapperClass = `${flat ? "tasks-gtd-flat" : "tasks-gtd-card"}${isOverdue ? " tasks-gtd-overdue" : ""}`;
+  const wrapperClass = `${flat ? "tasks-gtd-flat" : "tasks-gtd-card"}${isOverdue ? " tasks-gtd-overdue" : ""}${tap.expanded ? " tasks-gtd-expanded" : ""}`;
 
   return (
-    <Wrapper className={wrapperClass}>
+    <Wrapper ref={tap.ref} className={wrapperClass} onClick={tap.onClick}>
       <div className={`tasks-gtd-row${isOverdue ? " tasks-gtd-row-overdue" : ""}`}>
         <div className="tasks-gtd-left">
           {isOpen ? (
@@ -89,40 +80,13 @@ export function GtdTaskRow({
           )}
           <div className="tasks-gtd-body">
             <div className="tasks-gtd-title-line">
-              {editing ? (
-                <input
-                  type="text"
-                  className="tasks-inline-input"
-                  value={draftTitle}
-                  autoFocus
-                  aria-label="Edit task title"
-                  onChange={(e) => setDraftTitle(e.target.value)}
-                  onBlur={commitTitle}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      commitTitle();
-                    } else if (e.key === "Escape") {
-                      setDraftTitle(task.title);
-                      setEditing(false);
-                    }
-                  }}
-                />
-              ) : canInlineEdit ? (
-                <button
-                  type="button"
-                  className="tasks-title-edit-btn"
-                  onClick={() => {
-                    setDraftTitle(task.title);
-                    setEditing(true);
-                  }}
-                  title="Click to edit title"
-                >
-                  {task.title}
-                </button>
-              ) : (
-                <span className={!isOpen ? "tasks-done-title" : undefined}>{task.title}</span>
-              )}
+              <TaskRowTitle
+                title={task.title}
+                isOpen={isOpen}
+                maxLength={task.type === "task" ? TASK_TITLE_MAX : undefined}
+                onEditStart={tap.expand}
+                onRename={canInlineEdit ? (title) => onUpdate?.(task.id, { title }) : undefined}
+              />
             </div>
             <TaskRowMeta
               task={task}

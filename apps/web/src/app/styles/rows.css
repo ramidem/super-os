@@ -86,6 +86,7 @@
 
 .tasks-gtd-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   flex: 1;
   min-width: 0;
@@ -97,6 +98,18 @@
   width: 100%;
   min-width: 0;
   line-height: 1.35;
+}
+
+.tasks-gtd-title-line > :not(textarea) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tasks-gtd-expanded > .tasks-gtd-row .tasks-gtd-title-line > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .tasks-title-edit-btn {
@@ -120,7 +133,11 @@
 }
 
 .tasks-inline-input {
+  field-sizing: content;
+  resize: none;
   flex: 1;
+  line-height: inherit;
+  white-space: pre-wrap;
   width: 100%;
   min-width: 0;
   padding: 0;

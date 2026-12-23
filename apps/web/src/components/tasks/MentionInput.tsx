@@ -11,6 +11,7 @@ export function MentionTextField({
   className,
   placeholder,
   required,
+  maxLength,
   autoFocus,
   rows = 2,
   ariaLabel,
@@ -22,6 +23,7 @@ export function MentionTextField({
   className?: string;
   placeholder?: string;
   required?: boolean;
+  maxLength?: number;
   autoFocus?: boolean;
   rows?: number;
   ariaLabel?: string;
@@ -42,6 +44,7 @@ export function MentionTextField({
     className,
     placeholder,
     required,
+    maxLength,
     autoFocus,
     "aria-label": ariaLabel,
     "aria-autocomplete": "list" as const,
