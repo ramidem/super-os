@@ -1,4 +1,5 @@
 import type { RingMetric } from "@super-os/ui";
+import { flowAdvice } from "./flowAdvice";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
 
 const trackColorFor = (color: string) => `color-mix(in srgb, ${color} 20%, transparent)`;
@@ -96,6 +97,7 @@ export function useTaskHealthCharts(health: TaskHealthSummary) {
     outcomeSegments,
     folderSegments,
     flowData,
+    flowMessage: flowAdvice(health.weeklyFlow),
     netLabel,
   };
 }

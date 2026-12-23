@@ -1,28 +1,5 @@
 # Requirements
 
-## Do Now — Core Usability & Bot Parity
-
-### 7-day flow message (`apps/web`, reports)
-
-- [ ] **One message:** Under the "7-day flow" chart title, show the first row below that matches. No blame, always a next step, no AI call.
-
-"Pile" is tasks created minus tasks done or dropped over the last 7 days, and `{net}` is that number without its sign. Numbers in the rules are starting values to tune.
-
-<!-- prettier-ignore -->
-| #   | Scenario         | Rule                                       | Message                                                     |
-| --- | --- | --- | --- |
-| 1   | Loading          | Tasks not loaded                           | (skeleton, no message)                                      |
-| 2   | Quiet week       | Nothing created, done or dropped           | Quiet week. Pick one task and finish it today.              |
-| 3   | Nothing finished | 0 done, pile grew                          | {created} added, none finished. Start with the smallest.    |
-| 4   | Pile jumped      | Pile grew by 10+                           | {net} more added than cleared. Park or drop some.           |
-| 5   | Bulk add         | Pile grew, 10+ created, 60%+ in one day    | Big capture on {day}. Sort it before adding more.           |
-| 6   | Pile growing     | Pile grew                                  | Adding faster than clearing. Finish one before adding one.  |
-| 7   | One-day burst    | Pile unchanged, 5+ done, 80%+ in one day   | Most got done on {day}. Try a few each day.                 |
-| 8   | Even             | Pile unchanged                             | Even week. Finish one extra to shrink the pile.             |
-| 9   | Pile shrinking   | Pile shrank                                | {net} fewer open. Keep this pace.                           |
-
----
-
 ## Attachments (budget risk)
 
 Today the API stores only a name, type, size and link. There is no file upload, size limit or web UI. Build the limits before any upload, since storage and downloads cost money. Sizes below are proposed.

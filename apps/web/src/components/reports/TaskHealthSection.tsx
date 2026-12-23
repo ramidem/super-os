@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Card, DonutChart, InfoTip, TrendChart } from "@super-os/ui";
+import { Alert, Card, DonutChart, InfoTip, TrendChart } from "@super-os/ui";
 import { TaskHealthHero } from "./TaskHealthHero";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
 import { useTaskHealthCharts } from "./useTaskHealthCharts";
@@ -49,8 +49,16 @@ const FLOW_SERIES = [
 const formatDays = (days: number | null) => (days !== null ? `${days}d` : "—");
 
 export function TaskHealthSection({ health }: TaskHealthSectionProps) {
-  const { ringRows, rings, stats, outcomeSegments, folderSegments, flowData, netLabel } =
-    useTaskHealthCharts(health);
+  const {
+    ringRows,
+    rings,
+    stats,
+    outcomeSegments,
+    folderSegments,
+    flowData,
+    flowMessage,
+    netLabel,
+  } = useTaskHealthCharts(health);
 
   if (health.totalTasks === 0) return null;
 
@@ -96,6 +104,9 @@ export function TaskHealthSection({ health }: TaskHealthSectionProps) {
         tipText="Tasks completed and created each day over the last 7 days. Backlog is created minus completed and dropped. Cycle is the median days from creation to completion for urgent (P0–P1) vs normal (P2+) tasks."
         meta={netLabel}
       >
+        <div style={{ marginBottom: "0.75rem" }}>
+          <Alert tone={flowMessage.tone}>{flowMessage.message}</Alert>
+        </div>
         <TrendChart data={flowData} series={FLOW_SERIES} label="Completed and created per day" />
         <p className="so-secondary reports-flow-note">
           Cycle P0–P1: {formatDays(health.urgentMedianDays)} · P2+:{" "}
