@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { DayPicker } from "react-day-picker";
 import "react-day-picker/style.css";
 import { BellIcon, CalendarIcon } from "./TaskIcons";
@@ -67,6 +68,7 @@ export function TaskDateTimeSection({
   onChangeDue,
   onChangeAlarmAt,
   onChangeStartDate,
+  dueNote,
 }: {
   due: string;
   alarmAt: string;
@@ -75,6 +77,7 @@ export function TaskDateTimeSection({
   onChangeDue: (val: string) => void;
   onChangeAlarmAt: (val: string) => void;
   onChangeStartDate: (val: string) => void;
+  dueNote?: ReactNode;
 }) {
   const hasDue = Boolean(due);
   const hasAlarm = Boolean(alarmAt);
@@ -89,7 +92,7 @@ export function TaskDateTimeSection({
               <CalendarIcon size={15} />
             </span>
             <span className="tasks-inspector-label-stack">
-              <span>Date</span>
+              <span>Due date</span>
               {hasDue ? (
                 <span className="tasks-inspector-subvalue">{formatDateLabel(due)}</span>
               ) : null}
@@ -101,6 +104,7 @@ export function TaskDateTimeSection({
             label="Toggle due date"
           />
         </div>
+        {dueNote}
         {hasDue ? (
           <div className="tasks-daypicker">
             <div className="tasks-daypicker-presets">

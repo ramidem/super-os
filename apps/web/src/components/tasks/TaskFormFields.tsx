@@ -5,6 +5,7 @@ import { MentionTextField } from "./MentionInput";
 import { RepeatSection } from "./RepeatSection";
 import type { RepeatSectionState } from "./repeatRule";
 import { TaskDateTimeSection, toLocalIso } from "./TaskDateTimeSection";
+import { TaskGoalNote } from "./TaskGoalNote";
 import { LinkIcon } from "./TaskIcons";
 import { TaskOrganizationSection } from "./TaskOrganizationSection";
 
@@ -112,6 +113,11 @@ export function TaskFormFields({
         onChangeDue={(val) => set("due", val)}
         onChangeAlarmAt={(val) => set("alarmAt", val)}
         onChangeStartDate={(val) => set("startDate", val)}
+        dueNote={
+          form.entryType === "task" && form.tagsRaw ? (
+            <TaskGoalNote due={form.due} tagsRaw={form.tagsRaw} onUse={(val) => set("due", val)} />
+          ) : null
+        }
       />
 
       <RepeatSection
