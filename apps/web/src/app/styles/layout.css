@@ -210,8 +210,7 @@
   width: 1.65rem;
   height: 1.65rem;
   border-radius: 999px;
-  border: 1px solid var(--so-line);
-  background: var(--so-field);
+  background: color-mix(in srgb, var(--so-field) 60%, transparent);
   color: var(--so-text-secondary);
   display: inline-flex;
   align-items: center;
