@@ -7,5 +7,6 @@ import { GoalsService } from "./goals.service";
   imports: [EntriesModule],
   controllers: [GoalsController],
   providers: [GoalsService],
+  exports: [GoalsService],
 })
 export class GoalsModule {}

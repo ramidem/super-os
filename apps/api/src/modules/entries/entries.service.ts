@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import type {
   CreateEntryInput,
   EntryAction,
@@ -119,13 +125,16 @@ export class EntriesService {
     const type: EntryType = input.type ?? "task";
     assertTitleLength(type, title);
     await this.validateParent(userId, type, input.parentId);
-    return this.entries.create({
+    const entry = await this.entries.create({
       ...input,
       userId,
       type,
       title,
       folder: input.folder?.trim() || "Inbox",
     });
+    // A known id returns the stored entry, which may belong to someone else.
+    if (entry.userId !== userId) throw new ConflictException("Entry id is already taken");
+    return entry;
   }
 
   async update(id: string, input: UpdateEntryInput, userId = "owner"): Promise<EntryEntity> {
