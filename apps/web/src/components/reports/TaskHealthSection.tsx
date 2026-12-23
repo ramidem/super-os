@@ -1,17 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import {
-  ActivityRings,
-  Alert,
-  BarChart,
-  Card,
-  DonutChart,
-  InfoTip,
-  StatTile,
-  type RingMetric,
-} from "@super-os/ui";
+import { Alert, BarChart, Card, DonutChart, InfoTip } from "@super-os/ui";
+import { TaskHealthHero } from "./TaskHealthHero";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
+import { useTaskHealthCharts } from "./useTaskHealthCharts";
 
 interface TaskHealthSectionProps {
   health: TaskHealthSummary;
@@ -50,101 +43,19 @@ function ChartCard({ title, tipLabel, tipText, meta, children }: ChartCardProps)
 
 const formatDays = (days: number | null) => (days !== null ? `${days}d` : "—");
 
-const trackColorFor = (color: string) => `color-mix(in srgb, ${color} 20%, transparent)`;
-
 export function TaskHealthSection({ health }: TaskHealthSectionProps) {
+  const {
+    ringRows,
+    rings,
+    stats,
+    outcomeSegments,
+    folderSegments,
+    completedBars,
+    createdBars,
+    netLabel,
+  } = useTaskHealthCharts(health);
+
   if (health.totalTasks === 0) return null;
-
-  const onTimeLabel =
-    health.onTimeRate !== null
-      ? `${health.onTimeRate}% (${health.onTimeDoneCount}/${health.dueDoneCount})`
-      : "—";
-
-  const ringRows = [
-    {
-      id: "done-rate",
-      label: "Done rate",
-      progress: health.doneRatePct / 100,
-      color: "var(--so-exercise)",
-      value: `${health.doneRatePct}%`,
-    },
-    {
-      id: "on-time",
-      label: "On-time rate",
-      progress: (health.onTimeRate ?? 0) / 100,
-      color: "var(--so-stand)",
-      value: onTimeLabel,
-    },
-    {
-      id: "today",
-      label: "Today cleared",
-      progress: health.todayProgressPct / 100,
-      color: "var(--so-move)",
-      value: `${health.todayDoneCount}/${health.todayTotalCount} (${health.todayProgressPct}%)`,
-    },
-  ];
-
-  const rings: RingMetric[] = ringRows.map(({ id, label, progress, color }) => ({
-    id,
-    label,
-    progress,
-    color,
-    trackColor: trackColorFor(color),
-  }));
-
-  const stats = [
-    {
-      label: "Total moved",
-      value: String(health.totalMoved),
-      info: "Total times tasks have been moved or pushed across all tasks.",
-    },
-    {
-      label: "Stuck (3+)",
-      value: String(health.stuckTasks.length),
-      info: "Open tasks moved or pushed 3 or more times.",
-    },
-    {
-      label: "Overdue open",
-      value: String(health.overdueOpenCount),
-      info: "Open tasks with a due date earlier than today.",
-    },
-    {
-      label: "Drop rate",
-      value: `${health.dropRatePct}%`,
-      info: "Share of closed tasks (done + dropped) that were intentionally dropped.",
-    },
-  ];
-
-  const outcomeSegments = [
-    { label: "Done", value: health.doneCount, color: "var(--so-exercise)" },
-    { label: "Migrated", value: health.migratedCount, color: "var(--so-warn)" },
-    { label: "Dropped", value: health.droppedCount, color: "var(--so-move)" },
-  ];
-
-  const folderSegments = health.folderCounts.map((f) => ({
-    label: f.folder,
-    value: f.count,
-    color: f.color,
-  }));
-
-  const completedBars = health.weeklyFlow.map((d) => ({
-    label: d.label,
-    value: d.completed,
-    color: "var(--so-exercise)",
-  }));
-
-  const createdBars = health.weeklyFlow.map((d) => ({
-    label: d.label,
-    value: d.created,
-    color: "var(--so-stand)",
-  }));
-
-  const netLabel =
-    health.netFlow7d > 0
-      ? `+${health.netFlow7d} cleared`
-      : health.netFlow7d < 0
-        ? `${health.netFlow7d} backlog`
-        : "even";
 
   return (
     <div className="tasks-stack">
@@ -159,38 +70,7 @@ export function TaskHealthSection({ health }: TaskHealthSectionProps) {
         </Alert>
       )}
 
-      <div className="reports-hero-grid">
-        <Card>
-          <InfoTip
-            corner
-            label="About Task health"
-            text="Done rate: share of all tasks marked done. On-time rate: done tasks with a due date finished on or before it. Today cleared: Today tasks done today."
-          />
-          <div className="reports-rings-card">
-            <ActivityRings rings={rings} size={116} ariaLabel="Task health rings" />
-            <div className="reports-rings-legend">
-              <h2 className="so-heading-section reports-card-head" style={{ margin: 0 }}>
-                Task health
-              </h2>
-              {ringRows.map((row) => (
-                <div key={row.id} className="reports-ring-row">
-                  <span>
-                    <span className="reports-ring-dot" style={{ background: row.color }} />
-                    {row.label}
-                  </span>
-                  <strong>{row.value}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Card>
-
-        <div className="reports-stats">
-          {stats.map((stat) => (
-            <StatTile key={stat.label} label={stat.label} value={stat.value} info={stat.info} />
-          ))}
-        </div>
-      </div>
+      <TaskHealthHero ringRows={ringRows} rings={rings} stats={stats} />
 
       <div className="reports-charts-grid">
         <ChartCard
