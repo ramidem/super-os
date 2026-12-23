@@ -68,10 +68,6 @@ export function useTaskBoardActions(apiBase: string) {
     },
     onDone: (id: string) => run(() => actTask({ id, action: "done" }), "mark task done"),
     onReopen: (id: string) => run(() => actTask({ id, action: "reopen" }), "reopen task"),
-    onAddNote: async (parentId: string, text: string, folder?: string) => {
-      await addTask({ type: "note", title: text, parentId, folder: folder ?? "Inbox" });
-      toast({ tone: "success", title: "Note added" });
-    },
     onUpdate: (id: string, input: UpdateEntryInput) =>
       run(() => updateTask({ id, input }), "update task"),
     onDrop: (id: string) =>

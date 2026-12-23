@@ -1,5 +1,5 @@
 import type { SegmentedOption } from "@super-os/ui";
-import type { BuJoType, GtdTask } from "./staticTasks";
+import type { GtdTask } from "./staticTasks";
 import { toLocalIsoDate } from "./taskFilters";
 
 export type GtdTab = "inbox" | "today" | "next" | "scheduled" | "waiting" | "someday" | "archive";
@@ -112,54 +112,4 @@ export function filterGtdTasks(
     list = list.filter((t) => t.tags?.some((tag) => tagFilters.includes(tag)));
   }
   return excludeNestedChildren(list);
-}
-
-export function parseQuickCapture(raw: string): {
-  title: string;
-  entryType: BuJoType;
-  tags: string[];
-  owner?: string;
-  due?: string;
-} {
-  let entryType: BuJoType = "task";
-  let text = raw.trim();
-
-  if (text.startsWith("o ")) {
-    entryType = "event";
-    text = text.slice(2).trim();
-  } else if (text.startsWith("- ")) {
-    entryType = "note";
-    text = text.slice(2).trim();
-  } else if (text.startsWith("• ")) {
-    text = text.slice(2).trim();
-  }
-
-  const tags: string[] = [];
-  let owner: string | undefined;
-  let due: string | undefined;
-
-  const parts = text.split(/\s+/).filter((token) => {
-    if (token.startsWith("#") && token.length > 1) {
-      tags.push(token.slice(1).toLowerCase());
-      return false;
-    }
-    if (token.startsWith("@") && token.length > 1) {
-      owner = token.slice(1);
-      return false;
-    }
-    if (token.startsWith("!") && token.length > 1) {
-      const val = token.slice(1).toLowerCase();
-      due = val === "today" ? toLocalIsoDate(new Date()) : val;
-      return false;
-    }
-    return true;
-  });
-
-  return {
-    title: parts.join(" ").trim() || text,
-    entryType,
-    tags,
-    owner,
-    due,
-  };
 }

@@ -6,7 +6,7 @@
 
 - [x] **Task Details disclosure (`GtdTaskRow.tsx`):** Add collapsible `Details` showing `note` (single field replacing `details`/`why`/context), clickable `source` link/origin, `createdAt`, red overdue highlight, and `moved >= 3` warning.
 - [x] **Task edit sheet (`AddTaskSheet.tsx` + `TasksBoard.tsx`):** Add edit trigger on `GtdTaskRow` opening a sheet to update `title`, `entryType`, `folder`, `priority`, `due`, `startDate`, `owner`, `tags`, `flagged`, `alarms`, `recurrenceRule`, and `note` via `PATCH /api/tasks/:id`.
-- [x] **Task notes & instruction thread (`GtdTaskRow.tsx` + `TaskNotesThread.tsx`):** Add child `note` input (`POST /api/entries` with `parentId`), `↳` count badge, and inline `↳` reply list inside `Details`.
+- [x] **Task notes & instruction thread (`GtdTaskRow.tsx` + `TaskMetadataSection.tsx`):** Child `note` entries (`parentId`) show a `↳` count badge on the row and are listed under `Metadata` in the edit sheet.
 
 ### Undo for Task Actions (`@super-os/ui`, `apps/web`)
 

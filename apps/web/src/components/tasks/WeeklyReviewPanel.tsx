@@ -21,7 +21,7 @@ import { getCurrentIsoWeek } from "./gtdFilters";
 import { ReflectionForm, type ReflectionValues } from "./ReflectionForm";
 import { buildReviewSteps, type ReviewStepId } from "./reviewSteps";
 import { ReviewTriageSheet } from "./ReviewTriageSheet";
-import type { GtdTask } from "./staticTasks";
+import type { useTaskBoardActions } from "./useTaskBoardActions";
 
 const DEFAULT_API_BASE = (
   process.env.NEXT_PUBLIC_API_URL ??
@@ -31,21 +31,12 @@ const DEFAULT_API_BASE = (
 
 export function WeeklyReviewPanel({
   week,
-  tasks,
-  onDone,
-  onMigrate,
-  onSchedule,
-  onDrop,
-  onReopen,
+  board,
 }: {
   week?: string;
-  tasks: GtdTask[];
-  onDone: (id: string) => void;
-  onMigrate: (id: string) => void;
-  onSchedule: (id: string, due: string) => void;
-  onDrop: (id: string) => void;
-  onReopen: (id: string) => void;
+  board: ReturnType<typeof useTaskBoardActions>;
 }) {
+  const { tasks } = board;
   const { toast } = useToast();
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
@@ -156,12 +147,9 @@ export function WeeklyReviewPanel({
         open={Boolean(currentStep)}
         title={currentStep?.label ?? ""}
         tasks={currentStep?.items ?? []}
+        apiBase={apiBase}
+        board={board}
         onClose={() => setActiveStep(null)}
-        onDone={onDone}
-        onMigrate={onMigrate}
-        onSchedule={onSchedule}
-        onDrop={onDrop}
-        onReopen={onReopen}
       />
     </div>
   );

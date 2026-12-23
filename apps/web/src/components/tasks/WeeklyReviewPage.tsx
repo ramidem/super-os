@@ -17,8 +17,7 @@ const DEFAULT_API_BASE = (
 export function WeeklyReviewPage({ week }: { week?: string }) {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
-  const { tasks, loading, onDone, onMigrate, onSchedule, onDrop, onReopen } =
-    useTaskBoardActions(apiBase);
+  const board = useTaskBoardActions(apiBase);
   const targetWeek = week || getCurrentIsoWeek();
   useRememberPage("/reviews");
 
@@ -26,21 +25,13 @@ export function WeeklyReviewPage({ week }: { week?: string }) {
     <main className="so-main">
       <AppShellHeader currentId="tasks" statusPill={targetWeek} />
 
-      {loading ? (
+      {board.loading ? (
         <div className="tasks-stack" aria-busy="true">
           <Skeleton height={64} />
           <Skeleton height={64} />
         </div>
       ) : (
-        <WeeklyReviewPanel
-          week={targetWeek}
-          tasks={tasks}
-          onDone={onDone}
-          onMigrate={onMigrate}
-          onSchedule={onSchedule}
-          onDrop={onDrop}
-          onReopen={onReopen}
-        />
+        <WeeklyReviewPanel week={targetWeek} board={board} />
       )}
     </main>
   );

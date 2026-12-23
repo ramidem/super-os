@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
-export function useTapExpand() {
+export function useTapExpand(onTap?: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
 
@@ -18,9 +18,12 @@ export function useTapExpand() {
 
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    if (target.closest("button, a, input, textarea, label, form, dialog")) return;
+    // Only controls inside the row count: a row in a sheet has a dialog ancestor.
+    const control = target.closest("button, a, input, textarea, label, form, dialog");
+    if (control && e.currentTarget.contains(control)) return;
     if (target.closest(".tasks-gtd-card, .tasks-gtd-flat") !== e.currentTarget) return;
-    setExpanded((prev) => !prev);
+    if (onTap) onTap();
+    else setExpanded((prev) => !prev);
   };
 
   return { ref, expanded, expand: () => setExpanded(true), onClick };

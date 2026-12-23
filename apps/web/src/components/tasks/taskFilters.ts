@@ -1,5 +1,5 @@
 import type { EntryEntity, TaskEntry } from "@super-os/contracts";
-import type { BadgeTone, SegmentedOption } from "@super-os/ui";
+import type { SegmentedOption } from "@super-os/ui";
 
 export type TasksTab = "now" | "week" | "month" | "priorities" | "archive";
 
@@ -122,17 +122,4 @@ export function filterTasksByTab(
 
   const monthPrefix = todayIso.slice(0, 7);
   return open.filter((task) => Boolean(task.due?.startsWith(monthPrefix)));
-}
-
-export function getArchiveStatusMeta(status: string): {
-  label: string;
-  tone: BadgeTone;
-} {
-  if (status === "done") return { label: "Completed", tone: "exercise" };
-  if (status === "dropped") return { label: "Dropped", tone: "move" };
-  if (!status) return { label: "Archived", tone: "muted" };
-  return {
-    label: status.charAt(0).toUpperCase() + status.slice(1),
-    tone: "muted",
-  };
 }

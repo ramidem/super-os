@@ -1,50 +1,31 @@
 "use client";
 
-import {
-  Button,
-  ChevronIcon,
-  EmptyState,
-  PencilIcon,
-  PlusIcon,
-  Skeleton,
-  SparklesIcon,
-  TrashIcon,
-} from "@super-os/ui";
+import { Button, EmptyState, PlusIcon, Skeleton, SparklesIcon } from "@super-os/ui";
 import { AppShellHeader } from "../layout/AppShellHeader";
 import { AddTaskSheet } from "./AddTaskSheet";
+import { CollectionGroup } from "./CollectionGroup";
 import { CollectionSheet } from "./CollectionSheet";
-import { GtdTaskRow } from "./GtdTaskRow";
 import { useCollectionsView } from "./useCollectionsView";
 
 export function CollectionsView() {
+  const view = useCollectionsView();
   const {
     apiBase,
     tasks,
     loading,
     onAdd,
-    onDone,
-    onMigrate,
-    onSchedule,
-    onDrop,
-    onReopen,
     onUpdate,
-    onAddNote,
     collections,
     users,
-    activeId,
     sheetOpen,
     setSheetOpen,
     editingCollection,
     editingTask,
     setEditingTask,
-    toggleGroup,
     openNewCollection,
-    openEditCollection,
-    handleDeleteCollection,
     handleSaveCollection,
-    entriesByCollection,
     subtasksByParent,
-  } = useCollectionsView();
+  } = view;
 
   return (
     <main className="so-main">
@@ -77,81 +58,14 @@ export function CollectionsView() {
         />
       ) : (
         <div className="tasks-collection-groups">
-          {entriesByCollection.map(({ collection, entries }) => {
-            const isOpen = activeId === collection.id;
-            return (
-              <section key={collection.id} className="tasks-collection-group">
-                <div className="tasks-collection-group-header">
-                  <button
-                    type="button"
-                    className="tasks-collection-group-toggle"
-                    onClick={() => toggleGroup(collection.id)}
-                    aria-expanded={isOpen}
-                  >
-                    <span className={`tasks-review-chevron${isOpen ? " is-open" : ""}`}>
-                      <ChevronIcon size={15} />
-                    </span>
-                    <span className="tasks-collection-group-title">{collection.title}</span>
-                    <span className="tasks-collection-group-count">{entries.length}</span>
-                  </button>
-                  {isOpen ? (
-                    <div className="tasks-collection-actions">
-                      <Button
-                        type="button"
-                        variant="soft"
-                        onClick={() => openEditCollection(collection)}
-                        aria-label={`Edit ${collection.title}`}
-                        title="Edit collection"
-                      >
-                        <PencilIcon size={13} />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="soft"
-                        onClick={() => void handleDeleteCollection(collection.id)}
-                        aria-label={`Delete ${collection.title}`}
-                        title="Delete collection"
-                      >
-                        <TrashIcon size={13} />
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
-
-                {isOpen ? (
-                  <div className="tasks-collection-group-body">
-                    {collection.note ? (
-                      <p className="so-secondary tasks-collection-group-note">{collection.note}</p>
-                    ) : null}
-                    {entries.length === 0 ? (
-                      <p className="so-secondary tasks-collection-group-empty">
-                        No matching entries.
-                      </p>
-                    ) : (
-                      <div className="tasks-stack">
-                        {entries.map((task) => (
-                          <GtdTaskRow
-                            key={task.id}
-                            task={task}
-                            apiBase={apiBase}
-                            subtasks={subtasksByParent.get(task.id) ?? []}
-                            onDone={onDone}
-                            onMigrate={onMigrate}
-                            onSchedule={onSchedule}
-                            onDrop={onDrop}
-                            onReopen={onReopen}
-                            onUpdate={onUpdate}
-                            onAddNote={onAddNote}
-                            onEdit={setEditingTask}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ) : null}
-              </section>
-            );
-          })}
+          {view.entriesByCollection.map(({ collection, entries }) => (
+            <CollectionGroup
+              key={collection.id}
+              collection={collection}
+              entries={entries}
+              view={view}
+            />
+          ))}
         </div>
       )}
 
@@ -168,7 +82,6 @@ export function CollectionsView() {
         onClose={() => setEditingTask(null)}
         onAdd={onAdd}
         onSave={onUpdate}
-        onAddNote={onAddNote}
       />
 
       <CollectionSheet

@@ -82,6 +82,7 @@ export {
   SuccessIcon,
   SunIcon,
   TrashIcon,
+  ImageIcon,
   WarnIcon,
 } from "./components/Icons";
 

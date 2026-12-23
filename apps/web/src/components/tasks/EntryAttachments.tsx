@@ -1,108 +1,67 @@
 "use client";
 
-import { Button, PlusIcon, TrashIcon } from "@super-os/ui";
-import { formatBytes, useAttachmentForm } from "./useAttachmentForm";
+import { useId } from "react";
+import { CloseIcon, ImageIcon, PlusIcon } from "@super-os/ui";
+import { useAttachmentForm } from "./useAttachmentForm";
 
-export function EntryAttachments({
-  apiBase,
-  entryId,
-  readOnly = false,
-}: {
-  apiBase: string;
-  entryId: string;
-  readOnly?: boolean;
-}) {
-  const {
-    attachments,
-    loading,
-    deleteAttachment,
-    name,
-    setName,
-    url,
-    setUrl,
-    error,
-    saving,
-    handleFilePick,
-    handleAddLink,
-  } = useAttachmentForm(apiBase, entryId);
+export function EntryAttachments({ apiBase, entryId }: { apiBase: string; entryId: string }) {
+  const { attachments, loading, deleteAttachment, error, saving, handleFilePick } =
+    useAttachmentForm(apiBase, entryId);
+  const inputId = useId();
 
   return (
     <div className="tasks-attachments">
-      <div className="tasks-attachments-header">
-        <span className="tasks-inspector-heading">Attachments ({attachments.length})</span>
-        {!readOnly ? (
-          <label className="tasks-attachment-upload">
+      <span className="tasks-inspector-heading">Attachments</span>
+      {error ? <p className="tasks-attachment-error">{error}</p> : null}
+
+      <ul className="tasks-attachment-list" aria-busy={loading || saving}>
+        {attachments.map((att) => (
+          <li key={att.id} className="tasks-attachment-item">
+            <a
+              href={att.url}
+              target="_blank"
+              rel="noreferrer"
+              download={att.url.startsWith("data:") ? att.name : undefined}
+              className="tasks-attachment-tile"
+              title={att.name}
+            >
+              {att.mimeType.startsWith("image/") ? (
+                <img src={att.url} alt={att.name} />
+              ) : (
+                <span className="tasks-attachment-name">{att.name}</span>
+              )}
+            </a>
+            <button
+              type="button"
+              className="tasks-attachment-remove"
+              aria-label={`Remove ${att.name}`}
+              onClick={() => void deleteAttachment(att.id)}
+            >
+              <CloseIcon size={12} />
+            </button>
+          </li>
+        ))}
+        {attachments.length === 0 ? (
+          <li>
+            <label htmlFor={inputId} className="tasks-attachment-tile" aria-hidden="true">
+              <ImageIcon size={24} />
+            </label>
+          </li>
+        ) : null}
+        <li>
+          <label className="tasks-attachment-tile tasks-attachment-add">
             <input
+              id={inputId}
               type="file"
               className="tasks-sr-file"
+              aria-label="Upload file"
               disabled={saving}
               onChange={(e) => void handleFilePick(e)}
             />
-            <span>{saving ? "Uploading…" : "Upload file"}</span>
+            {saving ? "…" : <PlusIcon size={22} />}
           </label>
-        ) : null}
-      </div>
-
-      {error ? <p className="tasks-attachment-error">{error}</p> : null}
-
-      {loading ? (
-        <p className="so-secondary">Loading attachments…</p>
-      ) : attachments.length > 0 ? (
-        <ul className="tasks-attachment-list">
-          {attachments.map((att) => (
-            <li key={att.id} className="tasks-attachment-item">
-              <a
-                href={att.url}
-                target="_blank"
-                rel="noreferrer"
-                download={att.url.startsWith("data:") ? att.name : undefined}
-                className="tasks-gtd-link"
-              >
-                {att.name}
-              </a>
-              <span className="so-secondary">{att.size > 0 ? formatBytes(att.size) : "Link"}</span>
-              {!readOnly ? (
-                <button
-                  type="button"
-                  className="tasks-icon-btn"
-                  aria-label={`Remove ${att.name}`}
-                  onClick={() => void deleteAttachment(att.id)}
-                >
-                  <TrashIcon size={13} />
-                </button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {!readOnly ? (
-        <div className="tasks-attachment-link-row">
-          <input
-            type="text"
-            className="tasks-inspector-input"
-            placeholder="Label (optional)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <input
-            type="url"
-            className="tasks-inspector-input"
-            placeholder="https://..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-          />
-          <Button
-            type="button"
-            variant="soft"
-            disabled={saving || !url.trim()}
-            onClick={() => void handleAddLink()}
-            aria-label="Add attachment link"
-          >
-            <PlusIcon size={14} />
-          </Button>
-        </div>
-      ) : null}
+        </li>
+      </ul>
     </div>
   );
 }

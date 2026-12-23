@@ -11,9 +11,7 @@ export function useScrollArrows(content: ReactNode) {
       left: el.scrollLeft > 1,
       right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
     };
-    setEdges((prev) =>
-      prev.left === next.left && prev.right === next.right ? prev : next,
-    );
+    setEdges((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
   };
 
   useEffect(() => {

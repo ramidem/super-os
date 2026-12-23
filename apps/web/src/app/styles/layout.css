@@ -126,17 +126,6 @@
   line-height: 1;
 }
 
-.tasks-capture {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-}
-
-.tasks-capture-input {
-  flex: 1;
-  min-width: 0;
-}
-
 .tasks-filter-toggle {
   position: relative;
   display: grid;

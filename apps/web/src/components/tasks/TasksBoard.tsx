@@ -24,18 +24,8 @@ const DEFAULT_API_BASE = (
 export function TasksBoard() {
   const { apiBaseUrl } = useSettings();
   const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
-  const {
-    tasks,
-    loading,
-    onAdd,
-    onDone,
-    onMigrate,
-    onSchedule,
-    onDrop,
-    onReopen,
-    onUpdate,
-    onAddNote,
-  } = useTaskBoardActions(apiBase);
+  const { tasks, loading, onAdd, onDone, onMigrate, onSchedule, onDrop, onReopen, onUpdate } =
+    useTaskBoardActions(apiBase);
   const { users } = useUsers(apiBase);
 
   const { tab, setTab } = usePersistedGtdTab(true);
@@ -100,7 +90,6 @@ export function TasksBoard() {
             <GtdTaskRow
               key={task.id}
               task={task}
-              apiBase={apiBase}
               subtasks={subtasksByParent.get(task.id) ?? []}
               onDone={onDone}
               onMigrate={onMigrate}
@@ -108,7 +97,6 @@ export function TasksBoard() {
               onDrop={onDrop}
               onReopen={onReopen}
               onUpdate={onUpdate}
-              onAddNote={onAddNote}
               onEdit={setEditingTask}
             />
           ))}
@@ -131,7 +119,6 @@ export function TasksBoard() {
         onClose={() => setEditingTask(null)}
         onAdd={onAdd}
         onSave={onUpdate}
-        onAddNote={onAddNote}
       />
     </main>
   );

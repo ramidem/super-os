@@ -9,6 +9,7 @@ import {
   ChevronRight,
   ChevronUp,
   Folder,
+  Image,
   Info,
   ListFilter,
   LayoutGrid,
@@ -108,6 +109,10 @@ export function PencilIcon({ size = 16 }: { size?: number }) {
 
 export function TrashIcon({ size = 16 }: { size?: number }) {
   return <Trash2 size={size} strokeWidth={2} aria-hidden="true" />;
+}
+
+export function ImageIcon({ size = 16 }: { size?: number }) {
+  return <Image size={size} strokeWidth={1.6} aria-hidden="true" />;
 }
 
 export function ArrowUpIcon({ size = 14 }: { size?: number }) {

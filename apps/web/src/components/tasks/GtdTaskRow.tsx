@@ -13,9 +13,10 @@ import { useTapExpand } from "./useTapExpand";
 
 interface GtdTaskRowProps {
   task: GtdTask;
-  apiBase?: string;
   flat?: boolean;
   readOnly?: boolean;
+  /** No side buttons; tapping the row opens `onEdit`. */
+  tapToEdit?: boolean;
   subtasks?: GtdTask[];
   onDone?: (id: string) => void;
   onMigrate?: (id: string) => void;
@@ -23,15 +24,14 @@ interface GtdTaskRowProps {
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
   onUpdate?: (id: string, input: UpdateEntryInput) => void;
-  onAddNote?: (parentId: string, text: string, folder?: string) => Promise<void>;
   onEdit?: (task: GtdTask) => void;
 }
 
 export function GtdTaskRow({
   task,
-  apiBase,
   flat = false,
   readOnly = false,
+  tapToEdit = false,
   subtasks = [],
   onDone,
   onMigrate,
@@ -39,12 +39,11 @@ export function GtdTaskRow({
   onDrop,
   onReopen,
   onUpdate,
-  onAddNote,
   onEdit,
 }: GtdTaskRowProps) {
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const tap = useTapExpand();
+  const tap = useTapExpand(tapToEdit ? () => onEdit?.(task) : undefined);
 
   const todayIso = toLocalIsoDate(new Date());
   const isOpen = task.type !== "task" || task.status === "open";
@@ -56,7 +55,7 @@ export function GtdTaskRow({
   const showDetailsBody = !editMode && hasTaskDetails(task, childNotes.length) && showDetails;
 
   const Wrapper = flat ? "div" : Card;
-  const wrapperClass = `${flat ? "tasks-gtd-flat" : "tasks-gtd-card"}${isOverdue ? " tasks-gtd-overdue" : ""}${tap.expanded ? " tasks-gtd-expanded" : ""}`;
+  const wrapperClass = `${flat ? "tasks-gtd-flat" : "tasks-gtd-card"}${isOverdue ? " tasks-gtd-overdue" : ""}${tap.expanded ? " tasks-gtd-expanded" : ""}${tapToEdit ? " tasks-gtd-tap" : ""}`;
 
   return (
     <Wrapper ref={tap.ref} className={wrapperClass} onClick={tap.onClick}>
@@ -70,6 +69,16 @@ export function GtdTaskRow({
               onClick={() => onDone?.(task.id)}
               aria-label={`Mark "${task.title}" done`}
               title="Done"
+            >
+              <CheckIcon size={14} />
+            </button>
+          ) : tapToEdit ? (
+            <button
+              type="button"
+              className="tasks-check-btn tasks-check-done"
+              onClick={() => onReopen?.(task.id)}
+              aria-label={`Reopen "${task.title}"`}
+              title="Reopen"
             >
               <CheckIcon size={14} />
             </button>
@@ -101,21 +110,11 @@ export function GtdTaskRow({
               onToggleDetails={() => setShowDetails((prev) => !prev)}
               onToggleSubtasks={() => setShowSubtasks((prev) => !prev)}
             />
-            {showDetailsBody && (
-              <TaskDetailsBody
-                task={task}
-                apiBase={apiBase}
-                readOnly={readOnly}
-                childNotes={childNotes}
-                onAddNote={
-                  onAddNote ? (parentId, text) => onAddNote(parentId, text, task.folder) : undefined
-                }
-              />
-            )}
+            {showDetailsBody && <TaskDetailsBody task={task} />}
           </div>
         </div>
 
-        {!readOnly && (
+        {!readOnly && !tapToEdit && (
           <TaskRowActions
             taskId={task.id}
             isOpen={isOpen}
@@ -133,7 +132,6 @@ export function GtdTaskRow({
             <GtdTaskRow
               key={sub.id}
               task={sub}
-              apiBase={apiBase}
               flat
               readOnly={readOnly}
               onDone={onDone}
@@ -142,7 +140,6 @@ export function GtdTaskRow({
               onDrop={onDrop}
               onReopen={onReopen}
               onUpdate={onUpdate}
-              onAddNote={onAddNote}
               onEdit={onEdit}
             />
           ))}
