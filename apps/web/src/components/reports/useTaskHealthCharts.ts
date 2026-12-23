@@ -76,24 +76,18 @@ export function useTaskHealthCharts(health: TaskHealthSummary) {
     color: f.color,
   }));
 
-  const completedBars = health.weeklyFlow.map((d) => ({
+  const flowData = health.weeklyFlow.map((d) => ({
     label: d.label,
-    value: d.completed,
-    color: "var(--so-exercise)",
-  }));
-
-  const createdBars = health.weeklyFlow.map((d) => ({
-    label: d.label,
-    value: d.created,
-    color: "var(--so-stand)",
+    completed: d.completed,
+    created: d.created,
   }));
 
   const netLabel =
     health.netFlow7d > 0
-      ? `+${health.netFlow7d} cleared`
+      ? `Backlog −${health.netFlow7d}`
       : health.netFlow7d < 0
-        ? `${health.netFlow7d} backlog`
-        : "even";
+        ? `Backlog +${-health.netFlow7d}`
+        : "Backlog even";
 
   return {
     ringRows,
@@ -101,8 +95,7 @@ export function useTaskHealthCharts(health: TaskHealthSummary) {
     stats,
     outcomeSegments,
     folderSegments,
-    completedBars,
-    createdBars,
+    flowData,
     netLabel,
   };
 }

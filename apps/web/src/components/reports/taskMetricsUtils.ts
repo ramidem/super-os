@@ -11,6 +11,7 @@ export interface DailyFlowPoint {
   label: string;
   created: number;
   completed: number;
+  dropped: number;
 }
 
 export interface TaskHealthSummary {
@@ -71,6 +72,10 @@ function median(values: number[]): number | null {
 
 function completedDay(task: TaskEntry): string | null {
   return task.completedAt ? task.completedAt.slice(0, 10) : null;
+}
+
+function droppedDay(task: TaskEntry): string {
+  return (task.dropped ?? task.updatedAt).slice(0, 10);
 }
 
 function cycleDays(task: TaskEntry): number | null {
@@ -164,10 +169,14 @@ export function computeTaskHealth(
     const label = d.toLocaleDateString(undefined, { weekday: "short" });
     const created = tasks.filter((t) => t.createdAt?.slice(0, 10) === date).length;
     const completed = doneTasks.filter((t) => completedDay(t) === date).length;
-    return { date, label, created, completed };
+    const dropped = droppedTasks.filter((t) => droppedDay(t) === date).length;
+    return { date, label, created, completed, dropped };
   });
 
-  const netFlow7d = weeklyFlow.reduce((sum, day) => sum + (day.completed - day.created), 0);
+  const netFlow7d = weeklyFlow.reduce(
+    (sum, day) => sum + (day.completed + day.dropped - day.created),
+    0,
+  );
 
   const urgentCycles = doneTasks
     .filter((t) => t.priority === "P0" || t.priority === "P1")

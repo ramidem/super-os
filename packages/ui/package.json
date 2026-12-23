@@ -21,6 +21,7 @@
     "@super-os/contracts": "workspace:*",
     "@tanstack/react-query": "^5.108.9",
     "firebase": "^13.5.1",
-    "lucide-react": "^1.94.0"
+    "lucide-react": "^1.94.0",
+    "recharts": "^3.11.3"
   }
 }
