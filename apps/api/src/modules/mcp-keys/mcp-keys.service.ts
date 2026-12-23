@@ -1,10 +1,5 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { createHash, randomBytes } from 'node:crypto';
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { createHash, randomBytes } from "node:crypto";
 import {
   ALL_MCP_KEY_SCOPES,
   type CreateMcpKeyInput,
@@ -12,14 +7,14 @@ import {
   type McpKeyEntity,
   type McpKeyRecord,
   type McpKeyScope,
-} from '@super-os/contracts';
-import { MCP_KEY_REPOSITORY } from '../../database/tokens';
-import type { McpKeyRepository } from './mcp-key.repository';
+} from "@super-os/contracts";
+import { MCP_KEY_REPOSITORY } from "../../database/tokens";
+import type { McpKeyRepository } from "./mcp-key.repository";
 
 const VALID_SCOPES = new Set<string>(ALL_MCP_KEY_SCOPES);
 
 function hashToken(raw: string): string {
-  return createHash('sha256').update(raw).digest('hex');
+  return createHash("sha256").update(raw).digest("hex");
 }
 
 function toPublicEntity(record: McpKeyRecord): McpKeyEntity {
@@ -29,41 +24,37 @@ function toPublicEntity(record: McpKeyRecord): McpKeyEntity {
 
 @Injectable()
 export class McpKeysService {
-  constructor(
-    @Inject(MCP_KEY_REPOSITORY) private readonly repo: McpKeyRepository,
-  ) {}
+  constructor(@Inject(MCP_KEY_REPOSITORY) private readonly repo: McpKeyRepository) {}
 
-  async list(): Promise<McpKeyEntity[]> {
+  async list(userId = "owner"): Promise<McpKeyEntity[]> {
     const records = await this.repo.findAll();
     return records
+      .filter((r) => r.userId === userId)
       .map(toPublicEntity)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
-  async create(input: CreateMcpKeyInput): Promise<CreateMcpKeyResponse> {
+  async create(input: CreateMcpKeyInput, userId = "owner"): Promise<CreateMcpKeyResponse> {
     const label = input.label?.trim();
     if (!label) {
-      throw new BadRequestException('Key label is required.');
+      throw new BadRequestException("Key label is required.");
     }
 
     const scopes: McpKeyScope[] = input.scopes?.length
-      ? Array.from(
-          new Set(
-            input.scopes.filter((s): s is McpKeyScope => VALID_SCOPES.has(s)),
-          ),
-        )
+      ? Array.from(new Set(input.scopes.filter((s): s is McpKeyScope => VALID_SCOPES.has(s))))
       : [...ALL_MCP_KEY_SCOPES];
 
     if (!scopes.length) {
-      throw new BadRequestException('At least one valid scope is required.');
+      throw new BadRequestException("At least one valid scope is required.");
     }
 
-    const rawSecret = randomBytes(32).toString('hex');
+    const rawSecret = randomBytes(32).toString("hex");
     const token = `sos_${rawSecret}`;
     const prefix = `${token.slice(0, 12)}...`;
     const tokenHash = hashToken(token);
 
     const record = await this.repo.create({
+      userId,
       label,
       prefix,
       tokenHash,
@@ -76,9 +67,9 @@ export class McpKeysService {
     };
   }
 
-  async revoke(id: string): Promise<McpKeyEntity> {
+  async revoke(id: string, userId = "owner"): Promise<McpKeyEntity> {
     const existing = await this.repo.findById(id);
-    if (!existing) {
+    if (!existing || existing.userId !== userId) {
       throw new NotFoundException(`MCP key "${id}" not found.`);
     }
     if (existing.revokedAt) {
@@ -91,7 +82,7 @@ export class McpKeysService {
   }
 
   async validateToken(rawToken: string): Promise<McpKeyEntity | null> {
-    if (!rawToken.startsWith('sos_')) {
+    if (!rawToken.startsWith("sos_")) {
       return null;
     }
     const record = await this.repo.findByHash(hashToken(rawToken));

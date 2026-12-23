@@ -1,18 +1,30 @@
-import { Global, Module, type DynamicModule } from '@nestjs/common';
-import { loadEnv, type AppEnv } from '../config/env';
-import { FirebaseService } from './firebase/firebase.service';
+import { Global, Module, type DynamicModule } from "@nestjs/common";
+import { loadEnv, type AppEnv } from "../config/env";
+import { FirebaseService } from "./firebase/firebase.service";
 import {
   APP_ENV,
+  ATTACHMENT_REPOSITORY,
+  COLLECTION_REPOSITORY,
+  ENTRY_REPOSITORY,
   MCP_KEY_REPOSITORY,
-  PORT_REPOSITORY,
-  TASK_REPOSITORY,
-} from './tokens';
-import { FirestoreMcpKeyRepository } from '../modules/mcp-keys/firestore-mcp-key.repository';
-import { MemoryMcpKeyRepository } from '../modules/mcp-keys/memory-mcp-key.repository';
-import { FirestorePortRepository } from '../modules/ports/firestore-port.repository';
-import { MemoryPortRepository } from '../modules/ports/memory-port.repository';
-import { FirestoreTaskRepository } from '../modules/tasks/firestore-task.repository';
-import { MemoryTaskRepository } from '../modules/tasks/memory-task.repository';
+  REVIEW_REPOSITORY,
+  SETTINGS_REPOSITORY,
+  USER_REPOSITORY,
+} from "./tokens";
+import { FirestoreAttachmentRepository } from "../modules/attachments/firestore-attachment.repository";
+import { MemoryAttachmentRepository } from "../modules/attachments/memory-attachment.repository";
+import { FirestoreCollectionRepository } from "../modules/collections/firestore-collection.repository";
+import { MemoryCollectionRepository } from "../modules/collections/memory-collection.repository";
+import { FirestoreEntryRepository } from "../modules/entries/firestore-entry.repository";
+import { MemoryEntryRepository } from "../modules/entries/memory-entry.repository";
+import { FirestoreMcpKeyRepository } from "../modules/mcp-keys/firestore-mcp-key.repository";
+import { MemoryMcpKeyRepository } from "../modules/mcp-keys/memory-mcp-key.repository";
+import { FirestoreReviewRepository } from "../modules/reviews/firestore-review.repository";
+import { MemoryReviewRepository } from "../modules/reviews/memory-review.repository";
+import { FirestoreSettingsRepository } from "../modules/settings/firestore-settings.repository";
+import { MemorySettingsRepository } from "../modules/settings/memory-settings.repository";
+import { FirestoreUserRepository } from "../modules/users/firestore-user.repository";
+import { MemoryUserRepository } from "../modules/users/memory-user.repository";
 
 /**
  * Dynamic database module.
@@ -24,43 +36,18 @@ import { MemoryTaskRepository } from '../modules/tasks/memory-task.repository';
 export class DatabaseModule {
   static register(): DynamicModule {
     const env: AppEnv = loadEnv();
+    const isMemory = env.databaseDriver === "memory";
 
-    const taskRepoProvider =
-      env.databaseDriver === 'memory'
-        ? {
-            provide: TASK_REPOSITORY,
-            useClass: MemoryTaskRepository,
-          }
+    const makeProvider = (
+      token: symbol,
+      MemoryRepo: new (...args: never[]) => unknown,
+      FirestoreRepo: new (firebase: FirebaseService) => unknown,
+    ) =>
+      isMemory
+        ? { provide: token, useClass: MemoryRepo }
         : {
-            provide: TASK_REPOSITORY,
-            useFactory: (firebase: FirebaseService) =>
-              new FirestoreTaskRepository(firebase),
-            inject: [FirebaseService],
-          };
-
-    const portRepoProvider =
-      env.databaseDriver === 'memory'
-        ? {
-            provide: PORT_REPOSITORY,
-            useClass: MemoryPortRepository,
-          }
-        : {
-            provide: PORT_REPOSITORY,
-            useFactory: (firebase: FirebaseService) =>
-              new FirestorePortRepository(firebase),
-            inject: [FirebaseService],
-          };
-
-    const mcpKeyRepoProvider =
-      env.databaseDriver === 'memory'
-        ? {
-            provide: MCP_KEY_REPOSITORY,
-            useClass: MemoryMcpKeyRepository,
-          }
-        : {
-            provide: MCP_KEY_REPOSITORY,
-            useFactory: (firebase: FirebaseService) =>
-              new FirestoreMcpKeyRepository(firebase),
+            provide: token,
+            useFactory: (firebase: FirebaseService) => new FirestoreRepo(firebase),
             inject: [FirebaseService],
           };
 
@@ -69,15 +56,31 @@ export class DatabaseModule {
       providers: [
         { provide: APP_ENV, useValue: env },
         FirebaseService,
-        taskRepoProvider,
-        portRepoProvider,
-        mcpKeyRepoProvider,
+        makeProvider(USER_REPOSITORY, MemoryUserRepository, FirestoreUserRepository),
+        makeProvider(ENTRY_REPOSITORY, MemoryEntryRepository, FirestoreEntryRepository),
+        makeProvider(
+          COLLECTION_REPOSITORY,
+          MemoryCollectionRepository,
+          FirestoreCollectionRepository,
+        ),
+        makeProvider(
+          ATTACHMENT_REPOSITORY,
+          MemoryAttachmentRepository,
+          FirestoreAttachmentRepository,
+        ),
+        makeProvider(REVIEW_REPOSITORY, MemoryReviewRepository, FirestoreReviewRepository),
+        makeProvider(SETTINGS_REPOSITORY, MemorySettingsRepository, FirestoreSettingsRepository),
+        makeProvider(MCP_KEY_REPOSITORY, MemoryMcpKeyRepository, FirestoreMcpKeyRepository),
       ],
       exports: [
         APP_ENV,
         FirebaseService,
-        TASK_REPOSITORY,
-        PORT_REPOSITORY,
+        USER_REPOSITORY,
+        ENTRY_REPOSITORY,
+        COLLECTION_REPOSITORY,
+        ATTACHMENT_REPOSITORY,
+        REVIEW_REPOSITORY,
+        SETTINGS_REPOSITORY,
         MCP_KEY_REPOSITORY,
       ],
     };

@@ -1,4 +1,8 @@
-export const APP_ENV = Symbol('APP_ENV');
-export const TASK_REPOSITORY = Symbol('TASK_REPOSITORY');
-export const PORT_REPOSITORY = Symbol('PORT_REPOSITORY');
-export const MCP_KEY_REPOSITORY = Symbol('MCP_KEY_REPOSITORY');
+export const APP_ENV = Symbol("APP_ENV");
+export const USER_REPOSITORY = Symbol("USER_REPOSITORY");
+export const ENTRY_REPOSITORY = Symbol("ENTRY_REPOSITORY");
+export const COLLECTION_REPOSITORY = Symbol("COLLECTION_REPOSITORY");
+export const ATTACHMENT_REPOSITORY = Symbol("ATTACHMENT_REPOSITORY");
+export const REVIEW_REPOSITORY = Symbol("REVIEW_REPOSITORY");
+export const SETTINGS_REPOSITORY = Symbol("SETTINGS_REPOSITORY");
+export const MCP_KEY_REPOSITORY = Symbol("MCP_KEY_REPOSITORY");

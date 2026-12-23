@@ -1,13 +1,12 @@
-import { randomUUID } from 'crypto';
-import type { BaseEntity } from '@super-os/contracts';
-import type { BaseRepository } from '../interfaces/base.repository';
+import { randomUUID } from "crypto";
+import type { BaseEntity } from "@super-os/contracts";
+import type { BaseRepository } from "../interfaces/base.repository";
 
 export abstract class MemoryBaseRepository<
   T extends BaseEntity,
   TCreate,
   TUpdate,
-> implements BaseRepository<T, TCreate, TUpdate>
-{
+> implements BaseRepository<T, TCreate, TUpdate> {
   protected readonly store = new Map<string, T>();
 
   protected abstract buildEntity(

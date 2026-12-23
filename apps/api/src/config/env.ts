@@ -1,8 +1,4 @@
-import {
-  isLogLevel,
-  type DatabaseDriver,
-  type LogLevel,
-} from '@super-os/contracts';
+import { isLogLevel, type DatabaseDriver, type LogLevel } from "@super-os/contracts";
 
 export type { LogLevel };
 
@@ -25,34 +21,31 @@ export interface AppEnv {
 }
 
 export function loadEnv(): AppEnv {
-  const rawDriver = (process.env.DATABASE_DRIVER ?? 'firebase').toLowerCase();
-  const databaseDriver: DatabaseDriver =
-    rawDriver === 'memory' ? 'memory' : 'firebase';
+  const rawDriver = (process.env.DATABASE_DRIVER ?? "firebase").toLowerCase();
+  const databaseDriver: DatabaseDriver = rawDriver === "memory" ? "memory" : "firebase";
 
-  const rawOrigins =
-    process.env.CORS_ORIGIN ?? process.env.CORS_LOCAL_ORIGIN ?? '';
+  const rawOrigins = process.env.CORS_ORIGIN ?? process.env.CORS_LOCAL_ORIGIN ?? "";
   const corsOrigins = rawOrigins
-    .split(',')
+    .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
 
   const parsedPort = Number(process.env.PORT ?? 5554);
   const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 5554;
-  const nodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
-  const rawLogLevel = (process.env.LOG_LEVEL ?? '').trim().toLowerCase();
+  const nodeEnv = (process.env.NODE_ENV ?? "development").trim().toLowerCase();
+  const rawLogLevel = (process.env.LOG_LEVEL ?? "").trim().toLowerCase();
   const logLevel: LogLevel = isLogLevel(rawLogLevel)
     ? rawLogLevel
-    : nodeEnv === 'production'
-      ? 'info'
-      : 'debug';
+    : nodeEnv === "production"
+      ? "info"
+      : "debug";
   const requireAuth =
-    (process.env.REQUIRE_AUTH ?? (nodeEnv === 'production' ? 'true' : 'false'))
+    (process.env.REQUIRE_AUTH ?? (nodeEnv === "production" ? "true" : "false"))
       .trim()
-      .toLowerCase() === 'true';
+      .toLowerCase() === "true";
   const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase() || undefined;
   const mcpApiToken = process.env.MCP_API_TOKEN?.trim() || undefined;
-  const blockPrivatePings =
-    (process.env.BLOCK_PRIVATE_PINGS ?? 'false').toLowerCase() === 'true';
+  const blockPrivatePings = (process.env.BLOCK_PRIVATE_PINGS ?? "false").toLowerCase() === "true";
 
   return {
     nodeEnv,
@@ -67,7 +60,7 @@ export function loadEnv(): AppEnv {
     firebase: {
       projectId: process.env.FIREBASE_PROJECT_ID,
       clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
+      privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
       emulatorHost: process.env.FIRESTORE_EMULATOR_HOST,
     },
   };

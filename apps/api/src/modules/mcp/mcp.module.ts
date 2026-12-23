@@ -1,13 +1,15 @@
-import { Module } from '@nestjs/common';
-import { McpKeysModule } from '../mcp-keys/mcp-keys.module';
-import { PortsModule } from '../ports/ports.module';
-import { TasksModule } from '../tasks/tasks.module';
-import { McpController } from './mcp.controller';
-import { McpService } from './mcp.service';
+import { Module } from "@nestjs/common";
+import { CollectionsModule } from "../collections/collections.module";
+import { EntriesModule } from "../entries/entries.module";
+import { McpKeysModule } from "../mcp-keys/mcp-keys.module";
+import { ReviewsModule } from "../reviews/reviews.module";
+import { McpAuthGuard } from "./mcp-auth.guard";
+import { McpController } from "./mcp.controller";
+import { McpService } from "./mcp.service";
 
 @Module({
-  imports: [TasksModule, PortsModule, McpKeysModule],
+  imports: [EntriesModule, CollectionsModule, ReviewsModule, McpKeysModule],
   controllers: [McpController],
-  providers: [McpService],
+  providers: [McpService, McpAuthGuard],
 })
 export class McpModule {}

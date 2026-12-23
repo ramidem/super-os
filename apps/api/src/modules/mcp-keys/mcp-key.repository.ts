@@ -1,7 +1,8 @@
-import type { McpKeyRecord, McpKeyScope } from '@super-os/contracts';
-import type { BaseRepository } from '../../database/interfaces/base.repository';
+import type { McpKeyRecord, McpKeyScope } from "@super-os/contracts";
+import type { BaseRepository } from "../../database/interfaces/base.repository";
 
 export interface CreateMcpKeyRecord {
+  userId: string;
   label: string;
   prefix: string;
   tokenHash: string;
@@ -13,11 +14,10 @@ export interface UpdateMcpKeyRecord {
   revokedAt?: string | null;
 }
 
-export interface McpKeyRepository
-  extends BaseRepository<
-    McpKeyRecord,
-    CreateMcpKeyRecord,
-    UpdateMcpKeyRecord
-  > {
+export interface McpKeyRepository extends BaseRepository<
+  McpKeyRecord,
+  CreateMcpKeyRecord,
+  UpdateMcpKeyRecord
+> {
   findByHash(tokenHash: string): Promise<McpKeyRecord | null>;
 }

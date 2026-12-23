@@ -1,8 +1,8 @@
-import { Global, Module } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
-import { AllExceptionsFilter } from './all-exceptions.filter';
-import { AppLoggerService } from './app-logger.service';
-import { RequestTracingMiddleware } from './request-tracing.middleware';
+import { Global, Module } from "@nestjs/common";
+import { APP_FILTER } from "@nestjs/core";
+import { AllExceptionsFilter } from "./all-exceptions.filter";
+import { AppLoggerService } from "./app-logger.service";
+import { RequestTracingMiddleware } from "./request-tracing.middleware";
 
 @Global()
 @Module({

@@ -1,5 +1,5 @@
-import type { McpService } from './mcp.service';
-import { McpController } from './mcp.controller';
+import type { McpService } from "./mcp.service";
+import { McpController } from "./mcp.controller";
 
 function mockResponse() {
   return {
@@ -18,8 +18,8 @@ function mockResponse() {
   };
 }
 
-describe('McpController', () => {
-  it('returns 405 for unsupported HTTP methods', () => {
+describe("McpController", () => {
+  it("returns 405 for unsupported HTTP methods", () => {
     const mcpService = { createServer: jest.fn() } as unknown as McpService;
     const controller = new McpController(mcpService);
 

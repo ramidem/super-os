@@ -1,53 +1,46 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import type {
   AppAccentColor,
   AppSettings,
   AppThemeMode,
   SuperAppId,
   UpdateAppSettingsInput,
-} from '@super-os/contracts';
-import { TASK_REPOSITORY } from '../../database/tokens';
-import type { TaskRepository } from '../tasks/task.repository';
+} from "@super-os/contracts";
+import { SETTINGS_REPOSITORY } from "../../database/tokens";
+import type { SettingsRepository } from "./settings.repository";
 
-const VALID_THEMES = new Set<AppThemeMode>(['system', 'light', 'dark']);
+const VALID_THEMES = new Set<AppThemeMode>(["system", "light", "dark"]);
 const VALID_ACCENTS = new Set<AppAccentColor>([
-  'yellow',
-  'green',
-  'cyan',
-  'pink',
-  'orange',
-  'purple',
+  "yellow",
+  "green",
+  "cyan",
+  "pink",
+  "orange",
+  "purple",
 ]);
-const APP_IDS: SuperAppId[] = ['os', 'ports', 'tasks', 'design'];
-const DOC_NAME = 'app_settings';
+const APP_IDS: SuperAppId[] = ["web", "design"];
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
-  themeMode: 'system',
+  userId: "owner",
+  themeMode: "system",
   appAccents: {
-    os: 'yellow',
-    ports: 'green',
-    tasks: 'cyan',
-    design: 'purple',
+    web: "yellow",
+    design: "purple",
   },
-  portsRefreshSec: 600,
 };
 
 @Injectable()
 export class SettingsService {
-  constructor(
-    @Inject(TASK_REPOSITORY) private readonly store: TaskRepository,
-  ) {}
+  constructor(@Inject(SETTINGS_REPOSITORY) private readonly store: SettingsRepository) {}
 
-  async get(): Promise<AppSettings> {
-    const raw = await this.store.getDoc(DOC_NAME);
+  async get(userId = "owner"): Promise<AppSettings> {
+    const raw = (await this.store.getByUser(userId)) ?? {};
     const themeMode =
-      typeof raw.themeMode === 'string' &&
-      VALID_THEMES.has(raw.themeMode as AppThemeMode)
+      typeof raw.themeMode === "string" && VALID_THEMES.has(raw.themeMode as AppThemeMode)
         ? (raw.themeMode as AppThemeMode)
         : DEFAULT_APP_SETTINGS.themeMode;
 
-    const rawAccents =
-      (raw.appAccents as Partial<Record<SuperAppId, string>> | undefined) ?? {};
+    const rawAccents = (raw.appAccents as Partial<Record<SuperAppId, string>> | undefined) ?? {};
     const appAccents = { ...DEFAULT_APP_SETTINGS.appAccents };
     for (const id of APP_IDS) {
       const candidate = rawAccents[id];
@@ -56,23 +49,16 @@ export class SettingsService {
       }
     }
 
-    const portsRefreshSec =
-      typeof raw.portsRefreshSec === 'number' &&
-      Number.isFinite(raw.portsRefreshSec) &&
-      raw.portsRefreshSec >= 0
-        ? Math.round(raw.portsRefreshSec)
-        : DEFAULT_APP_SETTINGS.portsRefreshSec;
-
     return {
+      userId,
       themeMode,
       appAccents,
-      portsRefreshSec,
-      ...(typeof raw.updatedAt === 'string' ? { updatedAt: raw.updatedAt } : {}),
+      ...(typeof raw.updatedAt === "string" ? { updatedAt: raw.updatedAt } : {}),
     };
   }
 
-  async update(input: UpdateAppSettingsInput): Promise<AppSettings> {
-    const current = await this.get();
+  async update(input: UpdateAppSettingsInput, userId = "owner"): Promise<AppSettings> {
+    const current = await this.get(userId);
     let themeMode = current.themeMode;
     if (input.themeMode !== undefined) {
       if (!VALID_THEMES.has(input.themeMode)) {
@@ -94,25 +80,13 @@ export class SettingsService {
       }
     }
 
-    let portsRefreshSec = current.portsRefreshSec;
-    if (input.portsRefreshSec !== undefined) {
-      if (
-        typeof input.portsRefreshSec !== 'number' ||
-        !Number.isFinite(input.portsRefreshSec) ||
-        input.portsRefreshSec < 0
-      ) {
-        throw new BadRequestException('portsRefreshSec must be a non-negative number');
-      }
-      portsRefreshSec = Math.round(input.portsRefreshSec);
-    }
-
     const next: AppSettings = {
+      userId,
       themeMode,
       appAccents,
-      portsRefreshSec,
       updatedAt: new Date().toISOString(),
     };
-    await this.store.putDoc(DOC_NAME, next as unknown as Record<string, unknown>);
+    await this.store.saveByUser(userId, next as unknown as Record<string, unknown>);
     return next;
   }
 }

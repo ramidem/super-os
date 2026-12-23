@@ -1,6 +1,6 @@
-import { AsyncLocalStorage } from 'node:async_hooks';
-import { randomBytes, randomUUID } from 'node:crypto';
-import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from 'node:http';
+import { AsyncLocalStorage } from "node:async_hooks";
+import { randomBytes, randomUUID } from "node:crypto";
+import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 
 export interface RequestContext {
   requestId: string;
@@ -16,28 +16,25 @@ const SAFE_REQUEST_ID_RE = /^[A-Za-z0-9._:-]{1,128}$/;
 
 export const requestContextStorage = new AsyncLocalStorage<RequestContext>();
 
-function firstHeader(
-  headers: IncomingHttpHeaders,
-  name: string,
-): string | undefined {
+function firstHeader(headers: IncomingHttpHeaders, name: string): string | undefined {
   const raw = headers[name.toLowerCase()];
-  if (typeof raw === 'string') return raw.trim() || undefined;
+  if (typeof raw === "string") return raw.trim() || undefined;
   if (Array.isArray(raw)) return raw[0]?.trim() || undefined;
   return undefined;
 }
 
 function stripQuery(url?: string): string {
-  if (!url) return '/';
-  const idx = url.indexOf('?');
-  return idx === -1 ? url : url.slice(0, idx) || '/';
+  if (!url) return "/";
+  const idx = url.indexOf("?");
+  return idx === -1 ? url : url.slice(0, idx) || "/";
 }
 
 function toHexSpanId(decimal?: string): string {
-  if (!decimal) return randomBytes(8).toString('hex');
+  if (!decimal) return randomBytes(8).toString("hex");
   try {
-    return BigInt(decimal).toString(16).padStart(16, '0').slice(-16);
+    return BigInt(decimal).toString(16).padStart(16, "0").slice(-16);
   } catch {
-    return randomBytes(8).toString('hex');
+    return randomBytes(8).toString("hex");
   }
 }
 
@@ -46,13 +43,11 @@ export function parseTraceHeaders(headers: IncomingHttpHeaders): {
   traceId: string;
   spanId: string;
 } {
-  const rawRequestId = firstHeader(headers, 'x-request-id');
+  const rawRequestId = firstHeader(headers, "x-request-id");
   const requestId =
-    rawRequestId && SAFE_REQUEST_ID_RE.test(rawRequestId)
-      ? rawRequestId
-      : randomUUID();
+    rawRequestId && SAFE_REQUEST_ID_RE.test(rawRequestId) ? rawRequestId : randomUUID();
 
-  const traceparent = firstHeader(headers, 'traceparent');
+  const traceparent = firstHeader(headers, "traceparent");
   if (traceparent) {
     const match = TRACEPARENT_RE.exec(traceparent);
     if (match) {
@@ -64,7 +59,7 @@ export function parseTraceHeaders(headers: IncomingHttpHeaders): {
     }
   }
 
-  const cloudTrace = firstHeader(headers, 'x-cloud-trace-context');
+  const cloudTrace = firstHeader(headers, "x-cloud-trace-context");
   if (cloudTrace) {
     const match = CLOUD_TRACE_RE.exec(cloudTrace);
     if (match) {
@@ -78,8 +73,8 @@ export function parseTraceHeaders(headers: IncomingHttpHeaders): {
 
   return {
     requestId,
-    traceId: randomBytes(16).toString('hex'),
-    spanId: randomBytes(8).toString('hex'),
+    traceId: randomBytes(16).toString("hex"),
+    spanId: randomBytes(8).toString("hex"),
   };
 }
 
@@ -90,25 +85,19 @@ export function createRequestContext(req: IncomingMessage): RequestContext {
     requestId,
     traceId,
     spanId,
-    method: (req.method ?? 'GET').toUpperCase(),
+    method: (req.method ?? "GET").toUpperCase(),
     path: stripQuery(rawUrl),
   };
 }
 
-export function attachRequestIdHeader(
-  res: ServerResponse,
-  requestId: string,
-): void {
-  res.setHeader('x-request-id', requestId);
+export function attachRequestIdHeader(res: ServerResponse, requestId: string): void {
+  res.setHeader("x-request-id", requestId);
 }
 
 export function getRequestContext(): RequestContext | undefined {
   return requestContextStorage.getStore();
 }
 
-export function runWithRequestContext<T>(
-  ctx: RequestContext,
-  fn: () => T,
-): T {
+export function runWithRequestContext<T>(ctx: RequestContext, fn: () => T): T {
   return requestContextStorage.run(ctx, fn);
 }

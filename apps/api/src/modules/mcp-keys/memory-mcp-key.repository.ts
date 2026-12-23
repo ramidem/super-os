@@ -1,19 +1,15 @@
-import { Injectable } from '@nestjs/common';
-import type { McpKeyRecord } from '@super-os/contracts';
-import { MemoryBaseRepository } from '../../database/memory/memory-base.repository';
+import { Injectable } from "@nestjs/common";
+import type { McpKeyRecord } from "@super-os/contracts";
+import { MemoryBaseRepository } from "../../database/memory/memory-base.repository";
 import type {
   CreateMcpKeyRecord,
   McpKeyRepository,
   UpdateMcpKeyRecord,
-} from './mcp-key.repository';
+} from "./mcp-key.repository";
 
 @Injectable()
 export class MemoryMcpKeyRepository
-  extends MemoryBaseRepository<
-    McpKeyRecord,
-    CreateMcpKeyRecord,
-    UpdateMcpKeyRecord
-  >
+  extends MemoryBaseRepository<McpKeyRecord, CreateMcpKeyRecord, UpdateMcpKeyRecord>
   implements McpKeyRepository
 {
   protected buildEntity(
@@ -23,6 +19,7 @@ export class MemoryMcpKeyRepository
   ): McpKeyRecord {
     return {
       id,
+      userId: input.userId,
       label: input.label,
       prefix: input.prefix,
       tokenHash: input.tokenHash,

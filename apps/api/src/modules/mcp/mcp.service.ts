@@ -1,24 +1,25 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { McpKeyScope } from '@super-os/contracts';
-import { z } from 'zod';
-import type { AppEnv } from '../../config/env';
-import { APP_ENV } from '../../database/tokens';
-import { PortsService } from '../ports/ports.service';
-import { TasksService } from '../tasks/tasks.service';
-import type { McpRequestContext } from './mcp-auth.guard';
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { McpKeyScope } from "@super-os/contracts";
+import { z } from "zod";
+import type { AppEnv } from "../../config/env";
+import { APP_ENV } from "../../database/tokens";
+import { CollectionsService } from "../collections/collections.service";
+import { EntriesService } from "../entries/entries.service";
+import { ReviewsService } from "../reviews/reviews.service";
+import type { McpRequestContext } from "./mcp-auth.guard";
 
 function jsonResult(data: unknown) {
   return {
-    content: [{ type: 'text' as const, text: JSON.stringify(data, null, 2) }],
+    content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
   };
 }
 
 function errorResult(err: unknown) {
-  const message = err instanceof Error ? err.message : 'Unexpected error';
+  const message = err instanceof Error ? err.message : "Unexpected error";
   return {
     isError: true,
-    content: [{ type: 'text' as const, text: message }],
+    content: [{ type: "text" as const, text: message }],
   };
 }
 
@@ -28,8 +29,9 @@ export class McpService {
 
   constructor(
     @Inject(APP_ENV) private readonly env: AppEnv,
-    private readonly tasksService: TasksService,
-    private readonly portsService: PortsService,
+    private readonly entriesService: EntriesService,
+    private readonly collectionsService: CollectionsService,
+    private readonly reviewsService: ReviewsService,
   ) {}
 
   private async runTool(
@@ -43,13 +45,11 @@ export class McpService {
         `agent=${mcpKey.label} tool=${toolName} denied=missing_scope:${requiredScope}`,
       );
       return errorResult(
-        new Error(
-          `Forbidden: missing scope "${requiredScope}" for "${toolName}".`,
-        ),
+        new Error(`Forbidden: missing scope "${requiredScope}" for "${toolName}".`),
       );
     }
 
-    this.logger.log(`agent=${mcpKey?.label ?? 'local'} tool=${toolName}`);
+    this.logger.log(`agent=${mcpKey?.label ?? "local"} tool=${toolName}`);
     try {
       return jsonResult(await fn());
     } catch (err) {
@@ -59,232 +59,190 @@ export class McpService {
 
   createServer(mcpKey?: McpRequestContext): McpServer {
     const server = new McpServer({
-      name: 'super-os-api',
-      version: '0.1.0',
+      name: "super-os-api",
+      version: "0.2.0",
     });
 
-    const hasScope = (scope: McpKeyScope) =>
-      !mcpKey || mcpKey.scopes.includes(scope);
+    const userId = mcpKey?.userId ?? "owner";
+    const hasScope = (scope: McpKeyScope) => !mcpKey || mcpKey.scopes.includes(scope);
 
-    if (hasScope('health:read')) {
+    if (hasScope("health:read")) {
       server.registerTool(
-        'health_check',
+        "health_check",
         {
-          title: 'Health Check',
-          description: 'Return Super OS API status and active database driver.',
+          title: "Health Check",
+          description: "Return Super OS API status and active database driver.",
         },
         async () =>
-          this.runTool('health_check', 'health:read', mcpKey, async () => ({
-            status: 'ok',
-            service: 'super-os-api',
+          this.runTool("health_check", "health:read", mcpKey, async () => ({
+            status: "ok",
+            service: "super-os-api",
             databaseDriver: this.env.databaseDriver,
             timestamp: new Date().toISOString(),
           })),
       );
     }
 
-    if (hasScope('ports:read')) {
+    if (hasScope("entries:read")) {
       server.registerTool(
-        'ports_list',
+        "entries_list",
         {
-          title: 'List Monitored Ports',
-          description: 'List saved service names, URLs, and last ping status.',
+          title: "List Entries",
+          description:
+            "List entries (task, note, event) with optional folder, state, or type filter.",
+          inputSchema: {
+            folder: z.string().optional(),
+            state: z.enum(["open", "done", "dropped", "all"]).optional(),
+            type: z.enum(["task", "note", "event"]).optional(),
+          },
+        },
+        async ({ folder, state, type }) =>
+          this.runTool("entries_list", "entries:read", mcpKey, () =>
+            this.entriesService.findAll(userId, folder, state, type),
+          ),
+      );
+
+      server.registerTool(
+        "entries_next",
+        {
+          title: "Next Task",
+          description: "Return the highest-priority open non-skipped task.",
         },
         async () =>
-          this.runTool('ports_list', 'ports:read', mcpKey, () =>
-            this.portsService.list(),
+          this.runTool("entries_next", "entries:read", mcpKey, () =>
+            this.entriesService.findNext(userId),
+          ),
+      );
+
+      server.registerTool(
+        "entries_get",
+        {
+          title: "Get Entry",
+          description: "Fetch a single entry by ID.",
+          inputSchema: { id: z.string().min(1) },
+        },
+        async ({ id }) =>
+          this.runTool("entries_get", "entries:read", mcpKey, () =>
+            this.entriesService.findById(id, userId),
+          ),
+      );
+
+      server.registerTool(
+        "collections_list",
+        {
+          title: "List Collections",
+          description: "List saved smart and manual collections.",
+        },
+        async () =>
+          this.runTool("collections_list", "entries:read", mcpKey, () =>
+            this.collectionsService.findAll(userId),
+          ),
+      );
+
+      server.registerTool(
+        "reviews_list",
+        {
+          title: "List Weekly Reviews",
+          description: "List saved weekly reviews.",
+        },
+        async () =>
+          this.runTool("reviews_list", "entries:read", mcpKey, () =>
+            this.reviewsService.list(userId),
           ),
       );
     }
 
-    if (hasScope('ports:write')) {
+    if (hasScope("entries:write")) {
       server.registerTool(
-        'ports_add',
+        "entries_create",
         {
-          title: 'Add Monitored Port',
-          description: 'Add a service name and http(s) URL to monitor.',
+          title: "Create Entry",
+          description: "Create a task, note, or event entry.",
           inputSchema: {
-            name: z.string().min(1),
-            url: z.string().url(),
-          },
-        },
-        async (input) =>
-          this.runTool('ports_add', 'ports:write', mcpKey, () =>
-            this.portsService.create(input),
-          ),
-      );
-
-      server.registerTool(
-        'ports_update',
-        {
-          title: 'Update Monitored Port',
-          description:
-            'Update a monitored service by id (name, URL, or status reported by n8n).',
-          inputSchema: {
-            id: z.string().min(1),
-            name: z.string().min(1).optional(),
-            url: z.string().url().optional(),
-            expectedStatus: z.number().int().min(100).max(599).nullable().optional(),
-            lastStatus: z.enum(['up', 'down', 'unknown']).optional(),
-            lastStatusCode: z.number().int().nullable().optional(),
-            lastLatencyMs: z.number().min(0).nullable().optional(),
-            lastCheckedAt: z.string().min(1).nullable().optional(),
-          },
-        },
-        async ({ id, ...patch }) =>
-          this.runTool('ports_update', 'ports:write', mcpKey, () =>
-            this.portsService.update(id, patch),
-          ),
-      );
-
-      server.registerTool(
-        'ports_delete',
-        {
-          title: 'Delete Monitored Port',
-          description: 'Remove a monitored service by id.',
-          inputSchema: {
-            id: z.string().min(1),
-          },
-        },
-        async ({ id }) =>
-          this.runTool('ports_delete', 'ports:write', mcpKey, () =>
-            this.portsService.remove(id),
-          ),
-      );
-
-      server.registerTool(
-        'ports_ping',
-        {
-          title: 'Ping Monitored Ports',
-          description:
-            'Ping one saved service by id, or ping all saved services when id is omitted.',
-          inputSchema: {
-            id: z.string().min(1).optional(),
-          },
-        },
-        async ({ id }) =>
-          this.runTool('ports_ping', 'ports:write', mcpKey, () =>
-            id ? this.portsService.pingOne(id) : this.portsService.pingAll(),
-          ),
-      );
-    }
-
-    if (hasScope('tasks:read')) {
-      server.registerTool(
-        'tasks_list',
-        {
-          title: 'List Tasks',
-          description: 'List tasks, optionally filtered by folder.',
-          inputSchema: {
-            folder: z.string().min(1).optional(),
-          },
-        },
-        async ({ folder }) =>
-          this.runTool('tasks_list', 'tasks:read', mcpKey, () =>
-            this.tasksService.findAll(folder),
-          ),
-      );
-
-      server.registerTool(
-        'tasks_get',
-        {
-          title: 'Get Task',
-          description: 'Fetch a single task by id.',
-          inputSchema: {
-            id: z.string().min(1),
-          },
-        },
-        async ({ id }) =>
-          this.runTool('tasks_get', 'tasks:read', mcpKey, () =>
-            this.tasksService.findById(id),
-          ),
-      );
-    }
-
-    if (hasScope('tasks:write')) {
-      server.registerTool(
-        'tasks_create',
-        {
-          title: 'Create Task',
-          description: 'Create a new task.',
-          inputSchema: {
+            type: z.enum(["task", "note", "event"]).optional(),
             title: z.string().min(1),
-            folder: z.string().min(1),
-            priority: z.enum(['P0', 'P1', 'P2', 'P3', 'P4']).optional(),
-            notes: z.string().optional(),
-            url: z.string().url().optional(),
-            due: z.string().min(1).optional(),
-            startDate: z.string().min(1).optional(),
+            folder: z.string().optional(),
+            priority: z.enum(["P0", "P1", "P2", "P3", "P4"]).optional(),
+            due: z.string().optional(),
+            startDate: z.string().optional(),
+            endDate: z.string().optional(),
+            allDay: z.boolean().optional(),
+            location: z.string().optional(),
+            note: z.string().optional(),
+            parentId: z.string().optional(),
+            tags: z.array(z.string()).optional(),
             flagged: z.boolean().optional(),
-            tags: z.array(z.string().min(1)).optional(),
-            parentId: z.string().min(1).optional(),
+            owner: z.string().optional(),
+            source: z.string().optional(),
           },
         },
         async (input) =>
-          this.runTool('tasks_create', 'tasks:write', mcpKey, () =>
-            this.tasksService.create(input),
+          this.runTool("entries_create", "entries:write", mcpKey, () =>
+            this.entriesService.create(input, userId),
           ),
       );
 
       server.registerTool(
-        'tasks_update',
+        "entries_update",
         {
-          title: 'Update Task',
-          description: 'Update an existing task by id.',
+          title: "Update Entry",
+          description: "Update an entry by ID.",
           inputSchema: {
             id: z.string().min(1),
-            title: z.string().min(1).optional(),
-            folder: z.string().min(1).optional(),
-            priority: z.enum(['P0', 'P1', 'P2', 'P3', 'P4']).optional(),
-            status: z.enum(['open', 'done', 'dropped']).optional(),
-            notes: z.string().optional(),
-            url: z.string().url().nullable().optional(),
-            due: z.string().min(1).nullable().optional(),
-            startDate: z.string().min(1).nullable().optional(),
+            title: z.string().optional(),
+            folder: z.string().optional(),
+            priority: z.enum(["P0", "P1", "P2", "P3", "P4"]).optional(),
+            status: z.enum(["open", "done", "dropped"]).optional(),
+            due: z.string().nullable().optional(),
+            startDate: z.string().nullable().optional(),
+            endDate: z.string().nullable().optional(),
+            allDay: z.boolean().optional(),
+            location: z.string().nullable().optional(),
+            note: z.string().nullable().optional(),
+            parentId: z.string().nullable().optional(),
+            tags: z.array(z.string()).optional(),
             flagged: z.boolean().optional(),
-            tags: z.array(z.string().min(1)).optional(),
-            parentId: z.string().min(1).nullable().optional(),
+            owner: z.string().nullable().optional(),
           },
         },
         async ({ id, ...patch }) =>
-          this.runTool('tasks_update', 'tasks:write', mcpKey, () =>
-            this.tasksService.update(id, patch),
+          this.runTool("entries_update", "entries:write", mcpKey, () =>
+            this.entriesService.update(id, patch, userId),
           ),
       );
 
       server.registerTool(
-        'tasks_act',
+        "entries_act",
         {
-          title: 'Act on Task',
+          title: "Act on Task Entry",
           description:
-            'Run a lifecycle action on a task (done, drop, skip, reopen, or migrate).',
+            "Run a lifecycle action (done, drop, skip, reopen, migrate) on a task entry.",
           inputSchema: {
             id: z.string().min(1),
-            action: z.enum(['done', 'drop', 'skip', 'reopen', 'migrate']),
-            folder: z.string().min(1).optional(),
-            due: z.string().min(1).nullable().optional(),
+            action: z.enum(["done", "drop", "skip", "reopen", "migrate"]),
           },
         },
-        async ({ id, action, folder, due }) =>
-          this.runTool('tasks_act', 'tasks:write', mcpKey, () =>
-            action === 'migrate' && (folder !== undefined || due !== undefined)
-              ? this.tasksService.migrate(id, { folder, due })
-              : this.tasksService.act(id, action),
+        async ({ id, action }) =>
+          this.runTool("entries_act", "entries:write", mcpKey, () =>
+            this.entriesService.act(id, action, userId),
           ),
       );
 
       server.registerTool(
-        'tasks_delete',
+        "reviews_put",
         {
-          title: 'Delete Task',
-          description: 'Delete a task by id.',
+          title: "Save Weekly Review",
+          description: "Create or update a weekly review for YYYY-Www.",
           inputSchema: {
-            id: z.string().min(1),
+            week: z.string().regex(/^\d{4}-W\d{2}$/),
+            wentWell: z.string(),
+            wentWrong: z.string(),
+            toImprove: z.string(),
           },
         },
-        async ({ id }) =>
-          this.runTool('tasks_delete', 'tasks:write', mcpKey, () =>
-            this.tasksService.remove(id),
+        async ({ week, ...input }) =>
+          this.runTool("reviews_put", "entries:write", mcpKey, () =>
+            this.reviewsService.put(week, input, userId),
           ),
       );
     }

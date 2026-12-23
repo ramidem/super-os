@@ -1,13 +1,12 @@
-import type { BaseEntity } from '@super-os/contracts';
-import type { CollectionReference, Firestore } from 'firebase-admin/firestore';
-import type { BaseRepository } from '../interfaces/base.repository';
+import type { BaseEntity } from "@super-os/contracts";
+import type { CollectionReference, Firestore } from "firebase-admin/firestore";
+import type { BaseRepository } from "../interfaces/base.repository";
 
 export abstract class FirestoreBaseRepository<
   T extends BaseEntity,
   TCreate extends Record<string, unknown>,
   TUpdate extends Record<string, unknown>,
-> implements BaseRepository<T, TCreate, TUpdate>
-{
+> implements BaseRepository<T, TCreate, TUpdate> {
   protected abstract readonly collectionName: string;
 
   protected constructor(protected readonly db: Firestore) {}
@@ -20,9 +19,7 @@ export abstract class FirestoreBaseRepository<
 
   async findAll(): Promise<T[]> {
     const snapshot = await this.collection.get();
-    return snapshot.docs.map((doc) =>
-      this.toEntity(doc.id, doc.data() as Record<string, unknown>),
-    );
+    return snapshot.docs.map((doc) => this.toEntity(doc.id, doc.data() as Record<string, unknown>));
   }
 
   async findById(id: string): Promise<T | null> {
@@ -54,10 +51,7 @@ export abstract class FirestoreBaseRepository<
     };
     await docRef.set(patch, { merge: true });
     const updated = await docRef.get();
-    return this.toEntity(
-      updated.id,
-      (updated.data() ?? {}) as Record<string, unknown>,
-    );
+    return this.toEntity(updated.id, (updated.data() ?? {}) as Record<string, unknown>);
   }
 
   async delete(id: string): Promise<boolean> {

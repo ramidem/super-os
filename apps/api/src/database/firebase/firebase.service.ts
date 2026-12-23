@@ -1,14 +1,8 @@
-import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-import {
-  applicationDefault,
-  cert,
-  getApps,
-  initializeApp,
-  type App,
-} from 'firebase-admin/app';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { APP_ENV } from '../tokens';
-import type { AppEnv } from '../../config/env';
+import { Inject, Injectable, OnModuleInit } from "@nestjs/common";
+import { applicationDefault, cert, getApps, initializeApp, type App } from "firebase-admin/app";
+import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { APP_ENV } from "../tokens";
+import type { AppEnv } from "../../config/env";
 
 @Injectable()
 export class FirebaseService implements OnModuleInit {
@@ -22,7 +16,7 @@ export class FirebaseService implements OnModuleInit {
   }
 
   private ensureInitialized(): void {
-    if (this.env.databaseDriver !== 'firebase' || this.db) {
+    if (this.env.databaseDriver !== "firebase" || this.db) {
       return;
     }
 
@@ -33,7 +27,7 @@ export class FirebaseService implements OnModuleInit {
       this.env.firebase.projectId &&
       this.env.firebase.clientEmail &&
       this.env.firebase.privateKey &&
-      !this.env.firebase.privateKey.includes('REPLACE_ME')
+      !this.env.firebase.privateKey.includes("REPLACE_ME")
     ) {
       this.app = initializeApp({
         credential: cert({
@@ -45,7 +39,7 @@ export class FirebaseService implements OnModuleInit {
       });
     } else if (this.env.firebase.emulatorHost) {
       this.app = initializeApp({
-        projectId: this.env.firebase.projectId ?? 'example-super-os-emulator',
+        projectId: this.env.firebase.projectId ?? "example-super-os-emulator",
       });
     } else {
       this.app = initializeApp({
@@ -60,9 +54,7 @@ export class FirebaseService implements OnModuleInit {
   get firestore(): Firestore {
     this.ensureInitialized();
     if (!this.db) {
-      throw new Error(
-        'Firestore is not initialized. Check DATABASE_DRIVER and Firebase env vars.',
-      );
+      throw new Error("Firestore is not initialized. Check DATABASE_DRIVER and Firebase env vars.");
     }
     return this.db;
   }

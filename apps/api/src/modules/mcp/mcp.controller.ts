@@ -1,11 +1,8 @@
-import { All, Controller, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  McpAuthGuard,
-  type McpRequestContext,
-} from './mcp-auth.guard';
-import { McpService } from './mcp.service';
+import { All, Controller, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { McpAuthGuard, type McpRequestContext } from "./mcp-auth.guard";
+import { McpService } from "./mcp.service";
 
 type JsonRpcRequest = IncomingMessage & {
   body?: unknown;
@@ -17,22 +14,19 @@ type JsonRpcResponse = ServerResponse & {
   json: (body: unknown) => void;
 };
 
-@Controller('mcp')
+@Controller("mcp")
 export class McpController {
   constructor(private readonly mcpService: McpService) {}
 
   @Post()
   @UseGuards(McpAuthGuard)
-  async handlePost(
-    @Req() req: JsonRpcRequest,
-    @Res() res: JsonRpcResponse,
-  ): Promise<void> {
+  async handlePost(@Req() req: JsonRpcRequest, @Res() res: JsonRpcResponse): Promise<void> {
     const server = this.mcpService.createServer(req.mcpKey);
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
     });
 
-    res.on('close', () => {
+    res.on("close", () => {
       void transport.close();
       void server.close();
     });
@@ -42,10 +36,9 @@ export class McpController {
       await transport.handleRequest(req, res, req.body);
     } catch (err) {
       if (!res.headersSent) {
-        const message =
-          err instanceof Error ? err.message : 'Internal server error';
+        const message = err instanceof Error ? err.message : "Internal server error";
         res.status(500).json({
-          jsonrpc: '2.0',
+          jsonrpc: "2.0",
           error: { code: -32603, message },
           id: null,
         });
@@ -56,8 +49,8 @@ export class McpController {
   @All()
   handleUnsupported(@Res() res: JsonRpcResponse): void {
     res.status(405).json({
-      jsonrpc: '2.0',
-      error: { code: -32000, message: 'Method not allowed.' },
+      jsonrpc: "2.0",
+      error: { code: -32000, message: "Method not allowed." },
       id: null,
     });
   }

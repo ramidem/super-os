@@ -1,10 +1,10 @@
-import { BadRequestException, type ArgumentsHost } from '@nestjs/common';
-import type { ServerResponse } from 'node:http';
-import { AllExceptionsFilter } from './all-exceptions.filter';
-import type { AppLoggerService } from './app-logger.service';
-import { runWithRequestContext } from './request-context';
+import { BadRequestException, type ArgumentsHost } from "@nestjs/common";
+import type { ServerResponse } from "node:http";
+import { AllExceptionsFilter } from "./all-exceptions.filter";
+import type { AppLoggerService } from "./app-logger.service";
+import { runWithRequestContext } from "./request-context";
 
-describe('AllExceptionsFilter', () => {
+describe("AllExceptionsFilter", () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
@@ -29,54 +29,54 @@ describe('AllExceptionsFilter', () => {
     return { host, res };
   };
 
-  it('logs 4xx at warn and returns requestId', () => {
+  it("logs 4xx at warn and returns requestId", () => {
     const logger = { warn: jest.fn(), error: jest.fn() };
     const filter = new AllExceptionsFilter(logger as unknown as AppLoggerService);
     const { host, res } = makeHost();
 
     runWithRequestContext(
       {
-        requestId: 'req-400',
-        traceId: 'a'.repeat(32),
-        spanId: 'b'.repeat(16),
-        method: 'POST',
-        path: '/api/tasks',
+        requestId: "req-400",
+        traceId: "a".repeat(32),
+        spanId: "b".repeat(16),
+        method: "POST",
+        path: "/api/tasks",
       },
-      () => filter.catch(new BadRequestException('Invalid title'), host),
+      () => filter.catch(new BadRequestException("Invalid title"), host),
     );
 
     expect(logger.warn).toHaveBeenCalledTimes(1);
     expect(res.statusCode).toBe(400);
     expect(JSON.parse(res.end.mock.calls[0][0] as string)).toEqual({
       statusCode: 400,
-      message: 'Invalid title',
-      requestId: 'req-400',
+      message: "Invalid title",
+      requestId: "req-400",
     });
   });
 
-  it('logs 5xx at error and hides error details in production', () => {
-    process.env.NODE_ENV = 'production';
+  it("logs 5xx at error and hides error details in production", () => {
+    process.env.NODE_ENV = "production";
     const logger = { warn: jest.fn(), error: jest.fn() };
     const filter = new AllExceptionsFilter(logger as unknown as AppLoggerService);
     const { host, res } = makeHost();
 
     runWithRequestContext(
       {
-        requestId: 'req-500',
-        traceId: 'c'.repeat(32),
-        spanId: 'd'.repeat(16),
-        method: 'GET',
-        path: '/api/tasks',
+        requestId: "req-500",
+        traceId: "c".repeat(32),
+        spanId: "d".repeat(16),
+        method: "GET",
+        path: "/api/tasks",
       },
-      () => filter.catch(new Error('sensitive db detail'), host),
+      () => filter.catch(new Error("sensitive db detail"), host),
     );
 
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(res.statusCode).toBe(500);
     expect(JSON.parse(res.end.mock.calls[0][0] as string)).toEqual({
       statusCode: 500,
-      message: 'Internal server error',
-      requestId: 'req-500',
+      message: "Internal server error",
+      requestId: "req-500",
     });
   });
 });

@@ -1,10 +1,6 @@
-import type { BaseEntity } from '@super-os/contracts';
+import type { BaseEntity } from "@super-os/contracts";
 
-export interface BaseRepository<
-  T extends BaseEntity,
-  TCreate,
-  TUpdate,
-> {
+export interface BaseRepository<T extends BaseEntity, TCreate, TUpdate> {
   findAll(): Promise<T[]>;
   findById(id: string): Promise<T | null>;
   create(input: TCreate): Promise<T>;

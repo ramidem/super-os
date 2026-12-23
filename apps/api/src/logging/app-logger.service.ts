@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional, type LoggerService } from '@nestjs/common';
+import { Inject, Injectable, Optional, type LoggerService } from "@nestjs/common";
 import {
   LOG_CLOUD_SEVERITY,
   formatLogPrefix,
@@ -7,12 +7,12 @@ import {
   shouldLogLevel,
   type LogLevel,
   type StructuredLogEntry,
-} from '@super-os/contracts';
-import { loadEnv } from '../config/env';
-import { getRequestContext } from './request-context';
+} from "@super-os/contracts";
+import { loadEnv } from "../config/env";
+import { getRequestContext } from "./request-context";
 
 export type { StructuredLogEntry };
-export const LOG_WRITER = Symbol('LOG_WRITER');
+export const LOG_WRITER = Symbol("LOG_WRITER");
 export type LogWriter = (line: string, level: LogLevel) => void;
 
 @Injectable()
@@ -23,7 +23,7 @@ export class AppLoggerService implements LoggerService {
     this.write =
       writer ??
       ((line, level) => {
-        if (level === 'error' || level === 'warn') {
+        if (level === "error" || level === "warn") {
           process.stderr.write(`${line}\n`);
         } else {
           process.stdout.write(`${line}\n`);
@@ -32,38 +32,34 @@ export class AppLoggerService implements LoggerService {
   }
 
   debug(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('debug', message, optionalParams);
+    this.emit("debug", message, optionalParams);
   }
 
   log(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('info', message, optionalParams);
+    this.emit("info", message, optionalParams);
   }
 
   info(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('info', message, optionalParams);
+    this.emit("info", message, optionalParams);
   }
 
   warn(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('warn', message, optionalParams);
+    this.emit("warn", message, optionalParams);
   }
 
   error(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('error', message, optionalParams);
+    this.emit("error", message, optionalParams);
   }
 
   verbose(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('debug', message, optionalParams);
+    this.emit("debug", message, optionalParams);
   }
 
   fatal(message: unknown, ...optionalParams: unknown[]): void {
-    this.emit('error', message, optionalParams);
+    this.emit("error", message, optionalParams);
   }
 
-  private emit(
-    level: LogLevel,
-    message: unknown,
-    optionalParams: unknown[],
-  ): void {
+  private emit(level: LogLevel, message: unknown, optionalParams: unknown[]): void {
     const env = loadEnv();
     if (!shouldLogLevel(level, env.logLevel)) {
       return;
@@ -74,13 +70,13 @@ export class AppLoggerService implements LoggerService {
     let meta: Record<string, unknown> | undefined;
 
     for (const param of optionalParams) {
-      if (typeof param === 'string') {
-        if (level === 'error' && !stack && param.includes('\n')) {
+      if (typeof param === "string") {
+        if (level === "error" && !stack && param.includes("\n")) {
           stack = redactString(param);
         } else if (!context) {
           context = param;
         }
-      } else if (param && typeof param === 'object') {
+      } else if (param && typeof param === "object") {
         meta = {
           ...(meta ?? {}),
           ...(redactValue(param) as Record<string, unknown>),
@@ -90,11 +86,9 @@ export class AppLoggerService implements LoggerService {
 
     const reqCtx = getRequestContext();
     const text =
-      typeof message === 'string'
-        ? redactString(message)
-        : JSON.stringify(redactValue(message));
+      typeof message === "string" ? redactString(message) : JSON.stringify(redactValue(message));
 
-    if (env.nodeEnv === 'production') {
+    if (env.nodeEnv === "production") {
       const entry: StructuredLogEntry = {
         severity: LOG_CLOUD_SEVERITY[level],
         timestamp: new Date().toISOString(),
@@ -111,7 +105,7 @@ export class AppLoggerService implements LoggerService {
           : {}),
         ...(reqCtx && env.firebase.projectId
           ? {
-              'logging.googleapis.com/trace': `projects/${env.firebase.projectId}/traces/${reqCtx.traceId}`,
+              "logging.googleapis.com/trace": `projects/${env.firebase.projectId}/traces/${reqCtx.traceId}`,
             }
           : {}),
         ...(stack ? { stack } : {}),
@@ -127,9 +121,9 @@ export class AppLoggerService implements LoggerService {
         requestId: reqCtx?.requestId,
       }),
       text,
-      meta ? JSON.stringify(meta) : '',
-      stack ? `\n${stack}` : '',
+      meta ? JSON.stringify(meta) : "",
+      stack ? `\n${stack}` : "",
     ].filter(Boolean);
-    this.write(parts.join(' '), level);
+    this.write(parts.join(" "), level);
   }
 }

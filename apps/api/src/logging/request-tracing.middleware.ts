@@ -1,27 +1,23 @@
-import { Injectable, type NestMiddleware } from '@nestjs/common';
-import type { IncomingMessage, ServerResponse } from 'node:http';
-import { AppLoggerService } from './app-logger.service';
+import { Injectable, type NestMiddleware } from "@nestjs/common";
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { AppLoggerService } from "./app-logger.service";
 import {
   attachRequestIdHeader,
   createRequestContext,
   runWithRequestContext,
-} from './request-context';
+} from "./request-context";
 
 @Injectable()
 export class RequestTracingMiddleware implements NestMiddleware {
   constructor(private readonly logger: AppLoggerService) {}
 
-  use(
-    req: IncomingMessage,
-    res: ServerResponse,
-    next: (error?: unknown) => void,
-  ): void {
+  use(req: IncomingMessage, res: ServerResponse, next: (error?: unknown) => void): void {
     const ctx = createRequestContext(req);
     attachRequestIdHeader(res, ctx.requestId);
     const startMs = Date.now();
 
     runWithRequestContext(ctx, () => {
-      res.on('finish', () => {
+      res.on("finish", () => {
         const durationMs = Date.now() - startMs;
         const statusCode = res.statusCode;
         const meta = {
@@ -30,14 +26,14 @@ export class RequestTracingMiddleware implements NestMiddleware {
         };
         const summary = `${ctx.method} ${ctx.path} ${statusCode} ${durationMs}ms`;
 
-        if (ctx.path === '/api/health' && statusCode < 400) {
-          this.logger.debug(summary, 'Http', meta);
+        if (ctx.path === "/api/health" && statusCode < 400) {
+          this.logger.debug(summary, "Http", meta);
         } else if (statusCode >= 500) {
-          this.logger.error(summary, 'Http', meta);
+          this.logger.error(summary, "Http", meta);
         } else if (statusCode >= 400) {
-          this.logger.warn(summary, 'Http', meta);
+          this.logger.warn(summary, "Http", meta);
         } else {
-          this.logger.log(summary, 'Http', meta);
+          this.logger.log(summary, "Http", meta);
         }
       });
 

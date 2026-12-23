@@ -4,18 +4,16 @@ import {
   Injectable,
   Optional,
   UnauthorizedException,
-} from '@nestjs/common';
-import { timingSafeEqual } from 'node:crypto';
-import type { IncomingMessage } from 'node:http';
-import {
-  ALL_MCP_KEY_SCOPES,
-  type McpKeyScope,
-} from '@super-os/contracts';
-import { loadEnv } from '../../config/env';
-import { McpKeysService } from '../mcp-keys/mcp-keys.service';
+} from "@nestjs/common";
+import { timingSafeEqual } from "node:crypto";
+import type { IncomingMessage } from "node:http";
+import { ALL_MCP_KEY_SCOPES, type McpKeyScope } from "@super-os/contracts";
+import { loadEnv } from "../../config/env";
+import { McpKeysService } from "../mcp-keys/mcp-keys.service";
 
 export interface McpRequestContext {
   id: string;
+  userId: string;
   label: string;
   scopes: McpKeyScope[];
 }
@@ -26,7 +24,7 @@ export type McpAuthenticatedRequest = IncomingMessage & {
 
 function extractBearerToken(req: IncomingMessage): string | null {
   const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) return null;
+  if (!header || !header.startsWith("Bearer ")) return null;
   const token = header.slice(7).trim();
   return token || null;
 }
@@ -40,24 +38,21 @@ function matchesEnvToken(provided: string, expectedToken: string): boolean {
 
 @Injectable()
 export class McpAuthGuard implements CanActivate {
-  constructor(
-    @Optional() private readonly mcpKeysService?: McpKeysService,
-  ) {}
+  constructor(@Optional() private readonly mcpKeysService?: McpKeysService) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const env = loadEnv();
     const req = context.switchToHttp().getRequest<McpAuthenticatedRequest>();
     const provided = extractBearerToken(req);
 
-    if (provided?.startsWith('sos_')) {
-      const key = this.mcpKeysService
-        ? await this.mcpKeysService.validateToken(provided)
-        : null;
+    if (provided?.startsWith("sos_")) {
+      const key = this.mcpKeysService ? await this.mcpKeysService.validateToken(provided) : null;
       if (!key) {
-        throw new UnauthorizedException('Unauthorized.');
+        throw new UnauthorizedException("Unauthorized.");
       }
       req.mcpKey = {
         id: key.id,
+        userId: key.userId,
         label: key.label,
         scopes: key.scopes,
       };
@@ -66,18 +61,19 @@ export class McpAuthGuard implements CanActivate {
 
     if (env.mcpApiToken) {
       if (!provided || !matchesEnvToken(provided, env.mcpApiToken)) {
-        throw new UnauthorizedException('Unauthorized.');
+        throw new UnauthorizedException("Unauthorized.");
       }
       req.mcpKey = {
-        id: 'env',
-        label: 'env-token',
+        id: "env",
+        userId: "owner",
+        label: "env-token",
         scopes: [...ALL_MCP_KEY_SCOPES],
       };
       return true;
     }
 
     if (provided || env.requireAuth) {
-      throw new UnauthorizedException('Unauthorized.');
+      throw new UnauthorizedException("Unauthorized.");
     }
 
     return true;

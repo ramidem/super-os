@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
-import { McpKeysController } from './mcp-keys.controller';
-import { McpKeysService } from './mcp-keys.service';
+import { Module } from "@nestjs/common";
+import { McpKeysController } from "./mcp-keys.controller";
+import { McpKeysService } from "./mcp-keys.service";
 
 @Module({
   controllers: [McpKeysController],
