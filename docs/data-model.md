@@ -1,6 +1,6 @@
 # super os data model
 
-target schema (migrating from `super-os/packages/contracts/src/index.ts` and `super-os/apps/api/src/modules/`).
+stored schema. field types live in `packages/contracts/src/`.
 
 ```mermaid
 erDiagram
@@ -10,8 +10,10 @@ erDiagram
   USERS ||--o{ MCP_KEYS : owns
   USERS ||--o| APP_SETTINGS : owns
   USERS ||--o{ REVIEWS : writes
+  USERS ||--o{ GOALS : owns
   ENTRIES ||--o{ ENTRIES : "parentId (children: task | note)"
   ENTRIES ||--o{ ATTACHMENTS : has
+  GOALS }o..o{ ENTRIES : "matched by tags"
   COLLECTIONS }o..o{ ENTRIES : "groups / filterRules"
   ENTRIES ||..o| REPORT : "computed from"
   REVIEWS }o..o{ ENTRIES : "linkedEntries"
@@ -111,6 +113,17 @@ erDiagram
     json linkedEntries "EntryEntity[]"
   }
 
+  GOALS {
+    string id PK
+    string userId FK
+    string title
+    string_array tags "without #"
+    string startDate
+    string endDate
+    string createdAt
+    string updatedAt
+  }
+
   REPORT {
     number doneRatePct
     number onTimeRate "nullable"
@@ -129,82 +142,15 @@ erDiagram
 ## collections
 
 - `users`: user accounts (`UserEntity`: `id`, `email`, `username`, `name`).
-- `entries`: unified items (`EntryEntity`) with `type` (`task | note | event`), `parentId` (FK to `entries.id`), and a single `note` field. includes apple reminders fields (`url`, `startDate`, `flagged`, `tags`, `alarms`, `recurrenceRule`, `parentId` — planned in schema, not yet in `contracts`).
+- `entries`: unified items (`EntryEntity`) with `type` (`task | note | event`), `parentId` (FK to `entries.id`), and a single `note` field. includes apple reminders fields (`url`, `startDate`, `flagged`, `tags`, `alarms`, `recurrenceRule`, `parentId`).
   - nesting rules (`parent` -> allowed `children` via `parentId`):
     - `task` -> `task`, `note`
     - `note` -> `task`, `note`
     - `event` -> `task`, `note`
 - `collections`: smart collections/playlists (`CollectionEntity`) with optional saved `filterRules` (`type`, `status`, `tags`, `folder`, `priority`, `flagged`, `owner`, `dueWindow`) and/or manual `entryIds`.
+- `goals`: goals over a date range (`GoalEntity`). tasks carrying any of a goal's `tags` count towards it; weekly scores are computed, not stored.
 - `attachments`: file/media attachments linked to an entry (`entryId` -> `entries.id`).
 - `mcp_keys`: per-agent mcp tokens (`McpKeyRecord`); raw `sos_...` token is shown once on create, only `tokenHash` is stored.
 - `app_settings`: persisted theme and accent preferences (`AppSettings`, one per user, keyed by `userId`).
 - `reviews`: weekly review records (`WeeklyReviewEntity`, keyed by `${userId}_${week}` where `week` is `YYYY-Www`) with `linkedEntries`.
 - `report`: computed on the fly from `entries` (`taskMetricsUtils.ts`), not stored.
-
-## entry interfaces
-
-```ts
-export interface TaskAlarm {
-  at?: string | null;
-  location?: string | null;
-  offsetMinutes?: number | null;
-}
-
-export interface TaskRecurrenceRule {
-  frequency: "daily" | "weekly" | "monthly" | "yearly";
-  interval?: number;
-  endDate?: string | null;
-  daysOfWeek?: number[];
-  daysOfMonth?: number[];
-}
-
-export interface EntryBase {
-  id: string;
-  userId: string;
-  type: "task" | "note" | "event";
-  title: string;
-  folder?: string;
-  note?: string;
-  url?: string;
-  tags?: string[];
-  flagged?: boolean;
-  parentId?: string | null;
-  owner?: string;
-  source?: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface TaskEntry extends EntryBase {
-  type: "task";
-  folder: string;
-  priority: "P0" | "P1" | "P2" | "P3" | "P4";
-  status: "open" | "done" | "dropped";
-  due?: string;
-  startDate?: string;
-  alarms?: TaskAlarm[];
-  recurrenceRule?: TaskRecurrenceRule;
-  weight?: number;
-  skipped?: string;
-  moved?: number;
-  migratedFrom?: string | null;
-  completedAt?: string;
-  dropped?: string;
-}
-
-export interface NoteEntry extends EntryBase {
-  type: "note";
-}
-
-export interface EventEntry extends EntryBase {
-  type: "event";
-  startDate: string;
-  endDate?: string;
-  allDay?: boolean;
-  location?: string;
-  alarms?: TaskAlarm[];
-  recurrenceRule?: TaskRecurrenceRule;
-}
-
-export type EntryEntity = TaskEntry | NoteEntry | EventEntry;
-```
