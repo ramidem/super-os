@@ -38,6 +38,7 @@ Read the matching skill file before working in that area:
 - [vercel-react-best-practices](.agents/skills/vercel-react-best-practices/SKILL.md) — React & Next.js performance rules (waterfalls, bundles, re-renders, server/client perf).
 
 Installed framework skill packs in `.agents/skills/` (tracked in `skills-lock.json`):
+
 - NestJS: `nestjs`, `nestjs-auth`, `nestjs-data`, `nestjs-feature`, `nestjs-production`, `nestjs-testing`
 - Next.js: `next-bundle-optimizer`, `next-dev-loop`, `next-performance`
 - Nx: `nx-generate`, `nx-plugins`, `nx-run-tasks`, `nx-workspace`, `link-workspace-packages`

@@ -33,7 +33,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/os/**/*.{ts,tsx}", "apps/ports/**/*.{ts,tsx}", "apps/tasks/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
+    files: [
+      "apps/os/**/*.{ts,tsx}",
+      "apps/ports/**/*.{ts,tsx}",
+      "apps/tasks/**/*.{ts,tsx}",
+      "packages/ui/**/*.{ts,tsx}",
+    ],
     plugins: {
       "react-hooks": reactHooks,
     },

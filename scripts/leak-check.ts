@@ -49,15 +49,32 @@ const EMAIL_RE = new RegExp(
 const LONG_ID_RE = new RegExp("[A-Za-z0-9_-]{" + 40 + ",}");
 const HOST_RE = new RegExp(
   "(?<![A-Za-z0-9.-])[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?:ts\\.net|" +
-    "loc" + "al)(?![A-Za-z0-9-])",
+    "loc" +
+    "al)(?![A-Za-z0-9-])",
   "i",
 );
 const KEY_RE = new RegExp(
-  OPEN + "(?:" + ["sk", ""].join("-") + WORD + "|" + ["ghp", ""].join("_") + WORD +
-    "|" + "xo" + "x[A-Za-z-]|" + "AK" + "IA[A-Z0-9]{12,})",
+  OPEN +
+    "(?:" +
+    ["sk", ""].join("-") +
+    WORD +
+    "|" +
+    ["ghp", ""].join("_") +
+    WORD +
+    "|" +
+    "xo" +
+    "x[A-Za-z-]|" +
+    "AK" +
+    "IA[A-Z0-9]{12,})",
 );
 const IP_URL_RE = new RegExp(
-  "[A-Za-z][A-Za-z0-9+.-]*:" + "//" + "(?:[^\\s/" + AT + "]*" + AT + ")?" +
+  "[A-Za-z][A-Za-z0-9+.-]*:" +
+    "//" +
+    "(?:[^\\s/" +
+    AT +
+    "]*" +
+    AT +
+    ")?" +
     "[0-9]{1,3}(?:\\.[0-9]{1,3}){3}(?![0-9])",
 );
 
@@ -157,7 +174,10 @@ function listFiles(dir: string): string[] {
     maxBuffer: 256 * 1024 * 1024,
   });
   if (res.status === 0 && !res.error) {
-    const names = res.stdout.toString("utf8").split("\0").filter((n) => n !== "");
+    const names = res.stdout
+      .toString("utf8")
+      .split("\0")
+      .filter((n) => n !== "");
     return [...new Set(names)].sort();
   }
   return walk(dir);
