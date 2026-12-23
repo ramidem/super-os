@@ -10,6 +10,7 @@ describe('loadEnv', () => {
     delete process.env.OWNER_EMAIL;
     delete process.env.DATABASE_DRIVER;
     delete process.env.CORS_ORIGIN;
+    delete process.env.CORS_LOCAL_ORIGIN;
     delete process.env.PORT;
     delete process.env.MCP_API_TOKEN;
     delete process.env.BLOCK_PRIVATE_PINGS;
@@ -23,12 +24,17 @@ describe('loadEnv', () => {
   it('uses safe defaults when env vars are unset', () => {
     const env = loadEnv();
     expect(env.databaseDriver).toBe('firebase');
-    expect(env.port).toBe(4000);
-    expect(env.corsOrigins).toEqual(['http://localhost:3000', 'http://localhost:3001', 'http://localhost:3002']);
+    expect(env.port).toBe(5554);
+    expect(env.corsOrigins).toEqual([]);
     expect(env.mcpApiToken).toBeUndefined();
     expect(env.requireAuth).toBe(false);
     expect(env.ownerEmail).toBeUndefined();
     expect(env.blockPrivatePings).toBe(false);
+  });
+
+  it('uses CORS_LOCAL_ORIGIN when CORS_ORIGIN is unset', () => {
+    process.env.CORS_LOCAL_ORIGIN = 'http://localhost:5550,http://localhost:5551';
+    expect(loadEnv().corsOrigins).toEqual(['http://localhost:5550', 'http://localhost:5551']);
   });
 
   it('parses memory driver, origins list, flags, and escaped newlines', () => {
@@ -51,11 +57,11 @@ describe('loadEnv', () => {
     expect(env.firebase.privateKey).toBe('line1\nline2');
   });
 
-  it('falls back to port 4000 for invalid PORT values', () => {
+  it('falls back to port 5554 for invalid PORT values', () => {
     process.env.PORT = 'not-a-number';
-    expect(loadEnv().port).toBe(4000);
+    expect(loadEnv().port).toBe(5554);
     process.env.PORT = '-1';
-    expect(loadEnv().port).toBe(4000);
+    expect(loadEnv().port).toBe(5554);
   });
 
   it('enables requireAuth by default in production and normalizes OWNER_EMAIL', () => {

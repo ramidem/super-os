@@ -30,14 +30,14 @@ export function loadEnv(): AppEnv {
     rawDriver === 'memory' ? 'memory' : 'firebase';
 
   const rawOrigins =
-    process.env.CORS_ORIGIN ?? 'http://localhost:3000,http://localhost:3001,http://localhost:3002';
+    process.env.CORS_ORIGIN ?? process.env.CORS_LOCAL_ORIGIN ?? '';
   const corsOrigins = rawOrigins
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-  const parsedPort = Number(process.env.PORT ?? 4000);
-  const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 4000;
+  const parsedPort = Number(process.env.PORT ?? 5554);
+  const port = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 5554;
   const nodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
   const rawLogLevel = (process.env.LOG_LEVEL ?? '').trim().toLowerCase();
   const logLevel: LogLevel = isLogLevel(rawLogLevel)

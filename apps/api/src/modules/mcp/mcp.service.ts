@@ -253,6 +253,27 @@ export class McpService {
       );
 
       server.registerTool(
+        'tasks_act',
+        {
+          title: 'Act on Task',
+          description:
+            'Run a lifecycle action on a task (done, drop, skip, reopen, or migrate).',
+          inputSchema: {
+            id: z.string().min(1),
+            action: z.enum(['done', 'drop', 'skip', 'reopen', 'migrate']),
+            folder: z.string().min(1).optional(),
+            due: z.string().min(1).nullable().optional(),
+          },
+        },
+        async ({ id, action, folder, due }) =>
+          this.runTool('tasks_act', 'tasks:write', mcpKey, () =>
+            action === 'migrate' && (folder !== undefined || due !== undefined)
+              ? this.tasksService.migrate(id, { folder, due })
+              : this.tasksService.act(id, action),
+          ),
+      );
+
+      server.registerTool(
         'tasks_delete',
         {
           title: 'Delete Task',
