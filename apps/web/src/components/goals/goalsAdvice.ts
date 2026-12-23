@@ -45,7 +45,7 @@ const when = (condition: boolean, message: string) => (condition ? { message } :
 
 type Rule = (snapshot: GoalsSnapshot) => Advice | null;
 
-/** One entry per scenario row in docs/requirements.md, in order. The first match wins. */
+/** One entry per scenario. The first match wins. */
 const RULES: Rule[] = [
   (s) => when(!s.total, "No goals yet. Pick one result for the next 12 weeks and give it a #tag."),
   (s) =>

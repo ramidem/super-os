@@ -2,56 +2,28 @@
 
 ## Do Now — Core Usability & Bot Parity
 
-### Goals card (`apps/web`, hub and reports)
+### Goal scoring (`apps/api`, `goal-score.ts`)
 
-One card for all goals. It replaces the per-goal list.
+- [ ] **Repeat counting:** An overdue task counts again each week, so totals are not task counts. Proposed: show only the percent on the goals card.
 
-- [ ] **Overall score:** One ring, the same as on `/goals`, over all active goals (start date ≤ today ≤ end date): total done / total planned. Same ratings: On track (85%+), Close (60-84%), Behind (under 60%), Nothing to score yet.
-- [ ] **Content:** Ring, rating, one advice message and a "View goals" link to `/goals`. Show the card with no goals too.
-- [ ] **One message:** Show the first row below that matches. No blame, always a next step, no AI call.
+### 7-day flow message (`apps/web`, reports)
 
-`{goal}` is the lowest-scoring goal the row applies to (tie: ends soonest). A "finished week" is any week before the current one. Numbers in the rules are starting values to tune.
+- [ ] **One message:** Under the "7-day flow" chart title, show the first row below that matches. No blame, always a next step, no AI call.
+
+"Pile" is tasks created minus tasks done or dropped over the last 7 days, and `{net}` is that number without its sign. Numbers in the rules are starting values to tune.
 
 <!-- prettier-ignore -->
-| #   | Scenario             | Rule                                               | Message                                                                         |
+| #   | Scenario         | Rule                                       | Message                                                     |
 | --- | --- | --- | --- |
-| 1   | Loading              | Goals not loaded yet                               | (skeleton, no message)                                                          |
-| 2   | Load failed          | Request error                                      | Couldn't load your goals. Try again shortly.                                    |
-| 3   | No goals             | None exist                                         | No goals yet. Pick one result for the next 12 weeks and give it a #tag.         |
-| 4   | All ended            | No active or upcoming goal                         | Your goals have ended. See how they went, then set the next one.                |
-| 5   | Not started          | Only upcoming goals                                | {goal} starts {date}. Add its first tasks with due dates now.                   |
-| 6   | All dropped          | Nothing planned, some dropped                      | Everything planned was dropped. Still the right goal? Add one task you will do. |
-| 7   | Nothing to score     | Nothing planned or dropped                         | Nothing to score yet. Tag a task #{tag} and give it a due date.                 |
-| 8   | Just ended           | A goal ended in the last 7 days                    | {goal} ended at {percent}%. Note what worked, then renew it or let it go.       |
-| 9   | Last week, on track  | 7 days or less left, 85%+                          | Last week of {goal} and you're on track. Finish what's left.                    |
-| 10  | Last week, short     | 7 days or less left, under 85%                     | Last week of {goal}. Pick the task that matters most and do it.                 |
-| 11  | First week, no start | All goals in week 1, 0 done                        | First week. Do one small task today to get moving.                              |
-| 12  | First week, moving   | All goals in week 1, 1+ done                       | Good start: {done} done. Keep the next step small and dated.                    |
-| 13  | Stalled              | Last 2 finished weeks planned work, 0 done         | No progress on {goal} for 2 weeks. Do one 15-minute step, or rethink it.        |
-| 14  | Nothing planned      | This week has 0 planned, earlier weeks had some    | Nothing planned for {goal} this week. Add one task with a due date.             |
-| 15  | Too many goals       | More than 3 active                                 | {count} goals split your time. Keep 3 or fewer active.                          |
-| 16  | Overloaded           | Last finished week: 10+ planned, under 60%         | {planned} tasks in a week is a lot. Choose 3 that move {goal}.                  |
-| 17  | All behind           | 2+ goals, all under 60%                            | All goals are behind. Pause one and focus on the rest.                          |
-| 18  | One lagging          | Overall 60%+, a goal under 60%                     | Doing well overall, but {goal} is behind. Give it your first task tomorrow.     |
-| 19  | Slipping             | Last finished week 15+ points below the one before | Down from {before}% to {last}%. Plan less this week and finish it.              |
-| 20  | Recovering           | Up 15+ points, still under 85%                     | Up from {before}% to {last}%. Repeat what worked.                               |
-| 21  | Tasks moving         | 30%+ of planned was migrated (last 2 weeks)        | Tasks keep moving. Split the oldest into a step you can do today.               |
-| 22  | Dropping a lot       | More dropped than done (last 2 weeks)              | More dropped than done. Plan only what you mean to do.                          |
-| 23  | Undated tasks        | Open goal tasks without a due date                 | {count} goal tasks have no due date, so they don't count yet. Date them.        |
-| 24  | Streak               | Last 3+ finished weeks 85%+                        | {count} weeks on target. Keep this pace, no need to add more.                   |
-| 25  | Perfect              | 100%                                               | All planned work done. If it felt easy, aim a bit higher next week.             |
-| 26  | On track             | 85-99%                                             | On track. 85% is the target, so no need to chase every task.                    |
-| 27  | Close                | 60-84%                                             | Close. Finish one open task before adding new ones.                             |
-| 28  | Behind               | Under 60%                                          | Behind. Cut this week to 1-3 tasks and start with the smallest.                 |
-
-Needed for the rules:
-
-- [ ] **Undated count (`apps/api`):** Row 23 needs the number of open goal tasks without a due date in each goal report.
-
-Open questions (scoring today, `goal-score.ts`):
-
-- [ ] **Early-week dip:** Tasks due later this week already count as not done. Proposed: count only those due by today.
-- [ ] **Repeat counting:** An overdue task counts again each week, so totals are not task counts. Proposed: show the percent only on this card.
+| 1   | Loading          | Tasks not loaded                           | (skeleton, no message)                                      |
+| 2   | Quiet week       | Nothing created, done or dropped           | Quiet week. Pick one task and finish it today.              |
+| 3   | Nothing finished | 0 done, pile grew                          | {created} added, none finished. Start with the smallest.    |
+| 4   | Pile jumped      | Pile grew by 10+                           | {net} more added than cleared. Park or drop some.           |
+| 5   | Bulk add         | Pile grew, 10+ created, 60%+ in one day    | Big capture on {day}. Sort it before adding more.           |
+| 6   | Pile growing     | Pile grew                                  | Adding faster than clearing. Finish one before adding one.  |
+| 7   | One-day burst    | Pile unchanged, 5+ done, 80%+ in one day   | Most got done on {day}. Try a few each day.                 |
+| 8   | Even             | Pile unchanged                             | Even week. Finish one extra to shrink the pile.             |
+| 9   | Pile shrinking   | Pile shrank                                | {net} fewer open. Keep this pace.                           |
 
 ---
 
