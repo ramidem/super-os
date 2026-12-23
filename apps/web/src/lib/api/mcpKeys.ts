@@ -1,18 +1,11 @@
-import { apiFetchJson } from '@super-os/ui';
-import type {
-  CreateMcpKeyInput,
-  CreateMcpKeyResponse,
-  McpKeyEntity,
-} from '@super-os/contracts';
+import { apiFetchJson } from "@super-os/ui";
+import type { CreateMcpKeyInput, CreateMcpKeyResponse, McpKeyEntity } from "@super-os/contracts";
 
-export function listMcpKeys(
-  apiBase: string,
-  signal?: AbortSignal,
-): Promise<McpKeyEntity[]> {
+export function listMcpKeys(apiBase: string, signal?: AbortSignal): Promise<McpKeyEntity[]> {
   return apiFetchJson<McpKeyEntity[]>(
     `${apiBase}/mcp-keys`,
-    { signal, cache: 'no-store' },
-    'mcp-keys',
+    { signal, cache: "no-store" },
+    "mcp-keys",
   );
 }
 
@@ -23,20 +16,17 @@ export function createMcpKey(
   return apiFetchJson<CreateMcpKeyResponse>(
     `${apiBase}/mcp-keys`,
     {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(input),
     },
-    'mcp-keys',
+    "mcp-keys",
   );
 }
 
-export function revokeMcpKey(
-  apiBase: string,
-  id: string,
-): Promise<McpKeyEntity> {
+export function revokeMcpKey(apiBase: string, id: string): Promise<McpKeyEntity> {
   return apiFetchJson<McpKeyEntity>(
     `${apiBase}/mcp-keys/${encodeURIComponent(id)}`,
-    { method: 'DELETE' },
-    'mcp-keys',
+    { method: "DELETE" },
+    "mcp-keys",
   );
 }

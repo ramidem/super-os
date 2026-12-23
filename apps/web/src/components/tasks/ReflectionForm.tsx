@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { Button } from '@super-os/ui';
+import { useEffect, useState } from "react";
+import { Button } from "@super-os/ui";
 
 const REFLECTION_MAX = 500;
 
@@ -13,10 +13,10 @@ export interface ReflectionValues {
 
 export function ReflectionForm({
   idPrefix,
-  initialWell = '',
-  initialWrong = '',
-  initialImprove = '',
-  submitLabel = 'Save review',
+  initialWell = "",
+  initialWrong = "",
+  initialImprove = "",
+  submitLabel = "Save review",
   clearOnSubmit = false,
   onSave,
 }: {
@@ -40,9 +40,7 @@ export function ReflectionForm({
 
   const hasContent = Boolean(wentWell.trim() || wentWrong.trim() || toImprove.trim());
   const isDirty =
-    wentWell !== initialWell ||
-    wentWrong !== initialWrong ||
-    toImprove !== initialImprove;
+    wentWell !== initialWell || wentWrong !== initialWrong || toImprove !== initialImprove;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,9 +50,9 @@ export function ReflectionForm({
       toImprove: toImprove.trim(),
     });
     if (clearOnSubmit) {
-      setWentWell('');
-      setWentWrong('');
-      setToImprove('');
+      setWentWell("");
+      setWentWrong("");
+      setToImprove("");
     }
   };
 

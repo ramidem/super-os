@@ -1,17 +1,14 @@
-'use client';
+"use client";
 
-import { Card, InputField } from '@super-os/ui';
-import { useSettings } from './SettingsProvider';
+import { Card, InputField } from "@super-os/ui";
+import { useSettings } from "./SettingsProvider";
 
 export function ConnectionSettingsSection() {
   const { apiBaseUrl, setApiBaseUrl } = useSettings();
 
   return (
     <Card>
-      <section
-        className="settings-section"
-        aria-labelledby="settings-api-heading"
-      >
+      <section className="settings-section" aria-labelledby="settings-api-heading">
         <h2 id="settings-api-heading" className="settings-heading">
           API (this browser)
         </h2>

@@ -1,13 +1,6 @@
-'use client';
+"use client";
 
-import {
-  BarChart,
-  Card,
-  DonutChart,
-  LineChart,
-  Sparkline,
-  StatTile,
-} from '@super-os/ui';
+import { BarChart, Card, DonutChart, LineChart, Sparkline, StatTile } from "@super-os/ui";
 
 export function ChartsShowcase() {
   return (
@@ -49,12 +42,12 @@ export function ChartsShowcase() {
             <div className="so-stat-label">Monthly Velocity (BarChart)</div>
             <BarChart
               data={[
-                { label: 'Jul', value: 42 },
-                { label: 'Aug', value: 58 },
-                { label: 'Sep', value: 51 },
-                { label: 'Oct', value: 74, color: 'var(--so-stand)' },
-                { label: 'Nov', value: 66 },
-                { label: 'Dec', value: 89, color: 'var(--so-exercise)' },
+                { label: "Jul", value: 42 },
+                { label: "Aug", value: 58 },
+                { label: "Sep", value: 51 },
+                { label: "Oct", value: 74, color: "var(--so-stand)" },
+                { label: "Nov", value: 66 },
+                { label: "Dec", value: 89, color: "var(--so-exercise)" },
               ]}
               label="Monthly completed tasks bar chart"
             />
@@ -67,23 +60,23 @@ export function ChartsShowcase() {
               centerLabel="Budget"
               label="Budget allocation donut chart"
               segments={[
-                { label: 'Housing', value: 38, color: 'var(--so-move)' },
-                { label: 'Savings', value: 26, color: 'var(--so-exercise)' },
-                { label: 'Living', value: 22, color: 'var(--so-stand)' },
-                { label: 'Debt Payoff', value: 14, color: 'var(--so-purple)' },
+                { label: "Housing", value: 38, color: "var(--so-move)" },
+                { label: "Savings", value: 26, color: "var(--so-exercise)" },
+                { label: "Living", value: 22, color: "var(--so-stand)" },
+                { label: "Debt Payoff", value: 14, color: "var(--so-purple)" },
               ]}
             />
           </Card>
         </div>
 
         <Card className="stack-sm">
-          <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
+          <div className="row-wrap" style={{ justifyContent: "space-between" }}>
             <div className="so-stat-label">Net Savings Trajectory (LineChart with Goal)</div>
             <StatTile label="Target" value="50k" tone="exercise" />
           </div>
           <LineChart
             values={[22, 28, 31, 37, 42, 49, 54]}
-            labels={['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+            labels={["Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]}
             goal={50}
             color="var(--so-stand)"
             label="Net savings trajectory versus 50k target"

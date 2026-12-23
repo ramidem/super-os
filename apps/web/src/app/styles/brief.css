@@ -54,7 +54,7 @@
 }
 
 .brief-yesterday > summary::before {
-  content: '';
+  content: "";
   inline-size: 0.45rem;
   block-size: 0.45rem;
   flex-shrink: 0;

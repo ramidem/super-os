@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
-import type { TaskAction, TaskEntity } from "@super-os/contracts";
+import type { EntryAction, TaskEntry } from "@super-os/contracts";
 import { Badge, Button, Card, InfoTip, useToast } from "@super-os/ui";
 import { toFriendlyApiError } from "../../lib/api/tasks";
 import type { TaskHealthSummary } from "./taskMetricsUtils";
@@ -11,7 +11,7 @@ type TriageAction = "done" | "drop" | "today";
 
 interface TaskTriageSectionProps {
   health: TaskHealthSummary;
-  onAct: (args: { id: string; action: TaskAction }) => Promise<unknown>;
+  onAct: (args: { id: string; action: EntryAction }) => Promise<unknown>;
   onMigrate: (args: { id: string; input?: { folder?: string } }) => Promise<unknown>;
 }
 
@@ -20,8 +20,8 @@ interface TriageCardProps {
   tipLabel: string;
   tipText: string;
   link?: { href: string; label: string };
-  tasks: TaskEntity[];
-  renderActions: (task: TaskEntity) => ReactNode;
+  tasks: TaskEntry[];
+  renderActions: (task: TaskEntry) => ReactNode;
 }
 
 function TriageCard({ title, tipLabel, tipText, link, tasks, renderActions }: TriageCardProps) {
@@ -70,7 +70,7 @@ export function TaskTriageSection({ health, onAct, onMigrate }: TaskTriageSectio
 
   if (!hasAny) return null;
 
-  const runAction = async (task: TaskEntity, action: TriageAction) => {
+  const runAction = async (task: TaskEntry, action: TriageAction) => {
     setBusyId(task.id);
     try {
       if (action === "today") {
@@ -89,7 +89,7 @@ export function TaskTriageSection({ health, onAct, onMigrate }: TaskTriageSectio
     }
   };
 
-  const actionButton = (task: TaskEntity, action: TriageAction, label: string) => (
+  const actionButton = (task: TaskEntry, action: TriageAction, label: string) => (
     <Button
       type="button"
       variant="soft"

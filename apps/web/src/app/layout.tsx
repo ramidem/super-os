@@ -1,13 +1,12 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import { Providers } from '../components/layout/Providers';
+import type { Metadata } from "next";
+import "./globals.css";
+import { Providers } from "../components/layout/Providers";
 
 export const metadata: Metadata = {
-  title: 'Super OS',
-  description:
-    'Unified Super OS web app — design system, service monitoring, and tools.',
+  title: "Super OS",
+  description: "Unified Super OS web app — design system, service monitoring, and tools.",
   icons: {
-    apple: [{ url: '/icon-180.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: "/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
 };
 
@@ -23,8 +22,8 @@ const themeScript = `
       delete document.documentElement.dataset.theme;
     }
     var p = location.pathname || '/';
-    var app = p.indexOf('/ports') === 0 ? 'ports' : p.indexOf('/design') === 0 ? 'design' : 'os';
-    var defaults = { os: 'yellow', ports: 'green', tasks: 'cyan', design: 'purple' };
+    var app = p.indexOf('/design') === 0 ? 'design' : 'web';
+    var defaults = { web: 'yellow', design: 'purple' };
     var accents = defaults;
     var raw = localStorage.getItem('super-os-app-accents');
     if (raw) {
@@ -36,11 +35,7 @@ const themeScript = `
 })();
 `;
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>

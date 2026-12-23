@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { DayPicker } from 'react-day-picker';
-import 'react-day-picker/style.css';
-import { BellIcon, CalendarIcon } from './TaskIcons';
+import { DayPicker } from "react-day-picker";
+import "react-day-picker/style.css";
+import { BellIcon, CalendarIcon } from "./TaskIcons";
 
 function parseIsoDate(iso: string): Date | undefined {
   if (!iso) return undefined;
-  const [y, m, d] = iso.split('-').map(Number);
+  const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return undefined;
   return new Date(y, m - 1, d);
 }
@@ -14,13 +14,18 @@ function parseIsoDate(iso: string): Date | undefined {
 function formatDateLabel(iso: string): string {
   const date = parseIsoDate(iso);
   if (!date) return iso;
-  return date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export function toLocalIso(date: Date): string {
   const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
@@ -35,7 +40,12 @@ export function InspectorSwitch({
 }) {
   return (
     <label className="tasks-switch">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={label} />
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        aria-label={label}
+      />
       <span className="tasks-switch-track">
         <span className="tasks-switch-thumb" />
       </span>
@@ -69,31 +79,41 @@ export function TaskDateTimeSection({
       <div className="tasks-inspector-card">
         <div className="tasks-inspector-row">
           <span className="tasks-inspector-label">
-            <span className="tasks-inspector-icon"><CalendarIcon size={15} /></span>
+            <span className="tasks-inspector-icon">
+              <CalendarIcon size={15} />
+            </span>
             <span className="tasks-inspector-label-stack">
               <span>Date</span>
-              {hasDue ? <span className="tasks-inspector-subvalue">{formatDateLabel(due)}</span> : null}
+              {hasDue ? (
+                <span className="tasks-inspector-subvalue">{formatDateLabel(due)}</span>
+              ) : null}
             </span>
           </span>
-          <InspectorSwitch checked={hasDue} onChange={(on) => onChangeDue(on ? todayIso : '')} label="Toggle due date" />
+          <InspectorSwitch
+            checked={hasDue}
+            onChange={(on) => onChangeDue(on ? todayIso : "")}
+            label="Toggle due date"
+          />
         </div>
         {hasDue ? (
           <div className="tasks-daypicker">
             <DayPicker
               mode="single"
               selected={parseIsoDate(due)}
-              onSelect={(date) => onChangeDue(date ? toLocalIso(date) : '')}
+              onSelect={(date) => onChangeDue(date ? toLocalIso(date) : "")}
             />
           </div>
         ) : null}
         <div className="tasks-inspector-row">
           <span className="tasks-inspector-label">
-            <span className="tasks-inspector-icon"><BellIcon size={15} /></span>
+            <span className="tasks-inspector-icon">
+              <BellIcon size={15} />
+            </span>
             <span>Reminder</span>
           </span>
           <InspectorSwitch
             checked={hasAlarm}
-            onChange={(on) => onChangeAlarmAt(on ? `${todayIso}T09:00` : '')}
+            onChange={(on) => onChangeAlarmAt(on ? `${todayIso}T09:00` : "")}
             label="Toggle reminder"
           />
         </div>

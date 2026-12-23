@@ -1,15 +1,25 @@
-'use client';
+"use client";
 
-import type { GtdTask } from './staticTasks';
+import type { GtdTask } from "./staticTasks";
+import { EntryAttachments } from "./EntryAttachments";
 
 export function hasTaskDetails(task: GtdTask): boolean {
-  const noteText = task.note ?? task.details ?? task.why ?? task.notes;
-  return Boolean(noteText || task.source || task.createdAt);
+  const location = task.type === "event" ? task.location : null;
+  return Boolean(task.note || location || task.source || task.createdAt);
 }
 
-export function TaskDetailsBody({ task }: { task: GtdTask }) {
-  const noteText = task.note ?? task.details ?? task.why ?? task.notes;
-  if (!noteText && !task.source && !task.createdAt) return null;
+export function TaskDetailsBody({
+  task,
+  apiBase,
+  readOnly = false,
+}: {
+  task: GtdTask;
+  apiBase?: string;
+  readOnly?: boolean;
+}) {
+  const noteText = task.note;
+  const location = task.type === "event" ? task.location : null;
+  if (!noteText && !location && !task.source && !task.createdAt && !apiBase) return null;
 
   const sourceIsUrl = Boolean(task.source && /^https?:\/\//i.test(task.source));
 
@@ -20,9 +30,14 @@ export function TaskDetailsBody({ task }: { task: GtdTask }) {
           <strong>Note:</strong> {noteText}
         </p>
       ) : null}
+      {location ? (
+        <p>
+          <strong>Location:</strong> {location}
+        </p>
+      ) : null}
       {task.source ? (
         <p>
-          <strong>Source:</strong>{' '}
+          <strong>Source:</strong>{" "}
           {sourceIsUrl ? (
             <a href={task.source} target="_blank" rel="noreferrer" className="tasks-gtd-link">
               {task.source}
@@ -36,6 +51,9 @@ export function TaskDetailsBody({ task }: { task: GtdTask }) {
         <p>
           <strong>Created:</strong> {task.createdAt.slice(0, 10)}
         </p>
+      ) : null}
+      {apiBase ? (
+        <EntryAttachments apiBase={apiBase} entryId={task.id} readOnly={readOnly} />
       ) : null}
     </div>
   );

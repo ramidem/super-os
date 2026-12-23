@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { EmptyState, Sheet, SparklesIcon } from '@super-os/ui';
-import { GtdTaskRow } from './GtdTaskRow';
-import type { GtdTask } from './staticTasks';
+import { EmptyState, Sheet, SparklesIcon } from "@super-os/ui";
+import { GtdTaskRow } from "./GtdTaskRow";
+import type { GtdTask } from "./staticTasks";
 
 export function ReviewTriageSheet({
   open,

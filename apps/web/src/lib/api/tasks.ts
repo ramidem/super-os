@@ -1,18 +1,24 @@
-import { apiFetchJson } from '@super-os/ui';
+import { apiFetchJson } from "@super-os/ui";
 import type {
-  BriefResponse,
-  CreateTaskInput,
-  MigrateTaskInput,
+  AttachmentEntity,
+  CollectionEntity,
+  CreateAttachmentInput,
+  CreateCollectionInput,
+  CreateEntryInput,
+  EntryAction,
+  EntryEntity,
+  EntryStateFilter,
+  EntryType,
+  MigrateEntryInput,
   PutWeeklyReviewInput,
-  TaskAction,
-  TaskEntity,
-  TaskStateFilter,
-  UpdateTaskInput,
+  UpdateCollectionInput,
+  UpdateEntryInput,
+  UserEntity,
   WeeklyReviewEntity,
-} from '@super-os/contracts';
+} from "@super-os/contracts";
 
 export function toFriendlyApiError(err: unknown, action: string): string {
-  const raw = err instanceof Error ? err.message : '';
+  const raw = err instanceof Error ? err.message : "";
   if (/cannot (get|post|put|patch|delete) \/api/i.test(raw) || /404/.test(raw)) {
     return `${action} isn't available yet — restart or update the API server.`;
   }
@@ -25,97 +31,161 @@ export function toFriendlyApiError(err: unknown, action: string): string {
   return `Couldn't ${action.toLowerCase()}. Please try again.`;
 }
 
-export async function fetchBrief(
+export function fetchEntries(
   apiBase: string,
+  state: EntryStateFilter,
   signal?: AbortSignal,
-): Promise<BriefResponse | null> {
-  try {
-    return await apiFetchJson<BriefResponse>(
-      `${apiBase}/brief`,
-      { signal, cache: 'no-store' },
-      'tasks',
-    );
-  } catch {
-    return null;
-  }
-}
-
-export function fetchTasks(
-  apiBase: string,
-  state: TaskStateFilter,
-  signal?: AbortSignal,
-): Promise<TaskEntity[]> {
-  return apiFetchJson<TaskEntity[]>(
-    `${apiBase}/tasks?state=${state}`,
-    { signal, cache: 'no-store' },
-    'tasks',
+  type?: EntryType,
+): Promise<EntryEntity[]> {
+  const qs = new URLSearchParams({ state });
+  if (type) qs.set("type", type);
+  return apiFetchJson<EntryEntity[]>(
+    `${apiBase}/entries?${qs.toString()}`,
+    { signal, cache: "no-store" },
+    "web",
   );
 }
 
-export function createTask(
-  apiBase: string,
-  input: CreateTaskInput,
-): Promise<TaskEntity> {
-  return apiFetchJson<TaskEntity>(
-    `${apiBase}/tasks`,
+export function createEntry(apiBase: string, input: CreateEntryInput): Promise<EntryEntity> {
+  return apiFetchJson<EntryEntity>(
+    `${apiBase}/entries`,
     {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(input),
     },
-    'tasks',
+    "web",
   );
 }
 
-export function actOnTask(
-  apiBase: string,
-  id: string,
-  action: TaskAction,
-): Promise<TaskEntity> {
-  return apiFetchJson<TaskEntity>(
-    `${apiBase}/tasks/${encodeURIComponent(id)}/${action}`,
-    { method: 'POST' },
-    'tasks',
+export function actOnEntry(apiBase: string, id: string, action: EntryAction): Promise<EntryEntity> {
+  return apiFetchJson<EntryEntity>(
+    `${apiBase}/entries/${encodeURIComponent(id)}/${action}`,
+    { method: "POST" },
+    "web",
   );
 }
 
-export function updateTask(
+export function updateEntry(
   apiBase: string,
   id: string,
-  input: UpdateTaskInput,
-): Promise<TaskEntity> {
-  return apiFetchJson<TaskEntity>(
-    `${apiBase}/tasks/${encodeURIComponent(id)}`,
+  input: UpdateEntryInput,
+): Promise<EntryEntity> {
+  return apiFetchJson<EntryEntity>(
+    `${apiBase}/entries/${encodeURIComponent(id)}`,
     {
-      method: 'PATCH',
+      method: "PATCH",
       body: JSON.stringify(input),
     },
-    'tasks',
+    "web",
   );
 }
 
-export function migrateTask(
+export function migrateEntry(
   apiBase: string,
   id: string,
-  input?: MigrateTaskInput,
-): Promise<TaskEntity> {
-  return apiFetchJson<TaskEntity>(
-    `${apiBase}/tasks/${encodeURIComponent(id)}/migrate`,
+  input?: MigrateEntryInput,
+): Promise<EntryEntity> {
+  return apiFetchJson<EntryEntity>(
+    `${apiBase}/entries/${encodeURIComponent(id)}/migrate`,
     {
-      method: 'POST',
+      method: "POST",
       body: JSON.stringify(input ?? {}),
     },
-    'tasks',
+    "web",
   );
 }
 
-export function fetchReviews(
+export function fetchCollections(
   apiBase: string,
   signal?: AbortSignal,
-): Promise<WeeklyReviewEntity[]> {
+): Promise<CollectionEntity[]> {
+  return apiFetchJson<CollectionEntity[]>(
+    `${apiBase}/collections`,
+    { signal, cache: "no-store" },
+    "web",
+  );
+}
+
+export function createCollection(
+  apiBase: string,
+  input: CreateCollectionInput,
+): Promise<CollectionEntity> {
+  return apiFetchJson<CollectionEntity>(
+    `${apiBase}/collections`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    "web",
+  );
+}
+
+export function updateCollection(
+  apiBase: string,
+  id: string,
+  input: UpdateCollectionInput,
+): Promise<CollectionEntity> {
+  return apiFetchJson<CollectionEntity>(
+    `${apiBase}/collections/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    },
+    "web",
+  );
+}
+
+export function deleteCollection(apiBase: string, id: string): Promise<{ deleted: true }> {
+  return apiFetchJson<{ deleted: true }>(
+    `${apiBase}/collections/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+    "web",
+  );
+}
+
+export function fetchAttachments(
+  apiBase: string,
+  entryId: string,
+  signal?: AbortSignal,
+): Promise<AttachmentEntity[]> {
+  return apiFetchJson<AttachmentEntity[]>(
+    `${apiBase}/attachments?entryId=${encodeURIComponent(entryId)}`,
+    { signal, cache: "no-store" },
+    "web",
+  );
+}
+
+export function createAttachment(
+  apiBase: string,
+  input: CreateAttachmentInput,
+): Promise<AttachmentEntity> {
+  return apiFetchJson<AttachmentEntity>(
+    `${apiBase}/attachments`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    "web",
+  );
+}
+
+export function deleteAttachment(apiBase: string, id: string): Promise<{ deleted: true }> {
+  return apiFetchJson<{ deleted: true }>(
+    `${apiBase}/attachments/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+    "web",
+  );
+}
+
+export function fetchUsers(apiBase: string, signal?: AbortSignal): Promise<UserEntity[]> {
+  return apiFetchJson<UserEntity[]>(`${apiBase}/users`, { signal, cache: "no-store" }, "web");
+}
+
+export function fetchReviews(apiBase: string, signal?: AbortSignal): Promise<WeeklyReviewEntity[]> {
   return apiFetchJson<WeeklyReviewEntity[]>(
     `${apiBase}/reviews`,
-    { signal, cache: 'no-store' },
-    'tasks',
+    { signal, cache: "no-store" },
+    "web",
   );
 }
 
@@ -127,9 +197,15 @@ export function saveReview(
   return apiFetchJson<WeeklyReviewEntity>(
     `${apiBase}/reviews/${encodeURIComponent(week)}`,
     {
-      method: 'PUT',
+      method: "PUT",
       body: JSON.stringify(input),
     },
-    'tasks',
+    "web",
   );
 }
+
+export const fetchTasks = fetchEntries;
+export const createTask = createEntry;
+export const actOnTask = actOnEntry;
+export const updateTask = updateEntry;
+export const migrateTask = migrateEntry;

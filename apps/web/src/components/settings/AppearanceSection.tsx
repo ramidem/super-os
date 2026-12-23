@@ -1,31 +1,24 @@
-'use client';
+"use client";
 
-import type React from 'react';
+import type React from "react";
 import {
   Card,
-  CheckIcon,
   LayoutGridIcon,
   SegmentedNav,
   SparklesIcon,
   type SegmentedOption,
-} from '@super-os/ui';
-import {
-  ACCENT_OPTIONS,
-  useSettings,
-  type AppId,
-  type ThemeMode,
-} from './SettingsProvider';
+} from "@super-os/ui";
+import { ACCENT_OPTIONS, useSettings, type AppId, type ThemeMode } from "./SettingsProvider";
 
 const THEME_OPTIONS: SegmentedOption<ThemeMode>[] = [
-  { value: 'system', label: 'System' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
 ];
 
 const APP_META: Array<{ id: AppId; label: string; icon: React.ReactNode }> = [
-  { id: 'os', label: 'Super OS', icon: <LayoutGridIcon size={16} /> },
-  { id: 'tasks', label: 'Super Tasks', icon: <CheckIcon size={16} /> },
-  { id: 'design', label: 'Super Design', icon: <SparklesIcon size={16} /> },
+  { id: "web", label: "Super OS", icon: <LayoutGridIcon size={16} /> },
+  { id: "design", label: "Super Design", icon: <SparklesIcon size={16} /> },
 ];
 
 export function AppearanceSection() {
@@ -34,10 +27,7 @@ export function AppearanceSection() {
   return (
     <>
       <Card>
-        <section
-          className="settings-section"
-          aria-labelledby="settings-theme-heading"
-        >
+        <section className="settings-section" aria-labelledby="settings-theme-heading">
           <h2 id="settings-theme-heading" className="settings-heading">
             Appearance
           </h2>
@@ -51,19 +41,14 @@ export function AppearanceSection() {
       </Card>
 
       <Card>
-        <section
-          className="settings-section"
-          aria-labelledby="settings-colors-heading"
-        >
+        <section className="settings-section" aria-labelledby="settings-colors-heading">
           <h2 id="settings-colors-heading" className="settings-heading">
             App Color Themes
           </h2>
           <div className="settings-app-colors">
             {APP_META.map((app) => {
               const selected = appAccents[app.id];
-              const swatch =
-                ACCENT_OPTIONS.find((o) => o.id === selected)?.swatch ??
-                '#ffcc00';
+              const swatch = ACCENT_OPTIONS.find((o) => o.id === selected)?.swatch ?? "#ffcc00";
               return (
                 <div key={app.id} className="settings-app-row">
                   <span className="settings-app-name">
@@ -94,7 +79,7 @@ export function AppearanceSection() {
                           aria-checked={active}
                           aria-label={opt.label}
                           title={opt.label}
-                          className={`settings-swatch${active ? ' is-selected' : ''}`}
+                          className={`settings-swatch${active ? " is-selected" : ""}`}
                           style={{ background: opt.swatch }}
                           onClick={() => setAppAccent(app.id, opt.id)}
                         />

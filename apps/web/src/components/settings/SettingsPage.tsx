@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { AppShellHeader } from '../layout/AppShellHeader';
-import { AccountSection } from './AccountSection';
-import { AppearanceSection } from './AppearanceSection';
-import { ConnectionSettingsSection } from './ConnectionSettingsSection';
-import { DesignLinkSection } from './DesignLinkSection';
-import { McpKeysSection } from './McpKeysSection';
-import { useSettings } from './SettingsProvider';
+import { AppShellHeader } from "../layout/AppShellHeader";
+import { AccountSection } from "./AccountSection";
+import { AppearanceSection } from "./AppearanceSection";
+import { ConnectionSettingsSection } from "./ConnectionSettingsSection";
+import { DesignLinkSection } from "./DesignLinkSection";
+import { McpKeysSection } from "./McpKeysSection";
+import { useSettings } from "./SettingsProvider";
 
 export function SettingsPage() {
   const { apiBaseUrl } = useSettings();
@@ -15,8 +15,8 @@ export function SettingsPage() {
     apiBaseUrl.trim() ||
     process.env.NEXT_PUBLIC_API_URL ||
     process.env.NEXT_PUBLIC_API_LOCAL_URL ||
-    ''
-  ).replace(/\/$/, '');
+    ""
+  ).replace(/\/$/, "");
 
   return (
     <main className="so-main">

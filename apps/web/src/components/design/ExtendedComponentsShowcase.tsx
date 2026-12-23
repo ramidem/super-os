@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Alert,
   Avatar,
@@ -9,45 +9,67 @@ import {
   Card,
   Disclosure,
   EmptyState,
-  InputField,
-  ListGroup,
-  ListRow,
   Pill,
   ProgressBar,
-  SelectField,
   Sheet,
   Skeleton,
   SparklesIcon,
   StatTile,
-  TextAreaField,
-  Toggle,
-} from '@super-os/ui';
+} from "@super-os/ui";
+import { ExtendedControlsSection } from "./ExtendedControlsSection";
 
 export function ExtendedComponentsShowcase() {
-  const [darkAlerts, setDarkAlerts] = useState(true);
-  const [autoSync, setAutoSync] = useState(false);
-  const [focusLock, setFocusLock] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [driver, setDriver] = useState('firebase');
 
   return (
     <div className="design-grid">
-      {/* Stat Tiles */}
       <section>
         <h2 className="so-heading-section">Stat Tiles &amp; Progress</h2>
-        <div className="design-grid-3" style={{ marginBottom: '0.9rem' }}>
-          <StatTile label="Monthly Burn" value="42,800" tone="move" badgeText="+4%" badgeTone="move" />
-          <StatTile label="Savings Rate" value="28.4%" tone="exercise" badgeText="Goal" badgeTone="exercise" />
-          <StatTile label="Active Tasks" value="12" tone="tint" badgeText="3 P0" badgeTone="accent" />
+        <div className="design-grid-3" style={{ marginBottom: "0.9rem" }}>
+          <StatTile
+            label="Monthly Burn"
+            value="42,800"
+            tone="move"
+            badgeText="+4%"
+            badgeTone="move"
+          />
+          <StatTile
+            label="Savings Rate"
+            value="28.4%"
+            tone="exercise"
+            badgeText="Goal"
+            badgeTone="exercise"
+          />
+          <StatTile
+            label="Active Tasks"
+            value="12"
+            tone="tint"
+            badgeText="3 P0"
+            badgeTone="accent"
+          />
         </div>
         <Card className="stack-sm">
-          <ProgressBar label="Q4 Savings Target" valueLabel="74%" percent={74} color="var(--so-exercise)" />
-          <ProgressBar label="Design Library Coverage" valueLabel="90%" percent={90} color="var(--so-stand)" />
-          <ProgressBar label="Credit Utilization" valueLabel="32%" percent={32} color="var(--so-warn)" />
+          <ProgressBar
+            label="Q4 Savings Target"
+            valueLabel="74%"
+            percent={74}
+            color="var(--so-exercise)"
+          />
+          <ProgressBar
+            label="Design Library Coverage"
+            valueLabel="90%"
+            percent={90}
+            color="var(--so-stand)"
+          />
+          <ProgressBar
+            label="Credit Utilization"
+            valueLabel="32%"
+            percent={32}
+            color="var(--so-warn)"
+          />
         </Card>
       </section>
 
-      {/* Alerts */}
       <section>
         <h2 className="so-heading-section">Alerts</h2>
         <div className="stack-sm">
@@ -66,80 +88,8 @@ export function ExtendedComponentsShowcase() {
         </div>
       </section>
 
-      {/* Form Controls & Toggles */}
-      <section>
-        <h2 className="so-heading-section">Form Fields &amp; Toggles</h2>
-        <div className="design-grid-2">
-          <Card className="stack-sm">
-            <InputField
-              id="demo-project"
-              label="Project Name"
-              defaultValue="super-os"
-              hint="Shared across all Nx apps via @super-os/ui."
-            />
-            <SelectField
-              id="demo-driver"
-              label="Database Driver"
-              value={driver}
-              onChange={(e) => setDriver(e.target.value)}
-              options={[
-                { value: 'firebase', label: 'Firebase Firestore' },
-                { value: 'memory', label: 'In-Memory Adapter' },
-              ]}
-            />
-            <TextAreaField
-              id="demo-note"
-              label="Quick Note"
-              placeholder="Write a short note..."
-              hint={driver === 'memory' ? 'Memory mode resets data on restart.' : 'Persisted via Firestore.'}
-            />
-          </Card>
+      <ExtendedControlsSection />
 
-          <ListGroup>
-            <ListRow
-              leading={<Avatar label="A" tone="stand" />}
-              title="Push Alerts"
-              subtitle="Notify on important milestones"
-              trailing={
-                <Toggle
-                  checked={darkAlerts}
-                  onChange={setDarkAlerts}
-                  label="Toggle push alerts"
-                  tone="exercise"
-                />
-              }
-            />
-            <ListRow
-              leading={<Avatar label="S" tone="accent" />}
-              title="Auto Sync"
-              subtitle="Sync local changes in background"
-              trailing={
-                <Toggle
-                  checked={autoSync}
-                  onChange={setAutoSync}
-                  label="Toggle auto sync"
-                  tone="accent"
-                />
-              }
-            />
-            <ListRow
-              leading={<Avatar label="F" tone="purple" />}
-              title="Focus Lock"
-              subtitle="Keep only P0–P1 visible"
-              trailing={
-                <Toggle
-                  checked={focusLock}
-                  onChange={setFocusLock}
-                  label="Toggle focus lock"
-                  tone="stand"
-                />
-              }
-            />
-          </ListGroup>
-        </div>
-      </section>
-
-      {/* Badges, Avatars, Disclosure, Sheet */}
       <section>
         <h2 className="so-heading-section">Avatars, Badges, Disclosure &amp; Sheet</h2>
         <div className="design-grid-2">
@@ -153,7 +103,7 @@ export function ExtendedComponentsShowcase() {
               <Avatar label="ST" size="md" tone="move" />
             </div>
 
-            <div className="so-stat-label" style={{ marginTop: '0.4rem' }}>
+            <div className="so-stat-label" style={{ marginTop: "0.4rem" }}>
               Counter Badges
             </div>
             <div className="row-wrap">
@@ -164,7 +114,7 @@ export function ExtendedComponentsShowcase() {
               <Badge tone="stand">7</Badge>
             </div>
 
-            <div className="so-stat-label" style={{ marginTop: '0.4rem' }}>
+            <div className="so-stat-label" style={{ marginTop: "0.4rem" }}>
               Native Modal Sheet
             </div>
             <div className="row-wrap">
@@ -176,9 +126,14 @@ export function ExtendedComponentsShowcase() {
           </Card>
 
           <div className="stack-sm">
-            <Disclosure title="How @super-os/ui stays shareable" trailing={<Badge tone="stand">Nx</Badge>} defaultOpen>
-              Every component lives in <code>packages/ui</code> and consumes CSS variables from{' '}
-              <code>tokens.css</code>. Any new Next.js app imports directly from <code>@super-os/ui</code>.
+            <Disclosure
+              title="How @super-os/ui stays shareable"
+              trailing={<Badge tone="stand">Nx</Badge>}
+              defaultOpen
+            >
+              Every component lives in <code>packages/ui</code> and consumes CSS variables from{" "}
+              <code>tokens.css</code>. Any new Next.js app imports directly from{" "}
+              <code>@super-os/ui</code>.
             </Disclosure>
 
             <Card className="stack-sm">
@@ -191,7 +146,6 @@ export function ExtendedComponentsShowcase() {
         </div>
       </section>
 
-      {/* Empty State */}
       <section>
         <h2 className="so-heading-section">Empty State</h2>
         <EmptyState

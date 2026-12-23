@@ -32,7 +32,10 @@ export function TaskRowMeta({
 }: TaskRowMetaProps) {
   const editMode = !readOnly && Boolean(onEdit);
   const showDetailsToggle = editMode || hasTaskDetails(task);
-  const movedCount = task.moved ?? 0;
+  const movedCount = task.type === "task" ? (task.moved ?? 0) : 0;
+  const due = task.type === "task" ? task.due : null;
+  const alarms = task.type === "note" ? undefined : task.alarms;
+  const recurrenceRule = task.type === "note" ? undefined : task.recurrenceRule;
   const isStuck = isOpen && movedCount >= 3;
   const subitemsLabel = `${subtaskCount} sub-item${subtaskCount === 1 ? "" : "s"}`;
 
@@ -51,13 +54,13 @@ export function TaskRowMeta({
         </button>
       )}
       {task.folder && <span>{task.folder}</span>}
-      {task.due && <span className={isOverdue ? "tasks-due-overdue" : undefined}>!{task.due}</span>}
+      {due && <span className={isOverdue ? "tasks-due-overdue" : undefined}>!{due}</span>}
       {task.tags?.map((tag) => (
         <Badge key={tag} tone="accent" className="tasks-tag-badge">
           #{tag}
         </Badge>
       ))}
-      {Boolean(task.alarms?.length) && (
+      {Boolean(alarms?.length) && (
         <span
           className="tasks-meta-icon"
           title="Reminder alarm set"
@@ -66,9 +69,9 @@ export function TaskRowMeta({
           <BellIcon />
         </span>
       )}
-      {task.recurrenceRule && (
-        <span className="tasks-meta-icon" title={`Repeats ${task.recurrenceRule.frequency}`}>
-          <RepeatIcon /> {task.recurrenceRule.frequency}
+      {recurrenceRule && (
+        <span className="tasks-meta-icon" title={`Repeats ${recurrenceRule.frequency}`}>
+          <RepeatIcon /> {recurrenceRule.frequency}
         </span>
       )}
       {isStuck ? (

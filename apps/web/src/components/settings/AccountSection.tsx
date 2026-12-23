@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button, Card, useAuth } from '@super-os/ui';
+import { useState } from "react";
+import { Button, Card, useAuth } from "@super-os/ui";
 
 export function AccountSection() {
   const { authEnabled, user, sessionEmail, signOut } = useAuth();
@@ -22,24 +22,19 @@ export function AccountSection() {
 
   return (
     <Card>
-      <section
-        className="settings-section"
-        aria-labelledby="settings-account-heading"
-      >
+      <section className="settings-section" aria-labelledby="settings-account-heading">
         <h2 id="settings-account-heading" className="settings-heading">
           Account
         </h2>
         <div className="settings-app-row">
-          <span className="settings-app-name">
-            {email ?? 'Signed in'}
-          </span>
+          <span className="settings-app-name">{email ?? "Signed in"}</span>
           <Button
             type="button"
             variant="danger"
             disabled={signingOut}
             onClick={() => void handleSignOut()}
           >
-            {signingOut ? 'Signing out…' : 'Sign out'}
+            {signingOut ? "Signing out…" : "Sign out"}
           </Button>
         </div>
       </section>

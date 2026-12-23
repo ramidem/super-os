@@ -1,20 +1,13 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import type {
-  CreateMcpKeyInput,
-  McpKeyEntity,
-} from '@super-os/contracts';
-import { useMutation, useQuery, useQueryClient } from '@super-os/ui';
-import {
-  createMcpKey,
-  listMcpKeys,
-  revokeMcpKey,
-} from '../../lib/api/mcpKeys';
+import { useState } from "react";
+import type { CreateMcpKeyInput, McpKeyEntity } from "@super-os/contracts";
+import { useMutation, useQuery, useQueryClient } from "@super-os/ui";
+import { createMcpKey, listMcpKeys, revokeMcpKey } from "../../lib/api/mcpKeys";
 
 export function useMcpKeys(apiBase: string) {
   const queryClient = useQueryClient();
-  const queryKey = ['mcp-keys', apiBase] as const;
+  const queryKey = ["mcp-keys", apiBase] as const;
   const [actionError, setActionError] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
 
@@ -27,15 +20,10 @@ export function useMcpKeys(apiBase: string) {
     mutationFn: (input: CreateMcpKeyInput) => createMcpKey(apiBase, input),
     onMutate: () => setActionError(null),
     onSuccess: (res) => {
-      queryClient.setQueryData<McpKeyEntity[]>(queryKey, (prev = []) => [
-        res.key,
-        ...prev,
-      ]);
+      queryClient.setQueryData<McpKeyEntity[]>(queryKey, (prev = []) => [res.key, ...prev]);
     },
     onError: (err) => {
-      setActionError(
-        err instanceof Error ? err.message : 'Failed to create API key.',
-      );
+      setActionError(err instanceof Error ? err.message : "Failed to create API key.");
     },
   });
 
@@ -51,9 +39,7 @@ export function useMcpKeys(apiBase: string) {
       );
     },
     onError: (err) => {
-      setActionError(
-        err instanceof Error ? err.message : 'Failed to revoke API key.',
-      );
+      setActionError(err instanceof Error ? err.message : "Failed to revoke API key.");
     },
     onSettled: () => setRevokingId(null),
   });
@@ -61,7 +47,7 @@ export function useMcpKeys(apiBase: string) {
   const loadError = keysQuery.error
     ? keysQuery.error instanceof Error
       ? keysQuery.error.message
-      : 'Failed to load API keys.'
+      : "Failed to load API keys."
     : null;
 
   return {

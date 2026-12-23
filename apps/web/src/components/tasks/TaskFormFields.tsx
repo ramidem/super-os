@@ -1,19 +1,20 @@
-'use client';
+"use client";
 
-import type { TaskPriority } from '@super-os/contracts';
-import { RepeatSection } from './RepeatSection';
-import type { RepeatSectionState } from './repeatRule';
-import { TaskDateTimeSection, toLocalIso } from './TaskDateTimeSection';
-import { LinkIcon } from './TaskIcons';
-import { TaskOrganizationSection } from './TaskOrganizationSection';
+import type { EntryPriority, UserEntity } from "@super-os/contracts";
+import { MentionTextField } from "./MentionInput";
+import { RepeatSection } from "./RepeatSection";
+import type { RepeatSectionState } from "./repeatRule";
+import { TaskDateTimeSection, toLocalIso } from "./TaskDateTimeSection";
+import { LinkIcon } from "./TaskIcons";
+import { TaskOrganizationSection } from "./TaskOrganizationSection";
 
 export interface TaskFormState extends RepeatSectionState {
   title: string;
   note: string;
   url: string;
-  entryType: 'task' | 'event' | 'note';
+  entryType: "task" | "event" | "note";
   folder: string;
-  priority: TaskPriority;
+  priority: EntryPriority;
   due: string;
   startDate: string;
   alarmAt: string;
@@ -23,34 +24,36 @@ export interface TaskFormState extends RepeatSectionState {
 }
 
 export const INITIAL_TASK_FORM: TaskFormState = {
-  title: '',
-  note: '',
-  url: '',
-  entryType: 'task',
-  folder: 'Inbox',
-  priority: 'P2',
-  due: '',
-  startDate: '',
-  alarmAt: '',
-  repeatPreset: '',
-  repeatFrequency: 'weekly',
+  title: "",
+  note: "",
+  url: "",
+  entryType: "task",
+  folder: "Inbox",
+  priority: "P2",
+  due: "",
+  startDate: "",
+  alarmAt: "",
+  repeatPreset: "",
+  repeatFrequency: "weekly",
   repeatInterval: 1,
   repeatDaysOfWeek: [],
   repeatDaysOfMonth: [],
-  repeatEndDate: '',
-  earlyReminderMinutes: '',
-  tagsRaw: '',
-  owner: '',
+  repeatEndDate: "",
+  earlyReminderMinutes: "",
+  tagsRaw: "",
+  owner: "",
   flagged: false,
 };
 
 export function TaskFormFields({
   form,
   set,
+  users = [],
   autoFocusTitle = false,
 }: {
   form: TaskFormState;
   set: <K extends keyof TaskFormState>(key: K, value: TaskFormState[K]) => void;
+  users?: UserEntity[];
   autoFocusTitle?: boolean;
 }) {
   const todayIso = toLocalIso(new Date());
@@ -59,12 +62,12 @@ export function TaskFormFields({
     <div className="tasks-inspector">
       <div className="tasks-inspector-card">
         <div className="tasks-inspector-row">
-          <input
-            type="text"
+          <MentionTextField
             className="tasks-inspector-input"
-            placeholder="Title"
+            placeholder="Title (@username to mention)"
             value={form.title}
-            onChange={(e) => set('title', e.target.value)}
+            onChange={(val) => set("title", val)}
+            users={users}
             required
             autoFocus={autoFocusTitle}
           />
@@ -73,17 +76,21 @@ export function TaskFormFields({
 
       <div className="tasks-inspector-card">
         <div className="tasks-inspector-row">
-          <textarea
+          <MentionTextField
+            multiline
             rows={2}
             className="tasks-inspector-textarea"
-            placeholder="Notes"
+            placeholder="Notes (@username to mention)"
             value={form.note}
-            onChange={(e) => set('note', e.target.value)}
+            onChange={(val) => set("note", val)}
+            users={users}
           />
         </div>
         <div className="tasks-inspector-row">
           <span className="tasks-inspector-label">
-            <span className="tasks-inspector-icon"><LinkIcon size={15} /></span>
+            <span className="tasks-inspector-icon">
+              <LinkIcon size={15} />
+            </span>
             <span>URL</span>
           </span>
           <input
@@ -91,7 +98,7 @@ export function TaskFormFields({
             className="tasks-inspector-input tasks-inspector-input-right"
             placeholder="https://..."
             value={form.url}
-            onChange={(e) => set('url', e.target.value)}
+            onChange={(e) => set("url", e.target.value)}
           />
         </div>
       </div>
@@ -101,22 +108,27 @@ export function TaskFormFields({
         alarmAt={form.alarmAt}
         startDate={form.startDate}
         todayIso={todayIso}
-        onChangeDue={(val) => set('due', val)}
-        onChangeAlarmAt={(val) => set('alarmAt', val)}
-        onChangeStartDate={(val) => set('startDate', val)}
+        onChangeDue={(val) => set("due", val)}
+        onChangeAlarmAt={(val) => set("alarmAt", val)}
+        onChangeStartDate={(val) => set("startDate", val)}
       />
 
-      <RepeatSection state={form} set={(k, v) => set(k, v as TaskFormState[typeof k])} todayIso={todayIso} dueDate={form.due} />
+      <RepeatSection
+        state={form}
+        set={(k, v) => set(k, v as TaskFormState[typeof k])}
+        todayIso={todayIso}
+        dueDate={form.due}
+      />
 
       <TaskOrganizationSection
         folder={form.folder}
         tagsRaw={form.tagsRaw}
         flagged={form.flagged}
         priority={form.priority}
-        onChangeFolder={(val) => set('folder', val)}
-        onChangeTags={(val) => set('tagsRaw', val)}
-        onChangeFlagged={(val) => set('flagged', val)}
-        onChangePriority={(val) => set('priority', val)}
+        onChangeFolder={(val) => set("folder", val)}
+        onChangeTags={(val) => set("tagsRaw", val)}
+        onChangeFlagged={(val) => set("flagged", val)}
+        onChangePriority={(val) => set("priority", val)}
       />
     </div>
   );

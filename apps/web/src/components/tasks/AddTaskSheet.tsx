@@ -1,53 +1,51 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import type { CreateTaskInput, UpdateTaskInput } from '@super-os/contracts';
-import { Alert, Button, Sheet } from '@super-os/ui';
-import type { BuJoType, GtdTask } from './staticTasks';
-import { buildRecurrenceRule } from './repeatRule';
-import { INITIAL_TASK_FORM, TaskFormFields, type TaskFormState } from './TaskFormFields';
+import { useEffect, useState } from "react";
+import type { CreateEntryInput, UpdateEntryInput, UserEntity } from "@super-os/contracts";
+import { Alert, Button, Sheet } from "@super-os/ui";
+import { EntryAttachments } from "./EntryAttachments";
+import type { GtdTask } from "./staticTasks";
+import { buildRecurrenceRule } from "./repeatRule";
+import { INITIAL_TASK_FORM, TaskFormFields, type TaskFormState } from "./TaskFormFields";
 
-export interface AddGtdTaskInput extends CreateTaskInput {
-  entryType?: BuJoType;
-}
+export type AddGtdTaskInput = CreateEntryInput;
 
 function toLocalDateTimeInput(iso?: string | null): string {
-  if (!iso) return '';
+  if (!iso) return "";
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function taskToFormState(task: GtdTask): TaskFormState {
-  const atAlarm = task.alarms?.find((a) => 'at' in a && a.at);
-  const offsetAlarm = task.alarms?.find((a) => 'offsetMinutes' in a && a.offsetMinutes !== undefined);
-  const rule = task.recurrenceRule;
+  const alarms = task.type === "note" ? undefined : task.alarms;
+  const atAlarm = alarms?.find((a) => "at" in a && a.at);
+  const offsetAlarm = alarms?.find((a) => "offsetMinutes" in a && a.offsetMinutes !== undefined);
+  const rule = task.type === "note" ? undefined : task.recurrenceRule;
   return {
     ...INITIAL_TASK_FORM,
     title: task.title,
-    note: task.note ?? task.notes ?? '',
-    url: task.url ?? '',
-    entryType: task.entryType ?? 'task',
-    folder: task.folder ?? 'Inbox',
-    priority: task.priority ?? 'P2',
-    due: task.due ?? '',
-    startDate: task.startDate ?? '',
-    alarmAt: toLocalDateTimeInput(atAlarm && 'at' in atAlarm ? atAlarm.at : null),
+    note: task.note ?? "",
+    url: task.url ?? "",
+    entryType: task.type,
+    folder: task.folder ?? "Inbox",
+    priority: task.type === "task" ? task.priority : "P2",
+    due: task.type === "task" ? (task.due ?? "") : "",
+    startDate: task.type === "note" ? "" : (task.startDate ?? ""),
+    alarmAt: toLocalDateTimeInput(atAlarm && "at" in atAlarm ? atAlarm.at : null),
     earlyReminderMinutes:
-      offsetAlarm &&
-      'offsetMinutes' in offsetAlarm &&
-      typeof offsetAlarm.offsetMinutes === 'number'
+      offsetAlarm && "offsetMinutes" in offsetAlarm && typeof offsetAlarm.offsetMinutes === "number"
         ? offsetAlarm.offsetMinutes
-        : '',
-    repeatPreset: rule ? 'custom' : '',
-    repeatFrequency: rule?.frequency ?? 'weekly',
+        : "",
+    repeatPreset: rule ? "custom" : "",
+    repeatFrequency: rule?.frequency ?? "weekly",
     repeatInterval: rule?.interval ?? 1,
     repeatDaysOfWeek: rule?.daysOfWeek ?? [],
     repeatDaysOfMonth: rule?.daysOfMonth ?? [],
-    repeatEndDate: rule?.endDate ?? '',
-    tagsRaw: (task.tags ?? []).join(', '),
-    owner: task.owner ?? '',
+    repeatEndDate: rule?.endDate ?? "",
+    tagsRaw: (task.tags ?? []).join(", "),
+    owner: task.owner ?? "",
     flagged: Boolean(task.flagged),
   };
 }
@@ -55,15 +53,19 @@ function taskToFormState(task: GtdTask): TaskFormState {
 export function AddTaskSheet({
   open,
   task = null,
+  apiBase,
+  users = [],
   onClose,
   onAdd,
   onSave,
 }: {
   open: boolean;
   task?: GtdTask | null;
+  apiBase?: string;
+  users?: UserEntity[];
   onClose: () => void;
   onAdd: (input: AddGtdTaskInput) => Promise<unknown>;
-  onSave?: (id: string, input: UpdateTaskInput) => Promise<unknown>;
+  onSave?: (id: string, input: UpdateEntryInput) => Promise<unknown>;
 }) {
   const isEdit = Boolean(task);
   const [form, setForm] = useState<TaskFormState>(INITIAL_TASK_FORM);
@@ -94,20 +96,23 @@ export function AddTaskSheet({
     const owner = form.owner.trim() || null;
     const alarms = [
       ...(form.alarmAt ? [{ at: new Date(form.alarmAt).toISOString() }] : []),
-      ...(form.earlyReminderMinutes !== '' ? [{ offsetMinutes: form.earlyReminderMinutes }] : []),
+      ...(form.earlyReminderMinutes !== "" ? [{ offsetMinutes: form.earlyReminderMinutes }] : []),
     ];
     const payload = {
       title,
       note: form.note.trim() || null,
-      entryType: form.entryType,
-      folder: owner && form.folder === 'Inbox' ? 'Waiting' : form.folder,
+      type: form.entryType,
+      folder: owner && form.folder === "Inbox" ? "Waiting" : form.folder,
       priority: form.priority,
       due: form.due.trim() || null,
       startDate: form.startDate.trim() || null,
       owner,
       alarms,
       url: form.url.trim() || null,
-      tags: form.tagsRaw.split(',').map((t) => t.trim()).filter(Boolean),
+      tags: form.tagsRaw
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
       flagged: form.flagged,
       recurrenceRule: buildRecurrenceRule(form),
     };
@@ -119,21 +124,30 @@ export function AddTaskSheet({
       }
       handleClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : isEdit ? 'Could not save task' : 'Could not add task');
+      setError(
+        err instanceof Error ? err.message : isEdit ? "Could not save task" : "Could not add task",
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <Sheet open={open} onClose={handleClose} title={isEdit ? 'Edit task' : 'Add task'} hideClose>
+    <Sheet open={open} onClose={handleClose} title={isEdit ? "Edit task" : "Add task"} hideClose>
       <form className="tasks-sheet-form" onSubmit={(e) => void handleSubmit(e)}>
-        {error ? <Alert tone="danger" role="alert">{error}</Alert> : null}
-        <TaskFormFields form={form} set={set} autoFocusTitle />
+        {error ? (
+          <Alert tone="danger" role="alert">
+            {error}
+          </Alert>
+        ) : null}
+        <TaskFormFields form={form} set={set} users={users} autoFocusTitle />
+        {task && apiBase ? <EntryAttachments apiBase={apiBase} entryId={task.id} /> : null}
         <div className="tasks-sheet-actions">
-          <Button type="button" variant="soft" onClick={handleClose}>Cancel</Button>
+          <Button type="button" variant="soft" onClick={handleClose}>
+            Cancel
+          </Button>
           <Button type="submit" variant="accent" disabled={submitting || !form.title.trim()}>
-            {submitting ? (isEdit ? 'Saving…' : 'Adding…') : isEdit ? 'Save changes' : 'Add task'}
+            {submitting ? (isEdit ? "Saving…" : "Adding…") : isEdit ? "Save changes" : "Add task"}
           </Button>
         </div>
       </form>

@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import type { McpKeyEntity } from '@super-os/contracts';
-import { Badge, Button } from '@super-os/ui';
+import type { McpKeyEntity } from "@super-os/contracts";
+import { Badge, Button } from "@super-os/ui";
 
 function formatTimestamp(iso: string | null): string {
-  if (!iso) return 'Never';
+  if (!iso) return "Never";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date.toLocaleString();
@@ -17,12 +17,7 @@ export interface McpKeyListProps {
   onRevoke: (id: string) => void;
 }
 
-export function McpKeyList({
-  keys,
-  loading,
-  revokingId,
-  onRevoke,
-}: McpKeyListProps) {
+export function McpKeyList({ keys, loading, revokingId, onRevoke }: McpKeyListProps) {
   if (loading) {
     return <p className="settings-muted">Loading keys...</p>;
   }
@@ -38,10 +33,7 @@ export function McpKeyList({
         {keys.map((item) => {
           const revoked = Boolean(item.revokedAt);
           return (
-            <div
-              key={item.id}
-              className={`settings-key-row${revoked ? ' is-revoked' : ''}`}
-            >
+            <div key={item.id} className={`settings-key-row${revoked ? " is-revoked" : ""}`}>
               <div className="settings-key-actions">
                 {!revoked ? (
                   <>
@@ -54,14 +46,11 @@ export function McpKeyList({
                       disabled={revokingId === item.id}
                       onClick={() => onRevoke(item.id)}
                     >
-                      {revokingId === item.id ? 'Revoking...' : 'Revoke'}
+                      {revokingId === item.id ? "Revoking..." : "Revoke"}
                     </Button>
                   </>
                 ) : (
-                  <Badge
-                    className="settings-key-chip settings-key-end"
-                    tone="danger"
-                  >
+                  <Badge className="settings-key-chip settings-key-end" tone="danger">
                     Revoked
                   </Badge>
                 )}
@@ -74,9 +63,7 @@ export function McpKeyList({
 
               <div className="settings-key-meta">
                 <span>Last used: {formatTimestamp(item.lastUsedAt)}</span>
-                {revoked && (
-                  <span>Revoked: {formatTimestamp(item.revokedAt)}</span>
-                )}
+                {revoked && <span>Revoked: {formatTimestamp(item.revokedAt)}</span>}
               </div>
 
               <div className="settings-key-scopes">

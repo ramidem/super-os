@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import type { TaskPriority } from '@super-os/contracts';
-import { InspectorSwitch } from './TaskDateTimeSection';
+import type { EntryPriority } from "@super-os/contracts";
+import { InspectorSwitch } from "./TaskDateTimeSection";
 
-const LIST_OPTIONS = ['Inbox', 'Next', 'Waiting', 'Scheduled', 'Collections', 'Someday'];
-const PRIORITY_OPTIONS: { value: TaskPriority; label: string }[] = [
-  { value: 'P0', label: 'P0 — Critical' },
-  { value: 'P1', label: 'P1 — High' },
-  { value: 'P2', label: 'P2 — Normal' },
-  { value: 'P3', label: 'P3 — Low' },
-  { value: 'P4', label: 'P4 — Backlog' },
+const LIST_OPTIONS = ["Inbox", "Next", "Waiting", "Scheduled", "Collections", "Someday"];
+const PRIORITY_OPTIONS: { value: EntryPriority; label: string }[] = [
+  { value: "P0", label: "P0 — Critical" },
+  { value: "P1", label: "P1 — High" },
+  { value: "P2", label: "P2 — Normal" },
+  { value: "P3", label: "P3 — Low" },
+  { value: "P4", label: "P4 — Backlog" },
 ];
 
 export function TaskOrganizationSection({
@@ -25,11 +25,11 @@ export function TaskOrganizationSection({
   folder: string;
   tagsRaw: string;
   flagged: boolean;
-  priority: TaskPriority;
+  priority: EntryPriority;
   onChangeFolder: (val: string) => void;
   onChangeTags: (val: string) => void;
   onChangeFlagged: (val: boolean) => void;
-  onChangePriority: (val: TaskPriority) => void;
+  onChangePriority: (val: EntryPriority) => void;
 }) {
   return (
     <>
@@ -38,9 +38,15 @@ export function TaskOrganizationSection({
         <div className="tasks-inspector-card">
           <div className="tasks-inspector-row">
             <span className="tasks-inspector-label">List</span>
-            <select className="tasks-inspector-select" value={folder} onChange={(e) => onChangeFolder(e.target.value)}>
+            <select
+              className="tasks-inspector-select"
+              value={folder}
+              onChange={(e) => onChangeFolder(e.target.value)}
+            >
               {LIST_OPTIONS.map((v) => (
-                <option key={v} value={v}>{v}</option>
+                <option key={v} value={v}>
+                  {v}
+                </option>
               ))}
             </select>
           </div>
@@ -67,10 +73,12 @@ export function TaskOrganizationSection({
           <select
             className="tasks-inspector-select"
             value={priority}
-            onChange={(e) => onChangePriority(e.target.value as TaskPriority)}
+            onChange={(e) => onChangePriority(e.target.value as EntryPriority)}
           >
             {PRIORITY_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
             ))}
           </select>
         </div>

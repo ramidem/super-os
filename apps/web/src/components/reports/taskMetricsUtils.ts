@@ -1,4 +1,4 @@
-import type { TaskEntity } from '@super-os/contracts';
+import type { EntryEntity, TaskEntry } from "@super-os/contracts";
 
 export interface FolderCount {
   folder: string;
@@ -20,11 +20,11 @@ export interface TaskHealthSummary {
   droppedCount: number;
   migratedCount: number;
   totalMoved: number;
-  stuckTasks: TaskEntity[];
-  overdueTasks: TaskEntity[];
+  stuckTasks: TaskEntry[];
+  overdueTasks: TaskEntry[];
   overdueOpenCount: number;
-  staleWaitingTasks: TaskEntity[];
-  stalledProjects: TaskEntity[];
+  staleWaitingTasks: TaskEntry[];
+  stalledProjects: TaskEntry[];
   onTimeRate: number | null;
   onTimeDoneCount: number;
   dueDoneCount: number;
@@ -44,20 +44,20 @@ export interface TaskHealthSummary {
 }
 
 const FOLDER_COLORS: Record<string, string> = {
-  Inbox: 'var(--so-accent)',
-  Today: 'var(--so-move)',
-  Next: 'var(--so-exercise)',
-  Waiting: 'var(--so-warn)',
-  Collections: 'var(--so-stand)',
-  Someday: 'var(--so-purple)',
+  Inbox: "var(--so-accent)",
+  Today: "var(--so-move)",
+  Next: "var(--so-exercise)",
+  Waiting: "var(--so-warn)",
+  Collections: "var(--so-stand)",
+  Someday: "var(--so-purple)",
 };
 
-const FOLDER_ORDER = ['Inbox', 'Today', 'Next', 'Waiting', 'Collections', 'Someday'];
+const FOLDER_ORDER = ["Inbox", "Today", "Next", "Waiting", "Collections", "Someday"];
 
 function toIsoDate(date: Date): string {
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
 
@@ -65,20 +65,16 @@ function median(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
-  const raw =
-    sorted.length % 2 === 1
-      ? sorted[mid]
-      : (sorted[mid - 1] + sorted[mid]) / 2;
+  const raw = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   return Math.round(raw * 10) / 10;
 }
 
-function completedDay(task: TaskEntity): string | null {
-  if (task.completedAt) return task.completedAt.slice(0, 10);
-  return task.completed ?? null;
+function completedDay(task: TaskEntry): string | null {
+  return task.completedAt ? task.completedAt.slice(0, 10) : null;
 }
 
-function cycleDays(task: TaskEntity): number | null {
-  const endStr = task.completedAt ?? (task.completed ? `${task.completed}T23:59:59` : null);
+function cycleDays(task: TaskEntry): number | null {
+  const endStr = task.completedAt ?? null;
   if (!endStr || !task.createdAt) return null;
   const start = new Date(task.createdAt).getTime();
   const end = new Date(endStr).getTime();
@@ -87,13 +83,14 @@ function cycleDays(task: TaskEntity): number | null {
 }
 
 export function computeTaskHealth(
-  tasks: TaskEntity[],
+  entries: EntryEntity[],
   now: Date = new Date(),
 ): TaskHealthSummary {
+  const tasks = entries.filter((e): e is TaskEntry => e.type === "task");
   const todayIso = toIsoDate(now);
-  const openTasks = tasks.filter((t) => t.status === 'open');
-  const doneTasks = tasks.filter((t) => t.status === 'done');
-  const droppedTasks = tasks.filter((t) => t.status === 'dropped');
+  const openTasks = tasks.filter((t) => t.status === "open");
+  const doneTasks = tasks.filter((t) => t.status === "done");
+  const droppedTasks = tasks.filter((t) => t.status === "dropped");
 
   const migratedTasks = tasks.filter((t) => (t.moved ?? 0) > 0);
   const totalMoved = tasks.reduce((sum, t) => sum + (t.moved ?? 0), 0);
@@ -104,11 +101,11 @@ export function computeTaskHealth(
 
   const overdueTasks = openTasks
     .filter((t) => Boolean(t.due) && (t.due as string) < todayIso)
-    .sort((a, b) => (a.due ?? '').localeCompare(b.due ?? ''));
+    .sort((a, b) => (a.due ?? "").localeCompare(b.due ?? ""));
 
   const sevenDaysAgoMs = now.getTime() - 7 * 86_400_000;
   const staleWaitingTasks = openTasks
-    .filter((t) => t.folder === 'Waiting')
+    .filter((t) => t.folder === "Waiting")
     .filter((t) => {
       const ts = new Date(t.updatedAt || t.createdAt).getTime();
       return Number.isFinite(ts) && ts < sevenDaysAgoMs;
@@ -120,7 +117,7 @@ export function computeTaskHealth(
   );
   const stalledProjects = openTasks.filter(
     (t) =>
-      (t.folder === 'Collections' || t.folder === 'Projects') &&
+      (t.folder === "Collections" || t.folder === "Projects") &&
       !t.parentId &&
       !openParentsWithChildren.has(t.id),
   );
@@ -130,23 +127,17 @@ export function computeTaskHealth(
     (t) => (completedDay(t) as string) <= (t.due as string),
   ).length;
   const onTimeRate =
-    dueDoneTasks.length > 0
-      ? Math.round((onTimeDoneCount / dueDoneTasks.length) * 100)
-      : null;
+    dueDoneTasks.length > 0 ? Math.round((onTimeDoneCount / dueDoneTasks.length) * 100) : null;
 
-  const ratioTotal =
-    doneTasks.length + migratedTasks.length + droppedTasks.length;
-  const pct = (count: number) =>
-    ratioTotal > 0 ? Math.round((count / ratioTotal) * 100) : 0;
+  const ratioTotal = doneTasks.length + migratedTasks.length + droppedTasks.length;
+  const pct = (count: number) => (ratioTotal > 0 ? Math.round((count / ratioTotal) * 100) : 0);
 
   const activeTotal = doneTasks.length + openTasks.length;
-  const doneRatePct =
-    activeTotal > 0 ? Math.round((doneTasks.length / activeTotal) * 100) : 0;
+  const doneRatePct = activeTotal > 0 ? Math.round((doneTasks.length / activeTotal) * 100) : 0;
   const closedTotal = doneTasks.length + droppedTasks.length;
-  const dropRatePct =
-    closedTotal > 0 ? Math.round((droppedTasks.length / closedTotal) * 100) : 0;
+  const dropRatePct = closedTotal > 0 ? Math.round((droppedTasks.length / closedTotal) * 100) : 0;
 
-  const todayOpenCount = openTasks.filter((t) => t.folder === 'Today').length;
+  const todayOpenCount = openTasks.filter((t) => t.folder === "Today").length;
   const todayDoneCount = doneTasks.filter((t) => completedDay(t) === todayIso).length;
   const todayTotalCount = todayOpenCount + todayDoneCount;
   const todayProgressPct =
@@ -154,15 +145,15 @@ export function computeTaskHealth(
 
   const folderMap = new Map<string, number>();
   for (const t of openTasks) {
-    const normalized = t.folder === 'Projects' ? 'Collections' : t.folder;
-    const key = FOLDER_ORDER.includes(normalized) ? normalized : 'Other';
+    const normalized = t.folder === "Projects" ? "Collections" : t.folder;
+    const key = FOLDER_ORDER.includes(normalized) ? normalized : "Other";
     folderMap.set(key, (folderMap.get(key) ?? 0) + 1);
   }
-  const folderCounts: FolderCount[] = [...FOLDER_ORDER, 'Other']
+  const folderCounts: FolderCount[] = [...FOLDER_ORDER, "Other"]
     .map((folder) => ({
       folder,
       count: folderMap.get(folder) ?? 0,
-      color: FOLDER_COLORS[folder] ?? 'var(--so-text-secondary)',
+      color: FOLDER_COLORS[folder] ?? "var(--so-text-secondary)",
     }))
     .filter((f) => f.count > 0);
 
@@ -170,23 +161,20 @@ export function computeTaskHealth(
     const d = new Date(now);
     d.setDate(now.getDate() - (6 - idx));
     const date = toIsoDate(d);
-    const label = d.toLocaleDateString(undefined, { weekday: 'short' });
+    const label = d.toLocaleDateString(undefined, { weekday: "short" });
     const created = tasks.filter((t) => t.createdAt?.slice(0, 10) === date).length;
     const completed = doneTasks.filter((t) => completedDay(t) === date).length;
     return { date, label, created, completed };
   });
 
-  const netFlow7d = weeklyFlow.reduce(
-    (sum, day) => sum + (day.completed - day.created),
-    0,
-  );
+  const netFlow7d = weeklyFlow.reduce((sum, day) => sum + (day.completed - day.created), 0);
 
   const urgentCycles = doneTasks
-    .filter((t) => t.priority === 'P0' || t.priority === 'P1')
+    .filter((t) => t.priority === "P0" || t.priority === "P1")
     .map(cycleDays)
     .filter((v): v is number => v !== null);
   const normalCycles = doneTasks
-    .filter((t) => t.priority !== 'P0' && t.priority !== 'P1')
+    .filter((t) => t.priority !== "P0" && t.priority !== "P1")
     .map(cycleDays)
     .filter((v): v is number => v !== null);
 

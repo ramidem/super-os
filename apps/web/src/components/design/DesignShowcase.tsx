@@ -1,259 +1,70 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import {
-  ActivityRings,
-  BarRow,
-  Button,
-  Card,
-  Pill,
-  SegmentedNav,
-} from '@super-os/ui';
-import { AppShellHeader } from '../layout/AppShellHeader';
-import { ChartsShowcase } from './ChartsShowcase';
-import {
-  ACCENT_TOKENS,
-  INITIAL_TASKS,
-  SURFACE_TOKENS,
-  TABS,
-  type DemoTask,
-  type TabId,
-} from './designTokens';
-import { ExtendedComponentsShowcase } from './ExtendedComponentsShowcase';
-import { FeedbackShowcase } from './FeedbackShowcase';
-import { IconsShowcase } from './IconsShowcase';
-import { TasksShowcaseSection } from './TasksShowcaseSection';
+import { useState } from "react";
+import { SegmentedNav } from "@super-os/ui";
+import { AppShellHeader } from "../layout/AppShellHeader";
+import { ChartsShowcase } from "./ChartsShowcase";
+import { DesignHeroSection, type RingPreset } from "./DesignHeroSection";
+import { INITIAL_TASKS, TABS, type DemoTask, type TabId } from "./designTokens";
+import { DesignButtonsSection, DesignColorsSection } from "./DesignTokensSection";
+import { ExtendedComponentsShowcase } from "./ExtendedComponentsShowcase";
+import { FeedbackShowcase } from "./FeedbackShowcase";
+import { IconsShowcase } from "./IconsShowcase";
+import { TasksShowcaseSection } from "./TasksShowcaseSection";
 
 export function DesignShowcase() {
-  const [tab, setTab] = useState<TabId>('overview');
-  const [ringPreset, setRingPreset] = useState<'balanced' | 'closing' | 'stretch'>('balanced');
+  const [tab, setTab] = useState<TabId>("overview");
+  const [ringPreset, setRingPreset] = useState<RingPreset>("balanced");
   const [tasks, setTasks] = useState<DemoTask[]>(INITIAL_TASKS);
 
-  const presets = {
-    balanced: [
-      { id: 'move', label: 'Budget', progress: 0.72, color: 'var(--so-move)', trackColor: 'var(--so-move-wash)' },
-      { id: 'exercise', label: 'Saved', progress: 0.84, color: 'var(--so-exercise)', trackColor: 'var(--so-exercise-wash)' },
-      { id: 'stand', label: 'Focus', progress: 0.62, color: 'var(--so-stand)', trackColor: 'var(--so-stand-wash)' },
-    ],
-    closing: [
-      { id: 'move', label: 'Budget', progress: 0.96, color: 'var(--so-move)', trackColor: 'var(--so-move-wash)' },
-      { id: 'exercise', label: 'Saved', progress: 1.0, color: 'var(--so-exercise)', trackColor: 'var(--so-exercise-wash)' },
-      { id: 'stand', label: 'Focus', progress: 0.91, color: 'var(--so-stand)', trackColor: 'var(--so-stand-wash)' },
-    ],
-    stretch: [
-      { id: 'move', label: 'Budget', progress: 0.42, color: 'var(--so-move)', trackColor: 'var(--so-move-wash)' },
-      { id: 'exercise', label: 'Saved', progress: 0.55, color: 'var(--so-exercise)', trackColor: 'var(--so-exercise-wash)' },
-      { id: 'stand', label: 'Focus', progress: 0.35, color: 'var(--so-stand)', trackColor: 'var(--so-stand-wash)' },
-    ],
-  };
-
-  const activeRings = presets[ringPreset];
-
   const toggleTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
-    );
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
   };
 
   const addTask = (title: string) => {
     setTasks((prev) => [
-      { id: `t-${Date.now()}`, title, folder: 'Inbox', priority: 'P2', done: false },
+      { id: `t-${Date.now()}`, title, folder: "Inbox", priority: "P2", done: false },
       ...prev,
     ]);
   };
 
-  const showFinance = tab === 'overview' || tab === 'finance';
-  const showColors = tab === 'overview' || tab === 'colors';
-  const showComponents = tab === 'overview' || tab === 'components';
-  const showFeedback = tab === 'overview' || tab === 'feedback';
-  const showTasks = tab === 'overview' || tab === 'tasks';
+  const showFinance = tab === "overview" || tab === "finance";
+  const showColors = tab === "overview" || tab === "colors";
+  const showComponents = tab === "overview" || tab === "components";
+  const showFeedback = tab === "overview" || tab === "feedback";
+  const showTasks = tab === "overview" || tab === "tasks";
 
   return (
     <main className="so-main">
-      <AppShellHeader
-        currentId="design"
-        statusPill="14 icons · 4 charts"
-      />
+      <AppShellHeader currentId="design" statusPill="14 icons · 4 charts" />
 
-      <div className="row-wrap" style={{ marginBottom: '1.25rem' }}>
+      <div className="row-wrap" style={{ marginBottom: "1.25rem" }}>
         <SegmentedNav options={TABS} value={tab} onChange={setTab} ariaLabel="Design sections" />
       </div>
 
       <div className="design-grid so-enter" key={tab}>
         {showFinance && (
-          <section>
-            <h2 className="so-heading-section">Hero &amp; Activity Rings (Super Finance DNA)</h2>
-            <Card>
-              <div className="so-hero-grid">
-                <ActivityRings rings={activeRings} ariaLabel="Super OS summary activity rings" />
-                <div className="stack-sm" style={{ width: '100%' }}>
-                  <div className="so-stat-grid">
-                    <div>
-                      <div className="so-stat-label">Move / Budget</div>
-                      <div className="so-stat-val so-c-move">
-                        {Math.round(activeRings[0].progress * 100)}%
-                      </div>
-                    </div>
-                    <div>
-                      <div className="so-stat-label">Exercise / Savings</div>
-                      <div className="so-stat-val so-c-exercise">
-                        {Math.round(activeRings[1].progress * 100)}%
-                      </div>
-                    </div>
-                    <div>
-                      <div className="so-stat-label">Stand / Focus</div>
-                      <div className="so-stat-val so-c-stand">
-                        {Math.round(activeRings[2].progress * 100)}%
-                      </div>
-                    </div>
-                    <div>
-                      <div className="so-stat-label">Open Tasks</div>
-                      <div className="so-stat-val so-c-tint">
-                        {tasks.filter((t) => !t.done).length}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="row-wrap" style={{ marginTop: '0.25rem' }}>
-                    <Button
-                      variant={ringPreset === 'stretch' ? 'move' : 'soft'}
-                      onClick={() => setRingPreset('stretch')}
-                    >
-                      Early Day
-                    </Button>
-                    <Button
-                      variant={ringPreset === 'balanced' ? 'stand' : 'soft'}
-                      onClick={() => setRingPreset('balanced')}
-                    >
-                      Balanced
-                    </Button>
-                    <Button
-                      variant={ringPreset === 'closing' ? 'exercise' : 'soft'}
-                      onClick={() => setRingPreset('closing')}
-                    >
-                      Closing Rings
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            <Card style={{ marginTop: '1rem' }}>
-              <div className="stack-sm">
-                <BarRow label="Housing" valueLabel="38%" percent={38} color="var(--so-move)" />
-                <BarRow label="Savings" valueLabel="26%" percent={26} color="var(--so-exercise)" />
-                <BarRow label="Focus Apps" valueLabel="64%" percent={64} color="var(--so-stand)" />
-                <BarRow label="Avalanche" valueLabel="52%" percent={52} color="var(--so-purple)" />
-              </div>
-            </Card>
-          </section>
+          <DesignHeroSection
+            ringPreset={ringPreset}
+            onSelectPreset={setRingPreset}
+            openTaskCount={tasks.filter((t) => !t.done).length}
+          />
         )}
 
-        {showColors && (
-          <section>
-            <h2 className="so-heading-section">Color Tokens</h2>
-            <div className="design-grid-3" style={{ marginBottom: '0.75rem' }}>
-              {SURFACE_TOKENS.map((item) => (
-                <div className="swatch" key={item.token}>
-                  <span
-                    className="swatch-chip"
-                    style={{ background: `var(${item.token})` }}
-                  />
-                  <div className="swatch-meta">
-                    <span className="swatch-name">{item.name}</span>
-                    <span className="swatch-token so-mono">{item.token}</span>
-                    <span className="swatch-token so-mono">
-                      {item.light} / {item.dark}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="design-grid-3">
-              {ACCENT_TOKENS.map((item) => (
-                <div className="swatch" key={item.token}>
-                  <span
-                    className="swatch-chip"
-                    style={{ background: `var(${item.token})` }}
-                  />
-                  <div className="swatch-meta">
-                    <span className="swatch-name">{item.name}</span>
-                    <span className="swatch-token so-mono">{item.token}</span>
-                    <span className="swatch-token">{item.note}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        {showColors && <DesignColorsSection />}
 
         {showComponents && (
           <>
-          <section>
-            <h2 className="so-heading-section">Buttons, Pills &amp; Typography</h2>
-            <div className="design-grid-2">
-              <Card className="stack-sm">
-                <div className="so-stat-label">Flat Pill Buttons</div>
-                <div className="row-wrap">
-                  <Button variant="accent">Accent</Button>
-                  <Button variant="tint">Tint</Button>
-                  <Button variant="exercise">Positive</Button>
-                  <Button variant="move">Critical</Button>
-                  <Button variant="stand">Focus</Button>
-                  <Button variant="danger">Danger</Button>
-                  <Button variant="soft">Soft</Button>
-                </div>
-
-                <div className="so-stat-label" style={{ marginTop: '0.5rem' }}>
-                  Status Pills
-                </div>
-                <div className="row-wrap">
-                  <Pill tone="move">Critical</Pill>
-                  <Pill tone="warn">Due Soon</Pill>
-                  <Pill tone="purple">Avalanche</Pill>
-                  <Pill tone="stand">Normal</Pill>
-                  <Pill tone="exercise">Paid</Pill>
-                  <Pill tone="accent">P1 Focus</Pill>
-                  <Pill tone="danger">Blocked</Pill>
-                  <Pill tone="muted">Muted</Pill>
-                </div>
-              </Card>
-
-              <Card className="stack-sm">
-                <div className="so-stat-label">Typography &amp; Tabular Numerals</div>
-                <div style={{ fontSize: '1.75rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                  SF Pro Display −0.02em
-                </div>
-                <div className="so-secondary">
-                  Grouped borderless cards with inset hairlines, 18px finance cards, and 14px compact notes cards.
-                </div>
-                <div className="so-stat-grid" style={{ marginTop: '0.25rem' }}>
-                  <div>
-                    <div className="so-stat-label">Tabular Amount</div>
-                    <div className="so-stat-val">1,248,500.00</div>
-                  </div>
-                  <div>
-                    <div className="so-stat-label">Rounded Input</div>
-                    <input
-                      className="so-input"
-                      placeholder="12px radius field"
-                      aria-label="Example rounded input"
-                    />
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </section>
-          <ExtendedComponentsShowcase />
-          <IconsShowcase />
-          <ChartsShowcase />
+            <DesignButtonsSection />
+            <ExtendedComponentsShowcase />
+            <IconsShowcase />
+            <ChartsShowcase />
           </>
         )}
 
         {showFeedback && <FeedbackShowcase />}
 
-        {showTasks && (
-          <TasksShowcaseSection tasks={tasks} onToggle={toggleTask} onAdd={addTask} />
-        )}
+        {showTasks && <TasksShowcaseSection tasks={tasks} onToggle={toggleTask} onAdd={addTask} />}
       </div>
     </main>
   );

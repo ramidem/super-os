@@ -1,29 +1,23 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import {
-  ALL_MCP_KEY_SCOPES,
-  type McpKeyScope,
-} from '@super-os/contracts';
-import { Alert, Button, Card, InputField } from '@super-os/ui';
-import { useMcpKeys } from './useMcpKeys';
-import { McpKeyList } from './McpKeyList';
+import { useState } from "react";
+import { ALL_MCP_KEY_SCOPES, type McpKeyScope } from "@super-os/contracts";
+import { Alert, Button, Card, InputField } from "@super-os/ui";
+import { useMcpKeys } from "./useMcpKeys";
+import { McpKeyList } from "./McpKeyList";
 
 const SCOPE_DESCRIPTIONS: Record<McpKeyScope, string> = {
-  'health:read': 'Read API status and active database driver (health_check).',
-  'ports:read': 'List monitored services and ping status (ports_list).',
-  'ports:write':
-    'Add, update, ping, or delete monitored services (ports_add, ports_update, ports_delete, ports_ping).',
-  'tasks:read': 'List and read tasks (tasks_list, tasks_get).',
-  'tasks:write':
-    'Create, update, act on, or delete tasks (tasks_create, tasks_update, tasks_act, tasks_delete).',
+  "health:read": "Read API status and active database driver (health_check).",
+  "entries:read":
+    "List and read entries, collections, and reviews (entries_list, entries_get, entries_next, collections_list, reviews_list).",
+  "entries:write":
+    "Create, update, act on entries, and save reviews (entries_create, entries_update, entries_act, reviews_put).",
 };
 
 export function McpKeysSection({ apiBase }: { apiBase: string }) {
-  const { keys, loading, error, creating, revokingId, createKey, revokeKey } =
-    useMcpKeys(apiBase);
+  const { keys, loading, error, creating, revokingId, createKey, revokeKey } = useMcpKeys(apiBase);
 
-  const [label, setLabel] = useState('');
+  const [label, setLabel] = useState("");
   const [scopes, setScopes] = useState<McpKeyScope[]>([...ALL_MCP_KEY_SCOPES]);
 
   const [createdToken, setCreatedToken] = useState<string | null>(null);
@@ -44,7 +38,7 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
     try {
       const res = await createKey({ label: trimmed, scopes });
       setCreatedToken(res.token);
-      setLabel('');
+      setLabel("");
     } catch {
       // handled by useMcpKeys
     }
@@ -70,10 +64,7 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
 
   return (
     <Card>
-      <section
-        className="settings-section"
-        aria-labelledby="settings-mcp-keys-heading"
-      >
+      <section className="settings-section" aria-labelledby="settings-mcp-keys-heading">
         <h2 id="settings-mcp-keys-heading" className="settings-heading">
           API Keys (MCP Agents)
         </h2>
@@ -86,12 +77,9 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
               <code className="settings-token-code">{createdToken}</code>
               <div className="settings-token-actions">
                 <Button variant="accent" onClick={handleCopy}>
-                  {copied ? 'Copied' : 'Copy'}
+                  {copied ? "Copied" : "Copy"}
                 </Button>
-                <Button
-                  variant="soft"
-                  onClick={() => setCreatedToken(null)}
-                >
+                <Button variant="soft" onClick={() => setCreatedToken(null)}>
                   Dismiss
                 </Button>
               </div>
@@ -116,7 +104,7 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
                 variant="accent"
                 disabled={creating || !label.trim() || scopes.length === 0}
               >
-                {creating ? 'Generating...' : 'Generate Key'}
+                {creating ? "Generating..." : "Generate Key"}
               </Button>
             </div>
           </div>
@@ -144,9 +132,7 @@ export function McpKeysSection({ apiBase }: { apiBase: string }) {
                           <code>{scope}</code>
                         </label>
                       </td>
-                      <td className="settings-scope-desc">
-                        {SCOPE_DESCRIPTIONS[scope]}
-                      </td>
+                      <td className="settings-scope-desc">{SCOPE_DESCRIPTIONS[scope]}</td>
                     </tr>
                   );
                 })}

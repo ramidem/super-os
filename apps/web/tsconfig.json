@@ -12,23 +12,12 @@
       }
     ],
     "paths": {
-      "@super-os/contracts": [
-        "../../packages/contracts/src/index.ts"
-      ],
-      "@super-os/ui": [
-        "../../packages/ui/src/index.ts"
-      ]
+      "@super-os/contracts": ["../../packages/contracts/src/index.ts"],
+      "@super-os/ui": ["../../packages/ui/src/index.ts"]
     },
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules"]
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { UpdateTaskInput } from "@super-os/contracts";
+import type { UpdateEntryInput } from "@super-os/contracts";
 import { Badge, Card, CheckIcon } from "@super-os/ui";
 import type { GtdTask } from "./staticTasks";
 import { TaskDetailsBody, hasTaskDetails } from "./TaskDetailsDisclosure";
@@ -11,6 +11,7 @@ import { TaskRowMeta } from "./TaskRowMeta";
 
 interface GtdTaskRowProps {
   task: GtdTask;
+  apiBase?: string;
   flat?: boolean;
   readOnly?: boolean;
   subtasks?: GtdTask[];
@@ -19,12 +20,13 @@ interface GtdTaskRowProps {
   onSchedule?: (id: string) => void;
   onDrop?: (id: string) => void;
   onReopen?: (id: string) => void;
-  onUpdate?: (id: string, input: UpdateTaskInput) => void;
+  onUpdate?: (id: string, input: UpdateEntryInput) => void;
   onEdit?: (task: GtdTask) => void;
 }
 
 export function GtdTaskRow({
   task,
+  apiBase,
   flat = false,
   readOnly = false,
   subtasks = [],
@@ -41,9 +43,10 @@ export function GtdTaskRow({
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(task.title);
 
-  const isOpen = task.status === "open";
+  const isOpen = task.type !== "task" || task.status === "open";
   const canInlineEdit = !readOnly && isOpen && Boolean(onUpdate);
-  const isOverdue = isOpen && Boolean(task.due && task.due < toLocalIsoDate(new Date()));
+  const due = task.type === "task" ? task.due : null;
+  const isOverdue = isOpen && Boolean(due && due < toLocalIsoDate(new Date()));
   const showDetailsBody = ((!readOnly && Boolean(onEdit)) || hasTaskDetails(task)) && showDetails;
 
   const commitTitle = () => {
@@ -130,7 +133,9 @@ export function GtdTaskRow({
               onToggleDetails={() => setShowDetails((prev) => !prev)}
               onToggleSubtasks={() => setShowSubtasks((prev) => !prev)}
             />
-            {showDetailsBody && <TaskDetailsBody task={task} />}
+            {showDetailsBody && (
+              <TaskDetailsBody task={task} apiBase={apiBase} readOnly={readOnly} />
+            )}
           </div>
         </div>
 
@@ -152,6 +157,7 @@ export function GtdTaskRow({
             <GtdTaskRow
               key={sub.id}
               task={sub}
+              apiBase={apiBase}
               flat
               readOnly={readOnly}
               onDone={onDone}

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useState } from 'react';
-import type { PutWeeklyReviewInput } from '@super-os/contracts';
+import Link from "next/link";
+import { useState } from "react";
+import type { PutWeeklyReviewInput } from "@super-os/contracts";
 import {
   Badge,
   Button,
@@ -14,18 +14,20 @@ import {
   useQuery,
   useQueryClient,
   useToast,
-} from '@super-os/ui';
-import { fetchReviews, saveReview } from '../../lib/api/tasks';
-import { useSettings } from '../settings/SettingsProvider';
-import { getCurrentIsoWeek } from './gtdFilters';
-import { ReflectionForm, type ReflectionValues } from './ReflectionForm';
-import { buildReviewSteps, type ReviewStepId } from './reviewSteps';
-import { ReviewTriageSheet } from './ReviewTriageSheet';
-import type { GtdTask } from './staticTasks';
+} from "@super-os/ui";
+import { fetchReviews, saveReview } from "../../lib/api/tasks";
+import { useSettings } from "../settings/SettingsProvider";
+import { getCurrentIsoWeek } from "./gtdFilters";
+import { ReflectionForm, type ReflectionValues } from "./ReflectionForm";
+import { buildReviewSteps, type ReviewStepId } from "./reviewSteps";
+import { ReviewTriageSheet } from "./ReviewTriageSheet";
+import type { GtdTask } from "./staticTasks";
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
-).replace(/\/$/, '');
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_API_LOCAL_URL ??
+  ""
+).replace(/\/$/, "");
 
 export function WeeklyReviewPanel({
   week,
@@ -46,24 +48,22 @@ export function WeeklyReviewPanel({
 }) {
   const { toast } = useToast();
   const { apiBaseUrl } = useSettings();
-  const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
+  const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
   const queryClient = useQueryClient();
   const currentWeek = week ?? getCurrentIsoWeek();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [activeStep, setActiveStep] = useState<ReviewStepId | null>(null);
 
   const reviewsQuery = useQuery({
-    queryKey: ['reviews', apiBase],
+    queryKey: ["reviews", apiBase],
     queryFn: ({ signal }) => fetchReviews(apiBase, signal),
   });
-  const currentDraft =
-    (reviewsQuery.data ?? []).find((r) => r.week === currentWeek) ?? null;
+  const currentDraft = (reviewsQuery.data ?? []).find((r) => r.week === currentWeek) ?? null;
 
   const saveMutation = useMutation({
-    mutationFn: (input: PutWeeklyReviewInput) =>
-      saveReview(apiBase, currentWeek, input),
+    mutationFn: (input: PutWeeklyReviewInput) => saveReview(apiBase, currentWeek, input),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['reviews', apiBase] });
+      void queryClient.invalidateQueries({ queryKey: ["reviews", apiBase] });
     },
   });
 
@@ -75,12 +75,12 @@ export function WeeklyReviewPanel({
   const handleSaveReflection = async (values: ReflectionValues) => {
     try {
       await saveMutation.mutateAsync(values);
-      toast({ tone: 'success', title: `Weekly review saved (${currentWeek})` });
+      toast({ tone: "success", title: `Weekly review saved (${currentWeek})` });
     } catch (err) {
       toast({
-        tone: 'danger',
-        title: 'Could not save review',
-        description: err instanceof Error ? err.message : 'Request failed',
+        tone: "danger",
+        title: "Could not save review",
+        description: err instanceof Error ? err.message : "Request failed",
       });
     }
   };
@@ -94,10 +94,16 @@ export function WeeklyReviewPanel({
             <Badge tone="accent">{currentWeek}</Badge>
           </div>
           <div className="tasks-meta-icon">
-            <Link href="/past-reviews" className="tasks-gtd-link so-secondary" style={{ fontSize: '0.82rem' }}>
+            <Link
+              href="/past-reviews"
+              className="tasks-gtd-link so-secondary"
+              style={{ fontSize: "0.82rem" }}
+            >
               Past reviews
             </Link>
-            <Badge tone="muted">{doneCount}/{steps.length}</Badge>
+            <Badge tone="muted">
+              {doneCount}/{steps.length}
+            </Badge>
           </div>
         </div>
         <ProgressBar percent={percent} color="var(--so-accent)" />
@@ -106,10 +112,8 @@ export function WeeklyReviewPanel({
             <div key={step.id} className="tasks-review-row">
               <button
                 type="button"
-                className={`tasks-check-btn ${step.done ? 'tasks-check-done' : ''}`}
-                onClick={() =>
-                  setChecked((prev) => ({ ...prev, [step.id]: !prev[step.id] }))
-                }
+                className={`tasks-check-btn ${step.done ? "tasks-check-done" : ""}`}
+                onClick={() => setChecked((prev) => ({ ...prev, [step.id]: !prev[step.id] }))}
                 aria-label={`Toggle ${step.label}`}
                 aria-pressed={step.done}
               >
@@ -120,10 +124,8 @@ export function WeeklyReviewPanel({
                 className="tasks-review-trigger"
                 onClick={() => setActiveStep(step.id)}
               >
-                <span className={step.done ? 'tasks-done-title' : undefined}>
-                  {step.label}
-                </span>
-                <span className="so-secondary" style={{ fontSize: '0.8rem' }}>
+                <span className={step.done ? "tasks-done-title" : undefined}>{step.label}</span>
+                <span className="so-secondary" style={{ fontSize: "0.8rem" }}>
                   {step.detail}
                 </span>
               </button>
@@ -142,17 +144,17 @@ export function WeeklyReviewPanel({
 
         <ReflectionForm
           idPrefix="current-review"
-          initialWell={currentDraft?.wentWell ?? ''}
-          initialWrong={currentDraft?.wentWrong ?? ''}
-          initialImprove={currentDraft?.toImprove ?? ''}
-          submitLabel={currentDraft ? 'Update review' : 'Save review'}
+          initialWell={currentDraft?.wentWell ?? ""}
+          initialWrong={currentDraft?.wentWrong ?? ""}
+          initialImprove={currentDraft?.toImprove ?? ""}
+          submitLabel={currentDraft ? "Update review" : "Save review"}
           onSave={handleSaveReflection}
         />
       </Card>
 
       <ReviewTriageSheet
         open={Boolean(currentStep)}
-        title={currentStep?.label ?? ''}
+        title={currentStep?.label ?? ""}
         tasks={currentStep?.items ?? []}
         onClose={() => setActiveStep(null)}
         onDone={onDone}

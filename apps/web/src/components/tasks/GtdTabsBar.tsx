@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
-import { SegmentedNav } from '@super-os/ui';
-import { buildGtdTabs, getInboxCount, type GtdTab } from './gtdFilters';
-import type { GtdTask } from './staticTasks';
+import { useRouter } from "next/navigation";
+import { useMemo } from "react";
+import { SegmentedNav } from "@super-os/ui";
+import { buildGtdTabs, getInboxCount, type GtdTab } from "./gtdFilters";
+import type { GtdTask } from "./staticTasks";
 
 export function GtdTabsBar({
-  value = '' as GtdTab,
+  value = "" as GtdTab,
   tasks = [],
   onChange,
 }: {
@@ -20,7 +20,7 @@ export function GtdTabsBar({
   const options = useMemo(
     () =>
       buildGtdTabs().map((item) =>
-        item.value === 'inbox' && inboxCount > 0
+        item.value === "inbox" && inboxCount > 0
           ? { ...item, badge: <span className="tasks-tab-count">{inboxCount}</span> }
           : item,
       ),
@@ -32,7 +32,9 @@ export function GtdTabsBar({
       <SegmentedNav
         options={options}
         value={value}
-        onChange={(nextTab) => (onChange ? onChange(nextTab) : router.push(`/tasks?tab=${nextTab}`))}
+        onChange={(nextTab) =>
+          onChange ? onChange(nextTab) : router.push(`/tasks?tab=${nextTab}`)
+        }
         ariaLabel="GTD views"
       />
     </div>

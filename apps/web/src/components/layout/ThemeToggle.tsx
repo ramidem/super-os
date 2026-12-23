@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { MoonIcon, SunIcon } from '@super-os/ui';
-import { useSettings } from '../settings/SettingsProvider';
+import { MoonIcon, SunIcon } from "@super-os/ui";
+import { useSettings } from "../settings/SettingsProvider";
 
 export function ThemeToggle() {
   const { effectiveTheme, toggleTheme } = useSettings();
-  const isDark = effectiveTheme === 'dark';
-  const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+  const isDark = effectiveTheme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <button

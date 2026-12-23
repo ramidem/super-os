@@ -1,41 +1,33 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo } from 'react';
-import { ActivityIcon, EmptyState, Skeleton, useToast } from '@super-os/ui';
-import { toFriendlyApiError } from '../../lib/api/tasks';
-import { AppShellHeader, type HeaderPageId } from '../layout/AppShellHeader';
-import { useSettings } from '../settings/SettingsProvider';
-import { useTasks } from '../tasks/useTasks';
-import { TaskHealthSection } from './TaskHealthSection';
-import { computeTaskHealth } from './taskMetricsUtils';
-import { TaskTriageSection } from './TaskTriageSection';
+import { useEffect, useMemo } from "react";
+import { ActivityIcon, EmptyState, Skeleton, useToast } from "@super-os/ui";
+import { toFriendlyApiError } from "../../lib/api/tasks";
+import { AppShellHeader, type HeaderPageId } from "../layout/AppShellHeader";
+import { useSettings } from "../settings/SettingsProvider";
+import { useTasks } from "../tasks/useTasks";
+import { TaskHealthSection } from "./TaskHealthSection";
+import { computeTaskHealth } from "./taskMetricsUtils";
+import { TaskTriageSection } from "./TaskTriageSection";
 
 const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ?? process.env.NEXT_PUBLIC_API_LOCAL_URL ?? ''
-).replace(/\/$/, '');
+  process.env.NEXT_PUBLIC_API_URL ??
+  process.env.NEXT_PUBLIC_API_LOCAL_URL ??
+  ""
+).replace(/\/$/, "");
 
-export function ReportsView({
-  currentId = 'reports',
-}: {
-  currentId?: HeaderPageId;
-}) {
+export function ReportsView({ currentId = "reports" }: { currentId?: HeaderPageId }) {
   const { toast } = useToast();
   const { apiBaseUrl } = useSettings();
-  const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, '');
-  const {
-    tasks,
-    loading,
-    error,
-    actTask,
-    migrateTask,
-  } = useTasks(apiBase);
+  const apiBase = (apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, "");
+  const { tasks, loading, error, actTask, migrateTask } = useTasks(apiBase);
 
   useEffect(() => {
     if (!error) return;
     toast({
-      tone: 'danger',
-      title: 'Unable to load reports',
-      description: toFriendlyApiError(new Error(error), 'load reports'),
+      tone: "danger",
+      title: "Unable to load reports",
+      description: toFriendlyApiError(new Error(error), "load reports"),
     });
   }, [error, toast]);
 
@@ -59,11 +51,7 @@ export function ReportsView({
       ) : (
         <div className="tasks-stack">
           <TaskHealthSection health={taskHealth} />
-          <TaskTriageSection
-            health={taskHealth}
-            onAct={actTask}
-            onMigrate={migrateTask}
-          />
+          <TaskTriageSection health={taskHealth} onAct={actTask} onMigrate={migrateTask} />
         </div>
       )}
     </main>

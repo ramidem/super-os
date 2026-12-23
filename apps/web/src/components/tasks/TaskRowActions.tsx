@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { Button, ChevronIcon, CloseIcon } from '@super-os/ui';
-import { CalendarIcon, ReopenIcon } from './TaskIcons';
+import { Button, ChevronIcon, CloseIcon } from "@super-os/ui";
+import { CalendarIcon, ReopenIcon } from "./TaskIcons";
 
 export function TaskRowActions({
   taskId,
