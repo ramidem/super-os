@@ -3,11 +3,13 @@ import { Badge, BarRow, Card, ChevronDownIcon } from "@super-os/ui";
 import { GoalMenu } from "./GoalMenu";
 import { GoalRing } from "./GoalRing";
 import { GoalWeekSheet } from "./GoalWeekSheet";
-import { goalPosition, shortDate } from "./goalDates";
+import { goalPosition, localDate, shortDate } from "./goalDates";
+import { goalsCardView } from "./goalsCardView";
 import { barParts, countsLabel, percentOf, statesDetail } from "./goalScoreView";
 import { useGoalCard } from "./useGoalCard";
 
 const WEEKS_SHOWN = 8;
+const OWN_CLICK = "button, a, input, dialog, [popover]";
 
 export function GoalCard({
   apiBase,
@@ -29,12 +31,20 @@ export function GoalCard({
 }) {
   const { total, weeksId, selected, openWeek, closeWeek } = useGoalCard(goal);
   const showWeeks = !onToggle || expanded;
+  const advice = goalsCardView([goal], localDate()).advice?.message;
 
   return (
-    <Card id={`goal-${goal.id}`} className={linked ? "goal-linked" : ""}>
+    <Card
+      id={`goal-${goal.id}`}
+      className={`${onToggle ? "goal-toggles" : ""} ${linked ? "goal-linked" : ""}`}
+      onClick={(event) => {
+        // Pointer shortcut; the chevron button stays the keyboard control.
+        if (!(event.target as Element).closest(OWN_CLICK)) onToggle?.();
+      }}
+    >
       <div className="goal-card">
         <div className="goal-head">
-          <GoalRing score={total} week={goal.weeks.at(-1)} />
+          <GoalRing score={total} week={goal.weeks.at(-1)} advice={advice} />
           <div className="goal-head-title">
             <h2 className="so-heading-section" style={{ margin: 0 }}>
               {goal.title}
@@ -72,7 +82,14 @@ export function GoalCard({
               <BarRow
                 key={week.week}
                 label={`Week ${week.week}`}
-                valueLabel={countsLabel(week)}
+                valueLabel={
+                  <span className="goal-week-value">
+                    <span>{countsLabel(week)}</span>
+                    <span className="so-secondary">
+                      {week.planned ? `${percentOf(week)}%` : null}
+                    </span>
+                  </span>
+                }
                 detail={statesDetail(week)}
                 percent={percentOf(week) ?? 0}
                 segments={barParts(week)}

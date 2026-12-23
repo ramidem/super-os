@@ -4,7 +4,15 @@ import { useId } from "react";
 import { GOAL_TARGET_PERCENT, type GoalCounts, type GoalWeekScore } from "@super-os/contracts";
 import { grade, percentOf, ringGradient, statesDetail } from "./goalScoreView";
 
-export function GoalRing({ score, week }: { score: GoalCounts; week?: GoalWeekScore }) {
+export function GoalRing({
+  score,
+  week,
+  advice,
+}: {
+  score: GoalCounts;
+  week?: GoalWeekScore;
+  advice?: string;
+}) {
   const id = useId();
   const percent = percentOf(score);
   const text = percent === null ? "—" : `${percent}%`;
@@ -31,10 +39,7 @@ export function GoalRing({ score, week }: { score: GoalCounts; week?: GoalWeekSc
             {week.done} of {week.planned} this week · target {GOAL_TARGET_PERCENT}%
           </span>
         ) : null}
-        <span className="so-secondary">
-          {GOAL_TARGET_PERCENT}% or more means you finish most of what you plan. It does not have to
-          be all of it.
-        </span>
+        {advice ? <span className="so-secondary">{advice}</span> : null}
       </div>
     </>
   );

@@ -51,7 +51,9 @@ const RULES: Rule[] = [
   (s) =>
     when(
       !s.active.length && !s.upcoming.length,
-      "Your goals have ended. See how they went, then set the next one.",
+      s.total === 1
+        ? "Your goal has ended. See how it went, then set the next one."
+        : "Your goals have ended. See how they went, then set the next one.",
     ),
   (s) => {
     if (s.active.length) return null;

@@ -358,6 +358,14 @@
   text-transform: uppercase;
 }
 
+.goal-week-value {
+  display: inline-grid;
+  grid-template-columns: 5ch 5ch;
+  gap: 0.5rem;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+}
+
 .goal-weeks .so-bar-list,
 .goal-scores.so-bar-list {
   row-gap: 0;
@@ -382,6 +390,10 @@
   15% {
     outline-color: var(--so-accent);
   }
+}
+
+.goal-toggles {
+  cursor: pointer;
 }
 
 .goal-card {
