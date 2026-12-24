@@ -109,6 +109,10 @@ const goal = {
   tags: z.array(z.string()).min(1),
   startDate: z.string(),
   endDate: z.string(),
+  result: z
+    .object({ current: z.number(), target: z.number(), unit: z.string() })
+    .nullable()
+    .optional(),
 } satisfies Record<keyof CreateGoalInput, z.ZodType>;
 
 export interface McpToolDeps {

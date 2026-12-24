@@ -1,5 +1,5 @@
 import type { GoalReport } from "@super-os/contracts";
-import { Badge, BarRow, Card, ChevronDownIcon } from "@super-os/ui";
+import { Badge, BarRow, Card, ChevronDownIcon, EmptyState } from "@super-os/ui";
 import { GoalMenu } from "./GoalMenu";
 import { GoalRing } from "./GoalRing";
 import { GoalWeekSheet } from "./GoalWeekSheet";
@@ -31,6 +31,7 @@ export function GoalCard({
 }) {
   const { total, weeksId, selected, openWeek, closeWeek } = useGoalCard(goal);
   const showWeeks = !onToggle || expanded;
+  const empty = goal.totalWeeks - goal.weeksPlanned;
   const advice = goalsCardView([goal], localDate()).advice?.message;
 
   return (
@@ -57,7 +58,11 @@ export function GoalCard({
               ))}
             </div>
             <span className="so-secondary goal-meta">
+              {goal.result
+                ? `${goal.result.current}/${goal.result.target} ${goal.result.unit} · `
+                : null}
               {goalPosition(goal.startDate, goal.endDate)} · ends {shortDate(goal.endDate)}
+              {empty > 0 ? ` · ${empty} ${empty === 1 ? "week" : "weeks"} empty` : null}
             </span>
           </div>
           {onEdit && onDelete ? (
@@ -77,26 +82,33 @@ export function GoalCard({
           ) : null}
         </div>
         <div id={weeksId} className="goal-weeks" hidden={!showWeeks}>
-          <div className="so-bar-list">
-            {goal.weeks.slice(-WEEKS_SHOWN).map((week) => (
-              <BarRow
-                key={week.week}
-                label={`Week ${week.week}`}
-                valueLabel={
-                  <span className="goal-week-value">
-                    <span>{countsLabel(week)}</span>
-                    <span className="so-secondary">
-                      {week.planned ? `${percentOf(week)}%` : null}
+          {goal.weeks.length ? (
+            <div className="so-bar-list">
+              {goal.weeks.slice(-WEEKS_SHOWN).map((week) => (
+                <BarRow
+                  key={week.week}
+                  label={`Week ${week.week}`}
+                  valueLabel={
+                    <span className="goal-week-value">
+                      <span>{countsLabel(week)}</span>
+                      <span className="so-secondary">
+                        {week.planned ? `${percentOf(week)}%` : null}
+                      </span>
                     </span>
-                  </span>
-                }
-                detail={statesDetail(week)}
-                percent={percentOf(week) ?? 0}
-                segments={barParts(week)}
-                onSelect={() => openWeek(week.week)}
-              />
-            ))}
-          </div>
+                  }
+                  detail={statesDetail(week)}
+                  percent={percentOf(week) ?? 0}
+                  segments={barParts(week)}
+                  onSelect={() => openWeek(week.week)}
+                />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              title="Not started yet"
+              description={`Starts ${shortDate(goal.startDate)}. Weeks show here once it begins.`}
+            />
+          )}
         </div>
       </div>
       {selected ? (

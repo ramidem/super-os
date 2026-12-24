@@ -7,6 +7,12 @@ import { localDate } from "./goalDates";
 import { tooManyGoals } from "./goalsAdvice";
 import { useGoalForm } from "./useGoalForm";
 
+const RESULT_FIELDS = [
+  { field: "target", label: "Target", type: "number", min: 1, step: "any", placeholder: "5" },
+  { field: "current", label: "So far", type: "number", min: 0, step: "any", placeholder: "0" },
+  { field: "unit", label: "Unit", type: "text", placeholder: "clients" },
+] as const;
+
 export function GoalSheet({
   goal,
   runningCount,
@@ -78,6 +84,26 @@ export function GoalSheet({
             </div>
             <span className="tasks-inspector-heading">
               Tasks with any of these #tags count. Separate with spaces.
+            </span>
+          </div>
+
+          <div className="tasks-inspector-section">
+            <div className="tasks-inspector-card">
+              {RESULT_FIELDS.map(({ field, label, ...input }) => (
+                <label key={field} className="tasks-inspector-row">
+                  <span className="tasks-inspector-label">{label}</span>
+                  <input
+                    {...input}
+                    className="tasks-inspector-input tasks-inspector-input-right"
+                    value={form.values[field]}
+                    onChange={(e) => form.set(field)(e.target.value)}
+                    autoComplete="off"
+                  />
+                </label>
+              ))}
+            </div>
+            <span className="tasks-inspector-heading">
+              Optional. The real result, shown beside the score.
             </span>
           </div>
         </div>

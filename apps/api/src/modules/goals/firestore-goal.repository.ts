@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { CreateGoalInput, GoalEntity } from "@super-os/contracts";
+import type { CreateGoalInput, GoalEntity, GoalResult } from "@super-os/contracts";
 import { FirebaseService } from "../../database/firebase/firebase.service";
 import { FirestoreBaseRepository } from "../../database/firebase/firestore-base.repository";
 import type { GoalRepository } from "./goal.repository";
@@ -28,6 +28,7 @@ export class FirestoreGoalRepository
       tags: ((data.tags ?? [data.tag ?? ""]) as unknown[]).map(String),
       startDate: String(data.startDate ?? ""),
       endDate: String(data.endDate ?? ""),
+      result: (data.result as GoalResult | undefined) ?? null,
       createdAt: String(data.createdAt ?? new Date().toISOString()),
       updatedAt: String(data.updatedAt ?? new Date().toISOString()),
     };

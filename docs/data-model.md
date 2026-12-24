@@ -120,6 +120,7 @@ erDiagram
     string_array tags "without #"
     string startDate
     string endDate
+    json result "current, target, unit; nullable"
     string createdAt
     string updatedAt
   }

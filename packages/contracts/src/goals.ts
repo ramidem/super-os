@@ -1,5 +1,12 @@
 import type { BaseEntity } from "./common";
 
+/** The real-world number a goal is after, typed by hand. */
+export interface GoalResult {
+  current: number;
+  target: number;
+  unit: string;
+}
+
 export interface GoalEntity extends BaseEntity {
   userId: string;
   title: string;
@@ -7,6 +14,7 @@ export interface GoalEntity extends BaseEntity {
   tags: string[];
   startDate: string;
   endDate: string;
+  result?: GoalResult | null;
 }
 
 export interface CreateGoalInput {
@@ -14,6 +22,8 @@ export interface CreateGoalInput {
   tags: string[];
   startDate: string;
   endDate: string;
+  /** Left as saved when absent; `null` removes it. */
+  result?: GoalResult | null;
 }
 
 export type GoalTaskState = "done" | "migrated" | "dropped" | "open";

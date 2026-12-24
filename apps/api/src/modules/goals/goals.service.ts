@@ -7,6 +7,16 @@ import type { GoalRepository } from "./goal.repository";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+function parseResult(result: CreateGoalInput["result"]) {
+  if (!result) return result;
+  const current = Number(result.current);
+  const target = Number(result.target);
+  if (!Number.isFinite(current) || !Number.isFinite(target) || current < 0 || target <= 0) {
+    throw new BadRequestException("A result needs a target above 0");
+  }
+  return { current, target, unit: String(result.unit ?? "").trim() };
+}
+
 function parseGoal(input: CreateGoalInput): CreateGoalInput {
   const title = input.title?.trim();
   const list = Array.isArray(input.tags) ? input.tags : [];
@@ -18,7 +28,8 @@ function parseGoal(input: CreateGoalInput): CreateGoalInput {
   if (!DAY.test(startDate) || !DAY.test(endDate) || endDate < startDate) {
     throw new BadRequestException("The end date must be on or after the start date");
   }
-  return { title, tags, startDate, endDate };
+  const result = parseResult(input.result);
+  return { title, tags, startDate, endDate, ...(result !== undefined && { result }) };
 }
 
 @Injectable()
