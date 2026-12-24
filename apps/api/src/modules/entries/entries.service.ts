@@ -16,7 +16,6 @@ import type {
   MigrateEntryInput,
   ReminderWebhookPayload,
   TaskEntry,
-  TaskRecurrenceRule,
   UpdateEntryInput,
   PastDue,
 } from "@super-os/contracts";
