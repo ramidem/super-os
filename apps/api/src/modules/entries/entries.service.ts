@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { addRecurrence } from "./recurrence";
 import type {
   CreateEntryInput,
   EntryAction,
@@ -17,6 +18,7 @@ import type {
   TaskEntry,
   TaskRecurrenceRule,
   UpdateEntryInput,
+  PastDue,
 } from "@super-os/contracts";
 import { TASK_TITLE_MAX } from "@super-os/contracts";
 import { ENTRY_REPOSITORY } from "../../database/tokens";
@@ -42,14 +44,12 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function addRecurrence(isoDate: string, rule: TaskRecurrenceRule): string {
-  const base = new Date(`${isoDate.slice(0, 10)}T00:00:00Z`);
-  const step = Math.max(1, rule.interval ?? 1);
-  if (rule.frequency === "daily") base.setUTCDate(base.getUTCDate() + step);
-  else if (rule.frequency === "weekly") base.setUTCDate(base.getUTCDate() + step * 7);
-  else if (rule.frequency === "monthly") base.setUTCMonth(base.getUTCMonth() + step);
-  else if (rule.frequency === "yearly") base.setUTCFullYear(base.getUTCFullYear() + step);
-  return base.toISOString().slice(0, 10);
+function pastDuesAfterMove(task: TaskEntry, due: string): PastDue[] {
+  const movedAt = new Date().toISOString();
+  // Tasks migrated before history existed only remember their first date.
+  const first = task.moved && /^\d{4}-\d{2}-\d{2}/.test(task.migratedFrom ?? "");
+  const past = task.pastDues ?? (first ? [{ due: task.migratedFrom!, movedAt }] : []);
+  return [...past, { due, movedAt }];
 }
 
 function compareEntries(a: EntryEntity, b: EntryEntity): number {
@@ -149,7 +149,8 @@ export class EntriesService {
       assertTitleLength(nextType, input.title);
     }
 
-    const patch: UpdateEntryInput = { ...input };
+    // `pastDues` is written here only, so it is not part of the public input.
+    const patch: UpdateEntryInput & Pick<TaskEntry, "pastDues"> = { ...input };
     if (input.status !== undefined && existing.type === "task") {
       if (input.status === "done" && existing.status !== "done") {
         if (patch.completedAt === undefined) {
@@ -159,6 +160,17 @@ export class EntriesService {
       } else if (input.status !== "done" && existing.status === "done") {
         if (patch.completedAt === undefined) patch.completedAt = null;
       }
+    }
+
+    const { due } = patch;
+    if (
+      existing.type === "task" &&
+      existing.status === "open" &&
+      existing.due &&
+      due !== undefined &&
+      due?.slice(0, 10) !== existing.due.slice(0, 10)
+    ) {
+      patch.pastDues = pastDuesAfterMove(existing, existing.due);
     }
 
     const updated = await this.entries.update(id, patch);

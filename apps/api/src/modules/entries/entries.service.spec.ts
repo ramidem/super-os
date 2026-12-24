@@ -73,4 +73,12 @@ describe("EntriesService", () => {
       expect(done.completedAt).toBeTruthy();
     }
   });
+
+  it("remembers the dates an open task was moved off", async () => {
+    const service = new EntriesService(new MemoryEntryRepository());
+    const task = await service.create({ title: "Call", due: "2026-01-09" });
+    await service.update(task.id, { title: "Call Ana", due: "2026-01-09" });
+    const moved = await service.update(task.id, { due: "2026-01-20" });
+    expect(moved).toMatchObject({ pastDues: [{ due: "2026-01-09" }] });
+  });
 });

@@ -43,6 +43,8 @@ export interface GoalReport extends GoalEntity {
   totalWeeks: number;
   /** One score per started week, oldest first. */
   weeks: GoalWeekScore[];
+  /** Weeks of the goal that hold planned work, upcoming ones included. */
+  weeksPlanned: number;
   /** Open tasks due after today but still this week. Not planned yet. */
   dueLater: number;
   /** Ids of open tasks without a due date. */

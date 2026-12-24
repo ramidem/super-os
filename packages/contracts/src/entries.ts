@@ -22,6 +22,11 @@ export interface TaskRecurrenceRule {
   daysOfMonth?: number[];
 }
 
+export interface PastDue {
+  due: string;
+  movedAt: string;
+}
+
 export interface EntryBase extends BaseEntity {
   userId: string;
   type: EntryType;
@@ -51,6 +56,8 @@ export interface TaskEntry extends EntryBase {
   migratedFrom?: string | null;
   completedAt?: string | null;
   dropped?: string | null;
+  /** Due dates this task was moved off, so weeks already started keep the miss. */
+  pastDues?: PastDue[];
 }
 
 export interface NoteEntry extends EntryBase {

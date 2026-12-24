@@ -6,6 +6,7 @@ import type {
   EntryStatus,
   EntryType,
   TaskAlarm,
+  PastDue,
   TaskRecurrenceRule,
   UpdateEntryInput,
 } from "@super-os/contracts";
@@ -91,6 +92,7 @@ export class FirestoreEntryRepository
       migratedFrom: typeof data.migratedFrom === "string" ? data.migratedFrom : null,
       completedAt: typeof data.completedAt === "string" ? data.completedAt : null,
       dropped: typeof data.dropped === "string" ? data.dropped : null,
+      pastDues: Array.isArray(data.pastDues) ? (data.pastDues as PastDue[]) : [],
     };
   }
 
