@@ -5,6 +5,7 @@ import type { CreateEntryInput, UpdateEntryInput } from "@super-os/contracts";
 import type { GtdTask } from "./staticTasks";
 import { buildRecurrenceRule } from "./repeatRule";
 import { INITIAL_TASK_FORM, type TaskFormState } from "./TaskFormFields";
+import { useTaskGoals } from "./useTaskGoals";
 
 function toLocalDateTimeInput(iso?: string | null): string {
   if (!iso) return "";
@@ -60,6 +61,11 @@ export function useAddTaskSheet({ open, task, onClose, onAdd, onSave }: UseAddTa
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // A goal task needs a due date; finished ones are left as they were.
+  const { dueDefault } = useTaskGoals(form.tagsRaw, task?.createdAt, Boolean(form.repeatPreset));
+  const needsDue = form.entryType === "task" && (task?.type !== "task" || task.status === "open");
+  const shown = needsDue && !form.due ? { ...form, due: dueDefault } : form;
+
   useEffect(() => {
     if (!open) return;
     setForm(task ? taskToFormState(task) : INITIAL_TASK_FORM);
@@ -92,7 +98,7 @@ export function useAddTaskSheet({ open, task, onClose, onAdd, onSave }: UseAddTa
       type: form.entryType,
       folder: owner && form.folder === "Inbox" ? "Waiting" : form.folder,
       priority: form.priority,
-      due: form.due.trim() || null,
+      due: shown.due.trim() || null,
       startDate: form.startDate.trim() || null,
       owner,
       alarms,
@@ -102,7 +108,7 @@ export function useAddTaskSheet({ open, task, onClose, onAdd, onSave }: UseAddTa
         .map((t) => t.trim())
         .filter(Boolean),
       flagged: form.flagged,
-      recurrenceRule: buildRecurrenceRule(form),
+      recurrenceRule: buildRecurrenceRule(shown),
     };
     try {
       if (task && onSave) {
@@ -122,7 +128,7 @@ export function useAddTaskSheet({ open, task, onClose, onAdd, onSave }: UseAddTa
 
   return {
     isEdit,
-    form,
+    form: shown,
     set,
     submitting,
     error,

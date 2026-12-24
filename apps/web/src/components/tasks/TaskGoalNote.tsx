@@ -1,15 +1,8 @@
 "use client";
 
 import { Button } from "@super-os/ui";
-import { localDate, shortDate } from "../goals/goalDates";
-import { useGoals } from "../goals/useGoals";
-import { useSettings } from "../settings/SettingsProvider";
-
-const DEFAULT_API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL ??
-  process.env.NEXT_PUBLIC_API_LOCAL_URL ??
-  ""
-).replace(/\/$/, "");
+import { shortDate } from "../goals/goalDates";
+import { useTaskGoals } from "./useTaskGoals";
 
 export function TaskGoalNote({
   due,
@@ -20,13 +13,7 @@ export function TaskGoalNote({
   tagsRaw: string;
   onUse: (due: string) => void;
 }) {
-  const { apiBaseUrl } = useSettings();
-  const { goals } = useGoals((apiBaseUrl.trim() || DEFAULT_API_BASE).replace(/\/$/, ""));
-  const tags = tagsRaw.split(",").map((tag) => tag.trim().toLowerCase());
-  const today = localDate();
-  const matches = goals
-    .filter((g) => g.endDate >= today && g.tags.some((t) => tags.includes(t)))
-    .sort((a, b) => a.endDate.localeCompare(b.endDate));
+  const { matches } = useTaskGoals(tagsRaw);
   const late = due ? matches.find((g) => g.endDate < due) : undefined;
 
   return (
